@@ -6,7 +6,7 @@ Noir proof in the browser, verified on-chain. Demo is a local simulation on a BS
 
 Built for the #BNBPrivacyHackathon Four.meme track.
 
-Code: <repo link>
+Code: https://github.com/irham3/topeng
 Video: <video link>
 
 Check the hackathon page for the required hashtag and handles before posting.
