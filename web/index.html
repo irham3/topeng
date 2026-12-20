@@ -8,42 +8,135 @@
       name="description"
       content="A meme creator launches from a fresh wallet on OpenFour and still proves how many launches sold out, without revealing which ones."
     />
-    <meta name="theme-color" content="#f3eee4" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cpath fill='%23b3361f' d='M20 2C9 2 4 8 4 19c0 14 8 27 16 27s16-13 16-27C36 8 31 2 20 2Z'/%3E%3Cpath fill='%23f3eee4' d='M9 20c3-4 7-4 9 0-3 2-6 2-9 0Zm13 0c2-4 6-4 9 0-3 2-6 2-9 0ZM14 34c4 3 8 3 12 0-2 5-10 5-12 0Z'/%3E%3C/svg%3E"
-    />
+    <meta name="theme-color" content="#12211e" />
+    <link rel="canonical" href="https://topeng-one.vercel.app/" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://topeng-one.vercel.app/" />
+    <meta property="og:title" content="Topeng: launch from a new wallet, keep your record" />
+    <meta property="og:description" content="Prove how many launches sold out without saying which ones. Try a real proof in your browser." />
+    <meta property="og:image" content="https://topeng-one.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Topeng mask, split in two halves, beside the name" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Topeng","description":"Anonymous creator graduation records for OpenFour launches, proved in zero knowledge.","url":"https://topeng-one.vercel.app/","codeRepository":"https://github.com/irham3/topeng","programmingLanguage":["Solidity","Noir","TypeScript"],"license":"https://opensource.org/license/mit"}
+    </script>
   </head>
   <body>
     <header class="top">
       <a class="brand" href="#main">
-        <span data-mask></span>
+        <svg class="mark" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path fill="#e4572e" fill-rule="evenodd" d="M120 16C58 16 28 54 28 108C28 172 70 220 120 224ZM52 108C64 90 92 90 104 108C90 118 66 118 52 108Z"/><path fill="#d9a62e" fill-rule="evenodd" d="M136 32C198 36 228 70 228 130C228 190 186 236 136 240ZM152 124C164 106 192 106 204 124C190 134 166 134 152 124Z"/></svg>
         Topeng
       </a>
-      <p class="network" id="network">Connecting…</p>
+      <p class="network" id="network">Reading the deployment…</p>
       <a class="source" href="https://github.com/irham3/topeng">Source code</a>
     </header>
 
     <main id="main">
       <section class="hero">
-        <div class="hero-text">
-          <h1>Launch from a new wallet and keep your record</h1>
-          <p class="lede">
-            Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record,
-            without revealing which earlier launches were theirs.
-          </p>
-          <p class="actions">
-            <a class="button primary" href="#check">Check a launch</a>
-            <a class="button" href="#launch">Launch a token</a>
-          </p>
-        </div>
-        <figure class="crowd">
-          <div class="masks" id="hero-masks" aria-hidden="true"></div>
-          <figcaption id="hero-caption">Every record at a tier looks the same from outside.</figcaption>
-        </figure>
+        <h1>Launch from a new wallet and keep your record</h1>
+        <ul class="facts left" aria-label="Hidden from a buyer">
+          <li><span>Earlier tokens</span> <strong>Hidden</strong></li>
+          <li><span>Earlier sales</span> <strong>Hidden</strong></li>
+        </ul>
+        <svg class="portrait" id="portrait" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path fill="#e4572e" fill-rule="evenodd" d="M120 16C58 16 28 54 28 108C28 172 70 220 120 224ZM52 108C64 90 92 90 104 108C90 118 66 118 52 108Z"/><path fill="#d9a62e" fill-rule="evenodd" d="M136 32C198 36 228 70 228 130C228 190 186 236 136 240ZM152 124C164 106 192 106 204 124C190 134 166 134 152 124Z"/></svg>
+        <ul class="facts right" aria-label="Shown to a buyer">
+          <li><span>Track record</span> <strong>Tier 1, proven</strong></li>
+          <li><span>Which record</span> <strong>Not in the proof</strong></li>
+        </ul>
+        <p class="lede">
+          Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record,
+          without revealing which earlier launches were theirs.
+        </p>
+        <p class="actions">
+          <a class="button primary" href="#try">Try it, no wallet</a>
+          <a class="button" href="#check">Check a launch</a>
+          <a class="button" href="#how">How it works</a>
+        </p>
       </section>
 
-      <p class="notice" id="setup" hidden></p>
+      <section class="try-band">
+        <div class="try" id="try">
+          <h2>Try it, no wallet</h2>
+          <p>Eight creators each sold out one launch. Pick the record that is yours, then prove you own one.</p>
+          <div class="crowd-pick" id="try-crowd" role="group" aria-label="Example records"></div>
+          <button type="button" class="primary" id="try-prove">Prove without saying which</button>
+          <p class="try-status" id="try-status" aria-live="polite"></p>
+          <div id="try-result" hidden>
+            <h3>All a buyer learns</h3>
+            <dl>
+              <dt>Tier shown</dt>
+              <dd>1</dd>
+              <dt>Tree root</dt>
+              <dd><code id="seen-root"></code></dd>
+              <dt>One-time marker</dt>
+              <dd><code id="seen-nullifier"></code></dd>
+              <dt>Proof</dt>
+              <dd id="seen-proof"></dd>
+              <dt>Which record</dt>
+              <dd>Not in the proof</dd>
+            </dl>
+          </div>
+          <p class="fineprint">An example tree, proved on your device. Nothing is sent to a chain.</p>
+        </div>
+      </section>
+
+      <section class="observer" id="observer">
+        <h2>What a buyer can see</h2>
+        <p>Flip the switch on the same example launch. The wallets and token names are made up for the drawing.</p>
+        <div class="switch" role="group" aria-label="How the creator launched">
+          <button type="button" data-view="open" aria-pressed="true">Same wallet as before</button>
+          <button type="button" data-view="topeng" aria-pressed="false">New wallet with Topeng</button>
+        </div>
+        <dl class="ledger" id="ledger">
+          <div><dt>Creator wallet</dt><dd data-open="0x91c…a07, used for 4 launches" data-topeng="0x5e2…b19, never used before"></dd></div>
+          <div><dt>Earlier tokens</dt><dd data-open="KODOK, WARUNG, BECAK, SATE" data-topeng="Hidden"></dd></div>
+          <div><dt>What the creator sold</dt><dd data-open="Every sale, with amounts" data-topeng="Hidden"></dd></div>
+          <div><dt>Track record</dt><dd data-open="4 launches to read one by one" data-topeng="Tier 1: one of them sold out its curve"></dd></div>
+          <div><dt>Unused records it could be</dt><dd data-open="Not applicable" data-topeng="Any record of that tier"></dd></div>
+          <div><dt>How the wallet was funded</dt><dd data-open="Visible" data-topeng="Still visible. Fund it carefully"></dd></div>
+        </dl>
+        <p class="status" id="ledger-status" role="status"></p>
+      </section>
+
+      <section id="how" class="how">
+        <h2>How it works</h2>
+        <figure class="stage" id="stage" data-stage="0" aria-hidden="true">
+          <div class="wallet old">
+            <span>Old wallet</span>
+          </div>
+          <div class="tree" id="stage-tree"></div>
+          <div class="wallet new">
+            <span>New wallet</span>
+          </div>
+          <p class="stage-value"><span id="stage-label"></span> <code id="stage-code"></code></p>
+        </figure>
+        <ol class="how-steps">
+          <li class="rail" aria-hidden="true"></li>
+          <li>
+            <h3>Attach a secret before anyone can buy</h3>
+            <p>A launch on OpenFour stores the hash of a key that stays in your browser. Buys are blocked until it does.</p>
+          </li>
+          <li>
+            <h3>Sell out the curve, gain a record</h3>
+            <p>When the token migrates, the registry adds a record one tier higher to a public tree of records.</p>
+          </li>
+          <li>
+            <h3>Show it from a wallet with no history</h3>
+            <p>
+              Your browser proves it holds one unused record of that tier. The chain sees the tier and a one-time marker,
+              not which record.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <p class="notice" id="setup" role="status" hidden></p>
+
+      <div id="chain-app">
 
       <section id="check">
         <h2>Check a launch</h2>
@@ -67,6 +160,7 @@
             <button type="button" id="buy">Buy with 2 WBNB</button>
             <button type="button" id="settle">Settle this launch</button>
           </div>
+          <p class="status" id="record-status" role="status"></p>
         </article>
       </section>
 
@@ -96,25 +190,31 @@
         </form>
         <ol class="steps" id="steps" aria-live="polite"></ol>
 
+        <div class="key-side">
         <h3>Record keys in this browser</h3>
         <ul class="keys" id="keys"></ul>
         <label for="import-key">Add a saved key</label>
-        <div class="row">
-          <input id="import-key" inputmode="numeric" autocomplete="off" />
-          <button type="button" id="import">Add key</button>
+        <form id="import-form">
+          <div class="row">
+            <input id="import-key" inputmode="numeric" autocomplete="off" aria-describedby="import-error" />
+            <button type="submit" id="import">Add key</button>
+          </div>
+          <p class="status" id="import-error" role="alert"></p>
+        </form>
         </div>
       </section>
 
-      <section id="how">
-        <h2>How it works</h2>
-        <ol class="how">
-          <li>A launch attaches the hash of a new secret key. Nobody can buy before it does.</li>
-          <li>When the curve sells out, the registry adds a record one tier higher to a tree.</li>
-          <li>
-            On the next launch, the browser proves in zero knowledge that it holds one unused record of that tier. The
-            chain sees the tier and a one-time marker, not which record.
-          </li>
-        </ol>
+      </div>
+
+      <section class="limits">
+        <h2>What it does not hide</h2>
+        <ul>
+          <li>How you funded the new wallet. A transfer from a known wallet links the two.</li>
+          <li>Your IP address and the time you launch.</li>
+          <li>A small crowd. Few records at a tier means few possible creators.</li>
+          <li>Real demand. A creator can buy their own curve, so a tier is a small signal.</li>
+        </ul>
+        <p><a href="https://github.com/irham3/topeng/blob/main/THREAT-MODEL.md">Read the full threat model</a></p>
       </section>
     </main>
 

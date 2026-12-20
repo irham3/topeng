@@ -16,6 +16,7 @@ export const recordsAbi = parseAbi([
   "function unusedRecords(uint256 tier) view returns (uint256)",
   "function nullifierUsed(uint256 nullifier) view returns (bool)",
   "event Attached(address indexed token, uint256 tier)",
+  "event Spent(uint256 nullifier)",
   "event Settled(address indexed token, bool graduated)",
   "event RecordAdded(uint256 indexed index, uint256 leaf, uint256 tier)",
   "error NotCreator()",

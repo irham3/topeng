@@ -1,0 +1,13 @@
+# Security
+
+Topeng is a hackathon prototype. The circuit, contracts and generated verifier have not been audited. Do not use it with real funds.
+
+## Reporting a problem
+
+Open an issue at https://github.com/irham3/topeng/issues. If the details would put someone at risk, leave them out of the issue, say that you have a private report, and the maintainer will arrange a channel.
+
+## Scope
+
+In scope: `contracts/`, `circuits/`, `web/`, `api/` and `script/`. The files under `contracts/openfour/` come from OpenFour; report problems in them to that project.
+
+Known limits and accepted weaknesses are listed in [THREAT-MODEL.md](THREAT-MODEL.md).
