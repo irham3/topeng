@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://topeng-one.vercel.app/sitemap.xml

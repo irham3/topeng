@@ -15,10 +15,13 @@ import {
 } from "./chain.ts";
 import { loadKeys, saveKey } from "./keys.ts";
 import { newSecret, innerOf } from "./lib/record.ts";
-import { renderMasks } from "./masks.ts";
-import { enter, revealMasks, startMotion } from "./motion.ts";
+import { maskMarkup, renderMasks } from "./masks.ts";
+import { enter, startMotion } from "./motion.ts";
+import { startObserver } from "./observer.ts";
+import { startStory } from "./story.ts";
+import { startTry } from "./try.ts";
 
-const MASKS_SHOWN = 12;
+const TREE_SIZE = 8;
 
 function $<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -51,18 +54,31 @@ function step(text: string, state: "ok" | "error" = "ok"): void {
   enter(item);
 }
 
-/** Run one user action with its button disabled, reporting failures in the step list. */
-async function run(button: HTMLButtonElement, action: () => Promise<void>): Promise<void> {
-  button.disabled = true;
+/** Run one user action, ignoring repeat presses; the button stays focusable while it runs. */
+async function run(
+  button: HTMLButtonElement,
+  action: () => Promise<void>,
+  report: (message: string) => void,
+): Promise<void> {
+  if (button.ariaDisabled === "true") return;
+  button.ariaDisabled = "true";
   try {
     await action();
   } catch (error) {
-    step(reason(error), "error");
-    steps.scrollIntoView({ block: "nearest" });
+    report(reason(error));
   } finally {
-    button.disabled = false;
+    button.ariaDisabled = "false";
   }
 }
+
+const stepError = (message: string): void => {
+  step(message, "error");
+  steps.scrollIntoView({ block: "nearest" });
+};
+
+const say = (selector: string) => (message: string) => {
+  $(selector).textContent = message;
+};
 
 const wallet = (): Wallet => {
   const chosen = wallets[walletSelect.selectedIndex];
@@ -94,12 +110,13 @@ async function showLaunch(chain: Chain, deployment: Deployment): Promise<void> {
 }
 
 async function refresh(chain: Chain, deployment: Deployment, select?: Address): Promise<void> {
-  const [tokens, leaves, records] = await Promise.all([chain.tokens(), chain.leaves(), chain.held(loadKeys())]);
+  const [tokens, records] = await Promise.all([chain.tokens(), chain.held(loadKeys())]);
   held = records;
 
   const chosen = select ?? (tokenSelect.value || tokens.at(-1)?.token);
   tokenSelect.replaceChildren(...tokens.map((t) => option(t.token, `${t.label} ${t.token.slice(0, 8)}…`)));
   if (chosen) tokenSelect.value = chosen;
+  else tokenSelect.replaceChildren(option("", "No launches yet. Make the first one below."));
 
   recordSelect.replaceChildren(
     option("", "No record (first launch)"),
@@ -117,18 +134,17 @@ async function refresh(chain: Chain, deployment: Deployment, select?: Address): 
       const copy = document.createElement("button");
       copy.type = "button";
       copy.textContent = "Copy key";
-      copy.addEventListener("click", () => void navigator.clipboard.writeText(String(key)));
+      copy.setAttribute("aria-label", found ? `Copy the tier ${found.tier} key` : "Copy the pending or used key");
+      copy.addEventListener("click", () => {
+        navigator.clipboard.writeText(String(key)).then(
+          () => (copy.textContent = "Copied"),
+          () => (copy.textContent = "Copy failed"),
+        );
+      });
       item.append(label, copy);
       return item;
     }),
   );
-
-  const tierOne = leaves.filter((record) => record.tier === 1n).length;
-  $("#hero-caption").textContent =
-    tierOne === 0
-      ? "No records yet. The first creators to sell out a curve start the crowd."
-      : `${tierOne} tier 1 records exist. A creator showing one could be any of the unused ones.`;
-  renderMasks($("#hero-masks"), Math.min(Math.max(tierOne, 1), MASKS_SHOWN));
 
   await showLaunch(chain, deployment);
 }
@@ -139,6 +155,10 @@ async function launchToken(chain: Chain, deployment: Deployment): Promise<void> 
   const record = recordSelect.value === "" ? undefined : held[Number(recordSelect.value)];
   const name = $<HTMLInputElement>("#name").value.trim();
   const symbol = $<HTMLInputElement>("#symbol").value.trim();
+
+  if (record && (await chain.unused(record.tier)) < deployment.minSet) {
+    throw new Error(`Too few unused tier ${record.tier} records to hide among. Launch without a record for now.`);
+  }
 
   // Saved before anything is sent, so a closed tab cannot lose the next record.
   const next = newSecret();
@@ -172,20 +192,27 @@ async function launchToken(chain: Chain, deployment: Deployment): Promise<void> 
 
 async function start(): Promise<void> {
   startMotion();
-  document.querySelectorAll("[data-mask]").forEach((slot) => renderMasks(slot, 1));
-  renderMasks($("#hero-masks"), MASKS_SHOWN);
-  revealMasks($("#hero-masks"));
+  startTry($("#try"));
+  startObserver($("#observer"));
+  // Decoration loads after the page is usable.
+  void import("./backdrop.ts").then(({ startBackdrop }) => {
+    startBackdrop($(".hero"));
+    startBackdrop($(".limits"), 0.45);
+  });
+  const stage = $("#stage");
+  renderMasks($("#stage-tree"), TREE_SIZE);
+  stage.querySelectorAll(".wallet").forEach((slot) => slot.insertAdjacentHTML("afterbegin", maskMarkup()));
+  startStory(stage);
 
   const deployment = await loadDeployment();
   if (!deployment) {
-    $("#network").textContent = "Not connected";
+    $("#network").textContent = "Not on a network yet";
     const notice = $("#setup");
     notice.textContent =
-      "This hosted copy is not connected to a network yet, so the forms are off. The whole flow runs as a local simulation: see the README in the source code.";
+      "This hosted copy has no deployment, so launching and checking are off. The proof above is real. The whole flow runs as a local simulation: see the README in the source code.";
     notice.hidden = false;
-    document.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>("button, input, select").forEach(
-      (control) => (control.disabled = true),
-    );
+    $("#chain-app").hidden = true;
+    $(".actions a[href='#check']").hidden = true;
     return;
   }
 
@@ -198,10 +225,14 @@ async function start(): Promise<void> {
     const connect = $<HTMLButtonElement>("#connect");
     connect.hidden = false;
     connect.addEventListener("click", () => {
-      void run(connect, async () => {
-        wallets = [await injectedWallet(deployment)];
-        walletSelect.replaceChildren(...wallets.map((w) => option(w.address, w.label)));
-      });
+      void run(
+        connect,
+        async () => {
+          wallets = [await injectedWallet(deployment)];
+          walletSelect.replaceChildren(...wallets.map((w) => option(w.address, w.label)));
+        },
+        stepError,
+      );
     });
   }
   walletSelect.replaceChildren(...wallets.map((w) => option(w.address, w.label)));
@@ -210,34 +241,53 @@ async function start(): Promise<void> {
   tokenSelect.addEventListener("change", () => void showLaunch(chain, deployment));
   $<HTMLFormElement>("#launch-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    void run($<HTMLButtonElement>("#submit"), () => launchToken(chain, deployment));
+    void run($<HTMLButtonElement>("#submit"), () => launchToken(chain, deployment), stepError);
   });
   for (const action of ["buy", "settle"] as const) {
     const button = $<HTMLButtonElement>(`#${action}`);
     button.addEventListener("click", () => {
-      void run(button, async () => {
-        steps.replaceChildren();
-        await chain[action](wallet(), tokenSelect.value as Address);
-        step(action === "buy" ? "Bought from the curve." : "Settled. The next record is in the tree.");
-        await refresh(chain, deployment);
-      });
+      const note = say("#record-status");
+      void run(
+        button,
+        async () => {
+          note(action === "buy" ? "Buying…" : "Settling…");
+          await chain[action](wallet(), tokenSelect.value as Address);
+          await refresh(chain, deployment);
+          note(action === "buy" ? "Bought from the curve." : "Settled. The next record is in the tree.");
+        },
+        note,
+      );
     });
   }
-  $<HTMLButtonElement>("#import").addEventListener("click", (event) => {
-    const input = $<HTMLInputElement>("#import-key");
-    void run(event.currentTarget as HTMLButtonElement, async () => {
-      if (!/^\d{20,80}$/.test(input.value.trim())) throw new Error("A record key is a long number.");
-      saveKey(BigInt(input.value.trim()));
-      input.value = "";
-      await refresh(chain, deployment);
-    });
+  const input = $<HTMLInputElement>("#import-key");
+  const importError = (message: string): void => {
+    say("#import-error")(message);
+    input.ariaInvalid = String(message !== "");
+  };
+  $<HTMLFormElement>("#import-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    void run(
+      $<HTMLButtonElement>("#import"),
+      async () => {
+        importError("");
+        if (!/^\d{20,80}$/.test(input.value.trim())) throw new Error("A record key is a long number.");
+        saveKey(BigInt(input.value.trim()));
+        input.value = "";
+        await refresh(chain, deployment);
+      },
+      importError,
+    );
   });
 
   await refresh(chain, deployment);
 }
 
 start().catch((error: unknown) => {
+  $("#network").textContent = "Chain unreachable";
+  $("#chain-app").hidden = true;
+  $(".actions a[href='#check']").hidden = true;
   const notice = $("#setup");
   notice.textContent = `Could not read the chain: ${reason(error)}`;
   notice.hidden = false;
+  notice.scrollIntoView({ block: "center" });
 });

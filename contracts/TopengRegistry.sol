@@ -73,6 +73,8 @@ contract TopengRegistry {
     uint256[DEPTH] private _zeros;
 
     event Attached(address indexed token, uint256 tier);
+    /// @notice Lets a browser find its spent keys without asking the RPC about each one.
+    event Spent(uint256 nullifier);
     event Settled(address indexed token, bool graduated);
     /// @notice The leaf list rebuilds the tree off chain.
     event RecordAdded(uint256 indexed index, uint256 leaf, uint256 tier);
@@ -157,6 +159,7 @@ contract TopengRegistry {
         if (unused < MIN_SET) revert SetTooSmall(unused, MIN_SET);
 
         nullifierUsed[nullifier] = true;
+        emit Spent(nullifier);
         unusedRecords[tier] = unused - 1;
         _attach(token, tier, nextInner);
 

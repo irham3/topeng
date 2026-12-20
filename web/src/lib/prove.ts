@@ -23,6 +23,8 @@ export interface RecordProof {
   root: bigint;
   nullifier: bigint;
   nextInner: bigint;
+  /** The proof checked again against the public inputs, in this process. */
+  verified: boolean;
 }
 
 export async function proveRecord(request: ProveRequest): Promise<RecordProof> {
@@ -50,9 +52,11 @@ export async function proveRecord(request: ProveRequest): Promise<RecordProof> {
   const api = await Barretenberg.new();
   try {
     const backend = new UltraHonkBackend(compiled.bytecode, api);
-    const { proof } = await backend.generateProof(witness, { verifierTarget: "evm" });
+    const proofData = await backend.generateProof(witness, { verifierTarget: "evm" });
+    const verified = await backend.verifyProof(proofData, { verifierTarget: "evm" });
+    const { proof } = proofData;
     const bytes = Array.from(proof, (b) => b.toString(16).padStart(2, "0")).join("");
-    return { proof: `0x${bytes}`, root, nullifier, nextInner };
+    return { proof: `0x${bytes}`, root, nullifier, nextInner, verified };
   } finally {
     await api.destroy();
   }

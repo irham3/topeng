@@ -1,0 +1,65 @@
+# Design references
+
+These were collected after the first redesign pass and used to check it. They did not drive it. We take principles only, never layouts, assets or copy. The identity stays: dark lacquer green, vermilion, gold, Young Serif with Atkinson Hyperlegible Next, and the split mask.
+
+All four pages were opened on 2026-12-20. We looked at first screens and page text, not every interaction.
+
+## 1. Maskatorium (Awwwards Honorable Mention, 2025)
+
+Links: https://www.awwwards.com/sites/maskatorium and https://www.maskatorium.com/
+
+What we take: masks carry the page on a near-black ground, with a serif name and little else competing. Choosing a mask is the main action, and the listing names the transition after that choice as one of the site's key elements. That supports making the pick in our hero respond clearly.
+
+What we change: it is a museum of real artifacts with photography, mouse parallax and sound. We use flat drawn masks that are deliberately identical, because a visitor must not be able to tell records apart. No photographs of ritual objects, no parallax, no sound.
+
+## 2. Indonesia mask packaging by Danina April (Behance)
+
+Link: https://www.behance.net/gallery/82212607/To-The-Choosen-One-Indonesia-Mask-Packaging
+
+The page lists a Silver in Packaging Design at the Indigo Design Awards 2020, Non-Pro.
+
+What we take: the pack reveals things in order, pouch then box then small compartments, and each compartment has one short label. That rhythm suits the proof result and the three steps: one thing opens, one fact is named.
+
+What we change: the batik pattern, wood grain and object photography belong to that project. We keep plain lacquer surfaces and thin rules, and the reveal happens in the interface, not on a physical box.
+
+## 3. Semaphore demo (Privacy and Scaling Explorations)
+
+Link: https://demo.semaphore.pse.dev/
+
+This is a protocol team's reference app, not an award or hackathon winner.
+
+What we take: one action per screen, a visible position in a three-part flow (1/3), and a short line saying what to do next. Our status line under the prove button does the same job and should keep doing it.
+
+What we change: it splits identity, group and proof into separate pages and uses developer terms with a blue gradient button. We keep one page, one button, plain words and a solid vermilion button, with the explanation on scroll below the demo.
+
+## 4. Check (Devpost, IGNITION Solana hackathon entry)
+
+Link: https://devpost.com/software/check-51hiym
+
+A hackathon submission for anonymous credentials. The page we opened shows no winner badge.
+
+What we take: the story states the claim (anonymous and still verifiable) before any technical detail. Our headline and lede follow that order.
+
+What we change: a long write-up with screenshots and code is what a submission page needs. A visitor to Topeng should be able to try the proof before reading anything about how it is built.
+
+## Check against the current page
+
+The desktop screenshot (`docs/desktop.png`) already agrees with these: masks are the control, there is one primary action, and the status line says what is known and by whom.
+
+One small improvement to consider, from reference 2: in the "All a buyer learns" list, set the last row ("Which record: Not in the proof") apart with a rule or gold text. It is the point of the demo and read as one more field in the list. Done: the row is now gold.
+
+## Web3 hero backgrounds
+
+Looked at before drawing the hero backdrop.
+
+### Aztec
+
+https://aztec.network
+
+Take: a privacy site can let the whole first screen be one moving field that hides detail, so the background itself says what the product does. Change: no soft gradient wash. Our field is made of the product's own objects, carved masks with hard edges, and the headline stays on the left.
+
+### Zama
+
+https://www.zama.org
+
+Take: the hero is one large coloured surface with the headline on its quiet side and proof of the product sitting on it. Change: dark lacquer instead of a pale wash, a working proof panel in place of headline figures, and we show no usage numbers.

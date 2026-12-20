@@ -43,6 +43,7 @@ export interface HeldRecord {
 }
 
 const LOG_SPAN = 5_000n;
+const LOG_BATCH = 8;
 const BUY_BUDGET = parseEther("2");
 
 declare global {
@@ -92,19 +93,20 @@ export function createChain(deployment: Deployment) {
     if (receipt.status !== "success") throw new Error("The transaction reverted.");
   }
 
-  async function events<Name extends "Attached" | "RecordAdded">(eventName: Name) {
+  async function events<Name extends "Attached" | "RecordAdded" | "Spent">(eventName: Name) {
     const latest = await client.getBlockNumber();
     const ranges: [bigint, bigint][] = [];
     for (let from = BigInt(deployment.startBlock); from <= latest; from += LOG_SPAN) {
       const to = from + LOG_SPAN - 1n;
       ranges.push([from, to < latest ? to : latest]);
     }
-    const pages = await Promise.all(
-      ranges.map(([fromBlock, toBlock]) =>
-        client.getContractEvents({ ...records, eventName, fromBlock, toBlock, strict: true }),
-      ),
-    );
-    return pages.flat();
+    const read = ([fromBlock, toBlock]: [bigint, bigint]): Promise<{ args: unknown }[]> =>
+      client.getContractEvents({ ...records, eventName, fromBlock, toBlock, strict: true });
+    const logs: { args: unknown }[] = [];
+    for (let i = 0; i < ranges.length; i += LOG_BATCH) {
+      logs.push(...(await Promise.all(ranges.slice(i, i + LOG_BATCH).map(read))).flat());
+    }
+    return logs;
   }
 
   const leaves = async () => (await events("RecordAdded")).map((log) => log.args as { leaf: bigint; tier: bigint });
@@ -127,6 +129,10 @@ export function createChain(deployment: Deployment) {
       );
     },
 
+    async unused(tier: number): Promise<number> {
+      return Number(await client.readContract({ ...records, functionName: "unusedRecords", args: [BigInt(tier)] }));
+    },
+
     async launch(token: Address) {
       const [[, , tier, settled], lockedUntil, phase, block] = await Promise.all([
         client.readContract({ ...records, functionName: "launches", args: [token] }),
@@ -146,7 +152,9 @@ export function createChain(deployment: Deployment) {
 
     /** Which of these keys own an unused record. */
     async held(secrets: readonly bigint[]): Promise<HeldRecord[]> {
-      const added = await leaves();
+      const [added, spends] = await Promise.all([leaves(), events("Spent")]);
+      // Matched here, so the RPC never learns which spent records belong to this browser.
+      const spent = new Set(spends.map((log) => (log.args as { nullifier: bigint }).nullifier));
       const found: HeldRecord[] = [];
       for (const secret of secrets) {
         const inner = innerOf(secret);
@@ -154,13 +162,7 @@ export function createChain(deployment: Deployment) {
         const [match] = added
           .filter((record) => record.leaf === leafOf(inner, record.tier))
           .sort((a, b) => Number(b.tier - a.tier));
-        if (!match) continue;
-        const spent = await client.readContract({
-          ...records,
-          functionName: "nullifierUsed",
-          args: [nullifierOf(secret)],
-        });
-        if (!spent) found.push({ secret, tier: Number(match.tier) });
+        if (match && !spent.has(nullifierOf(secret))) found.push({ secret, tier: Number(match.tier) });
       }
       return found;
     },
