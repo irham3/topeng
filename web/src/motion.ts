@@ -66,3 +66,10 @@ export function followProgress(section: Element, rail: Element): void {
     { scaleY: 1, ease: "none", scrollTrigger: { trigger: section, start: "top 60%", end: "bottom 60%", scrub: true } },
   );
 }
+
+/** The mask arrives whole, then one half is carried a step lower: the same face, a new wallet. */
+export function assemble(mask: Element): void {
+  const half = mask.querySelector("path:last-of-type");
+  if (reduced.matches || !half) return;
+  animate(half, { y: [-20, 0] }, { duration: 0.9, delay: 0.4, ease: [0.6, 0, 0.2, 1] });
+}

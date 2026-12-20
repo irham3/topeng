@@ -16,7 +16,7 @@ import {
 import { loadKeys, saveKey } from "./keys.ts";
 import { newSecret, innerOf } from "./lib/record.ts";
 import { maskMarkup, renderMasks } from "./masks.ts";
-import { enter, startMotion } from "./motion.ts";
+import { assemble, enter, startMotion } from "./motion.ts";
 import { startObserver } from "./observer.ts";
 import { startStory } from "./story.ts";
 import { startTry } from "./try.ts";
@@ -193,6 +193,7 @@ async function launchToken(chain: Chain, deployment: Deployment): Promise<void> 
 async function start(): Promise<void> {
   startMotion();
   startTry($("#try"));
+  assemble($("#portrait"));
   startObserver($("#observer"));
   // Decoration loads after the page is usable.
   void import("./backdrop.ts").then(({ startBackdrop }) => {

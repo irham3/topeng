@@ -37,18 +37,28 @@
 
     <main id="main">
       <section class="hero">
-        <div class="hero-text">
-          <h1>Launch from a new wallet and keep your record</h1>
-          <p class="lede">
-            Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record,
-            without revealing which earlier launches were theirs.
-          </p>
-          <p class="actions">
-            <a class="button" href="#check">Check a launch</a>
-            <a class="button" href="#how">How it works</a>
-          </p>
-        </div>
+        <h1>Launch from a new wallet and keep your record</h1>
+        <ul class="facts left" aria-label="Hidden from a buyer">
+          <li><span>Earlier tokens</span> <strong>Hidden</strong></li>
+          <li><span>Earlier sales</span> <strong>Hidden</strong></li>
+        </ul>
+        <svg class="portrait" id="portrait" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path fill="#e4572e" fill-rule="evenodd" d="M120 16C58 16 28 54 28 108C28 172 70 220 120 224ZM52 108C64 90 92 90 104 108C90 118 66 118 52 108Z"/><path fill="#d9a62e" fill-rule="evenodd" d="M136 32C198 36 228 70 228 130C228 190 186 236 136 240ZM152 124C164 106 192 106 204 124C190 134 166 134 152 124Z"/></svg>
+        <ul class="facts right" aria-label="Shown to a buyer">
+          <li><span>Track record</span> <strong>Tier 1, proven</strong></li>
+          <li><span>Which record</span> <strong>Not in the proof</strong></li>
+        </ul>
+        <p class="lede">
+          Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record,
+          without revealing which earlier launches were theirs.
+        </p>
+        <p class="actions">
+          <a class="button primary" href="#try">Try it, no wallet</a>
+          <a class="button" href="#check">Check a launch</a>
+          <a class="button" href="#how">How it works</a>
+        </p>
+      </section>
 
+      <section class="try-band">
         <div class="try" id="try">
           <h2>Try it, no wallet</h2>
           <p>Eight creators each sold out one launch. Pick the record that is yours, then prove you own one.</p>
@@ -180,6 +190,7 @@
         </form>
         <ol class="steps" id="steps" aria-live="polite"></ol>
 
+        <div class="key-side">
         <h3>Record keys in this browser</h3>
         <ul class="keys" id="keys"></ul>
         <label for="import-key">Add a saved key</label>
@@ -190,6 +201,7 @@
           </div>
           <p class="status" id="import-error" role="alert"></p>
         </form>
+        </div>
       </section>
 
       </div>

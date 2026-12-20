@@ -96,12 +96,12 @@ export function startBackdrop(host: HTMLElement, strength = 1): void {
     cell.row * step * 0.92,
   ];
 
-  /** Quiet behind the headline, fuller where there is no text to read. */
+  /** Quiet down the middle, where the text is; fuller toward the edges. */
   const visibility = (x: number, y: number): number => {
-    if (width < 700) return 0.34;
-    const side = Math.min(1, Math.max(0, (x / width - 0.3) / 0.6));
-    const edge = y > height - 120 ? (y - height + 120) / 200 : 0;
-    return Math.min(1, 0.22 + 0.7 * side + edge);
+    if (width < 700) return 0.3;
+    const side = Math.min(1, Math.max(0, (Math.abs(x + step / 2 - width / 2) / width - 0.12) / 0.34));
+    const edge = y > height - 120 ? (y - height + 120) / 260 : 0;
+    return Math.min(1, 0.16 + 0.76 * side + edge);
   };
 
   const draw = (time: number): void => {

@@ -13,13 +13,13 @@ Entry for the Four.meme / OpenFour track of the BNB Chain Privacy Hackathon.
 
 A meme creator who wants to be trusted has to launch from a wallet with history. That wallet shows every earlier token, what they bought and sold, and where the money went. A new wallet hides all of it and throws the history away with it.
 
-![The Topeng page: the one-line use case beside a panel where a visitor picks one of eight masks and proves they own it](docs/desktop.png)
+![The Topeng page: a split mask in the middle, with what a buyer cannot see on one side and what they can on the other](docs/desktop.png)
 
 ## Try it
 
 https://topeng-one.vercel.app
 
-The first panel on the page needs no wallet. Pick one of eight example records and prove you own one. Your browser makes a real zero-knowledge proof, verifies it, and shows what a buyer would learn: the tier, a tree root and a one-time marker. Nothing in it says which record you picked. That example runs off chain.
+The panel under the first screen needs no wallet. Pick one of eight example records and prove you own one. Your browser makes a real zero-knowledge proof, verifies it, and shows what a buyer would learn: the tier, a tree root and a one-time marker. Nothing in it says which record you picked. That example runs off chain.
 
 Below it, a switch shows what a buyer can see about the same example launch from a known wallet and from a new wallet with Topeng, and "How it works" follows your scroll with hashes computed from throwaway keys.
 
