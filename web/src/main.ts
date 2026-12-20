@@ -181,7 +181,7 @@ async function start(): Promise<void> {
     $("#network").textContent = "Not connected";
     const notice = $("#setup");
     notice.textContent =
-      "This copy has no deployment, so the forms are off. Run the local simulation from the README to try the whole flow.";
+      "This hosted copy is not connected to a network yet, so the forms are off. The whole flow runs as a local simulation: see the README in the source code.";
     notice.hidden = false;
     document.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>("button, input, select").forEach(
       (control) => (control.disabled = true),

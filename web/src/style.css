@@ -92,8 +92,14 @@ main {
   height: 24px;
 }
 
+.source {
+  color: var(--ink-2, inherit);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
 .network {
-  margin: 0;
+  margin: 0 0 0 auto;
   color: var(--ink-3);
   font-size: 0.875rem;
 }
