@@ -9,3 +9,4 @@ web/dist/
 .DS_Store
 deployments/local.json
 /lib/
+web/public/deployment.json

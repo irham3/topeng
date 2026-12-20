@@ -5,7 +5,7 @@
  */
 import { encodeAbiParameters, getAddress, parseAbiParameters } from "viem";
 
-import { proveRecord } from "../web/src/lib/record.ts";
+import { proveRecord } from "../web/src/lib/prove.ts";
 
 const [secret, tier, nextSecret, token, leaves] = process.argv.slice(2);
 if (!leaves) throw new Error("usage: prove.ts <secret> <tier> <nextSecret> <token> <leaves>");

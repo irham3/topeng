@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Topeng: launch from a new wallet, keep your record</title>
+    <meta
+      name="description"
+      content="A meme creator launches from a fresh wallet on OpenFour and still proves how many launches sold out, without revealing which ones."
+    />
+    <meta name="theme-color" content="#f3eee4" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cpath fill='%23b3361f' d='M20 2C9 2 4 8 4 19c0 14 8 27 16 27s16-13 16-27C36 8 31 2 20 2Z'/%3E%3Cpath fill='%23f3eee4' d='M9 20c3-4 7-4 9 0-3 2-6 2-9 0Zm13 0c2-4 6-4 9 0-3 2-6 2-9 0ZM14 34c4 3 8 3 12 0-2 5-10 5-12 0Z'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#main">
+        <span data-mask></span>
+        Topeng
+      </a>
+      <p class="network" id="network">Connecting…</p>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Launch from a new wallet and keep your record</h1>
+          <p class="lede">
+            Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record,
+            without revealing which earlier launches were theirs.
+          </p>
+          <p class="actions">
+            <a class="button primary" href="#check">Check a launch</a>
+            <a class="button" href="#launch">Launch a token</a>
+          </p>
+        </div>
+        <figure class="crowd">
+          <div class="masks" id="hero-masks" aria-hidden="true"></div>
+          <figcaption id="hero-caption">Every record at a tier looks the same from outside.</figcaption>
+        </figure>
+      </section>
+
+      <p class="notice" id="setup" hidden></p>
+
+      <section id="check">
+        <h2>Check a launch</h2>
+        <label for="token-select">Token</label>
+        <select id="token-select"></select>
+        <article class="record" id="record" hidden>
+          <p class="tier"><span id="record-tier"></span> <span id="record-tier-label"></span></p>
+          <dl>
+            <dt>Which earlier launches</dt>
+            <dd>Hidden</dd>
+            <dt>Creator wallet tokens</dt>
+            <dd id="record-lock"></dd>
+            <dt>Unused records at this tier</dt>
+            <dd id="record-set"></dd>
+          </dl>
+          <p class="caveat">
+            A tier counts launches that sold out their curve. A creator can buy their own curve with other wallets, so it
+            is not proof of real demand, and it says nothing about what those other wallets hold.
+          </p>
+          <div class="row">
+            <button type="button" id="buy">Buy with 2 WBNB</button>
+            <button type="button" id="settle">Settle this launch</button>
+          </div>
+        </article>
+      </section>
+
+      <section id="launch">
+        <h2>Launch a token</h2>
+        <p>
+          Your record key never leaves this browser. It is the only way to use your record, so keep a copy. Fund a new
+          wallet from somewhere that does not point back to you, or the chain links the two anyway.
+        </p>
+        <form id="launch-form">
+          <label for="wallet-select">Wallet</label>
+          <div class="row">
+            <select id="wallet-select"></select>
+            <button type="button" id="connect" hidden>Connect wallet</button>
+          </div>
+
+          <label for="record-select">Record to show</label>
+          <select id="record-select"></select>
+
+          <label for="name">Token name</label>
+          <input id="name" name="name" required maxlength="32" value="Arjuna" autocomplete="off" />
+
+          <label for="symbol">Symbol</label>
+          <input id="symbol" name="symbol" required maxlength="10" value="ARJ" autocomplete="off" />
+
+          <button type="submit" class="primary" id="submit">Launch and attach</button>
+        </form>
+        <ol class="steps" id="steps" aria-live="polite"></ol>
+
+        <h3>Record keys in this browser</h3>
+        <ul class="keys" id="keys"></ul>
+        <label for="import-key">Add a saved key</label>
+        <div class="row">
+          <input id="import-key" inputmode="numeric" autocomplete="off" />
+          <button type="button" id="import">Add key</button>
+        </div>
+      </section>
+
+      <section id="how">
+        <h2>How it works</h2>
+        <ol class="how">
+          <li>A launch attaches the hash of a new secret key. Nobody can buy before it does.</li>
+          <li>When the curve sells out, the registry adds a record one tier higher to a tree.</li>
+          <li>
+            On the next launch, the browser proves in zero knowledge that it holds one unused record of that tier. The
+            chain sees the tier and a one-time marker, not which record.
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
