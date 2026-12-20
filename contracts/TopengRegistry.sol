@@ -44,7 +44,10 @@ contract TopengRegistry {
     address public immutable WBNB;
     /// @notice OpenFour preset whose token locks the creator and whose trade module reads this registry.
     uint256 public immutable PRESET_ID;
-    /// @notice Smallest raise (in WBNB) a launch must target, so a graduation always costs real capital.
+    /// @notice Smallest raise (in WBNB) a launch must target.
+    /// @dev A creator can fill their own curve from other wallets and sell after migration, so a
+    ///      graduation costs fees and slippage on at least this volume, not the whole amount.
+    ///      A tier means "sold out its curve", never "had real buyers".
     uint256 public immutable MIN_RAISE;
     /// @notice A record can only be used while at least this many unused records share its tier.
     uint256 public immutable MIN_SET;
