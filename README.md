@@ -1,13 +1,12 @@
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-on-dark.svg">
-    <img src="docs/brand/lockup.svg" alt="Topeng" width="260">
-  </picture>
-</p>
+![Topeng: a mask split in two halves beside the product name](docs/banner.png)
+
+# Topeng
 
 Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record, without revealing which earlier launches were theirs.
 
-Entry for the Four.meme / OpenFour track of the BNB Chain Privacy Hackathon.
+[![License: MIT](https://img.shields.io/badge/license-MIT-d9a62e)](LICENSE)
+
+Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-one.vercel.app) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: not recorded yet
 
 ## The problem
 
@@ -31,9 +30,22 @@ Launching, buying and settling against the contracts is a [local simulation](#ru
 
 ```mermaid
 flowchart LR
-  A[Old wallet<br>launches on OpenFour] -->|attaches hash of a secret key| B[Curve sells out]
-  B -->|settle| C[(Record tree<br>tier + 1)]
-  C -->|zero-knowledge proof<br>in the browser| D[New wallet<br>shows the tier]
+  A["Old wallet launches on OpenFour"] -->|"attaches hash of a secret key"| B["Curve sells out"]
+  B -->|"settle"| C[("Record tree: tier + 1")]
+  C -->|"proof made in the browser"| D["New wallet shows the tier"]
+```
+
+```mermaid
+sequenceDiagram
+  participant W as New wallet (browser)
+  participant O as OpenFour
+  participant R as TopengRegistry
+  W->>O: createToken with the Topeng preset
+  W->>R: read RecordAdded leaves
+  W->>W: prove one unused record of tier N
+  W->>R: attachProven(token, tier, nullifier, next hash, proof)
+  R->>R: verify proof, store nullifier
+  Note over R: buyers see tier N, not which record
 ```
 
 1. A creator launches with the Topeng preset and attaches the hash of a new secret key. Nobody can buy before that.
@@ -52,6 +64,16 @@ The creator wallet's own tokens are locked for 3 days after launch.
 | In-browser prover | `web/src/lib/prove.ts` |
 
 On the fork, `attachProven` used about 0.97M gas and `settle` about 0.75M. In a desktop browser a proof took between 3 and 10 seconds.
+
+## What a buyer sees
+
+| About a launch | From a known wallet | From a new wallet with Topeng |
+|---|---|---|
+| Creator wallet | The same one as before | A new one |
+| Earlier tokens and sales | Visible | Hidden |
+| Track record | Every launch, one by one | A tier: that many earlier launches sold out their curve |
+| Which record was used | Not applicable | Hidden among unused records of that tier |
+| How the wallet was funded | Visible | Still visible |
 
 ## Privacy limits
 
@@ -109,7 +131,16 @@ Fork one with [openfour-docs `developer/fork-deploy`](https://github.com/four-me
 
 ## Addresses
 
-None yet. Topeng is not deployed to BSC testnet or mainnet, so there are no addresses or transaction hashes to show. Using it on the real OpenFour also needs OpenFour to review and register the modules.
+Topeng is not deployed to BSC testnet or mainnet, so it has no addresses or transaction hashes of its own yet. The simulation reads these OpenFour contracts from BSC testnet (chain 97):
+
+| Contract | Address |
+|---|---|
+| OpenFour core | `0xd6DAC7815A3B007822E0829bcDB3f193041285Db` |
+| OpenFour registry | `0xE5014c0616e528B0ABF7CC120A58032c1FbE7060` | Using it on the real OpenFour also needs OpenFour to review and register the modules.
+
+## Next milestone
+
+Deploy to BSC testnet and ask OpenFour to review and register the trade module and token, then replace our stand-in signer with OpenFour's create API.
 
 ## Prior work
 
