@@ -8,4 +8,4 @@ circuits/target/
 web/dist/
 .DS_Store
 deployments/local.json
-lib/
+/lib/
