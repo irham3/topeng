@@ -1,0 +1,33 @@
+{
+  "name": "topeng",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@aztec/bb.js": "^5.0.0-nightly.20260522",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
+    "@noir-lang/noir_js": "^1.0.0-beta.22",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "motion": "^15.0.3",
+    "poseidon-lite": "^0.3.0",
+    "poseidon-solidity": "^0.0.5",
+    "viem": "^2.58.14"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "scripts": {
+    "setup": "forge install --no-git foundry-rs/forge-std@v1.11.0 OpenZeppelin/openzeppelin-contracts@v4.9.6 && npm ci",
+    "chain": "anvil --fork-url ${BSC_TESTNET_RPC:-https://bsc-testnet.publicnode.com} --port 8545",
+    "demo": "node script/demo.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "forge test && npm run test:circuit",
+    "test:circuit": "cd circuits && nargo test",
+    "circuit": "cd circuits && nargo compile && cd .. && node script/build-circuit.ts"
+  }
+}
