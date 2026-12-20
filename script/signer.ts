@@ -1,15 +1,20 @@
 /**
  * The create signature OpenFourCore asks for, for a Registry you forked yourself.
- * It only signs free, presale-less launches of the Topeng preset.
+ * It only signs createArgs identical to what the web app builds, apart from name, symbol and ids.
  */
-import { decodeAbiParameters, isAddress, parseAbiParameters, type Address, type Hex } from "viem";
+import { decodeAbiParameters, isAddress, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 
-import { createDigest } from "../web/src/lib/openfour.ts";
+import { createArgsParams, createDigest, encodeCreateArgs } from "../web/src/lib/openfour.ts";
 
-const headParams = parseAbiParameters(
-  "(uint256 requestId, uint256 presetId, uint256 validTimestamp, uint256 createFee, uint256 presaleQuote)",
-);
+/** How far ahead a signature may stay usable, in seconds. The web app asks for one hour. */
+const MAX_VALIDITY = 7_200n;
+
+export interface SignPolicy {
+  presetId: bigint;
+  wbnb: Address;
+  raiseAmount: bigint;
+}
 
 export interface SignRequest {
   creator: Address;
@@ -23,14 +28,21 @@ export function parseSignRequest(body: unknown): SignRequest {
   return { creator, createArgs: createArgs as Hex };
 }
 
-export async function signCreate(request: SignRequest, key: Hex, chainId: number, presetId: bigint): Promise<Hex> {
-  // The struct is dynamic, so the encoding starts with a 32-byte offset to it. Core follows that
-  // offset, so any other value would let it read a different struct from the one checked here.
-  if (BigInt(request.createArgs.slice(0, 66)) !== 32n) throw new Error("unexpected createArgs layout");
-  const [head] = decodeAbiParameters(headParams, `0x${request.createArgs.slice(66)}`);
-  if (head.presetId !== presetId || head.createFee !== 0n || head.presaleQuote !== 0n) {
+/** Rebuild the launch from the few free fields; anything else that differs is refused. */
+function checkLaunch(createArgs: Hex, policy: SignPolicy): void {
+  const [args] = decodeAbiParameters(createArgsParams, createArgs);
+  const { name, symbol } = args.initParams;
+  if (name.length > 32 || symbol.length > 10) throw new Error("name or symbol too long");
+  const now = BigInt(Math.floor(Date.now() / 1000));
+  if (args.validTimestamp > now + MAX_VALIDITY) throw new Error("validity window too long");
+  const expected = encodeCreateArgs({ ...policy, requestId: args.requestId, validUntil: args.validTimestamp, name, symbol });
+  if (createArgs.toLowerCase() !== expected.toLowerCase()) {
     throw new Error("only free Topeng launches without a presale are signed");
   }
+}
+
+export async function signCreate(request: SignRequest, key: Hex, chainId: number, policy: SignPolicy): Promise<Hex> {
+  checkLaunch(request.createArgs, policy);
   return privateKeyToAccount(key).signMessage({
     message: { raw: createDigest(chainId, request.creator, request.createArgs) },
   });

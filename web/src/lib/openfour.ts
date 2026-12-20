@@ -59,7 +59,7 @@ export interface LaunchSpec {
   wbnb: Address;
 }
 
-const createArgsParams = parseAbiParameters(
+export const createArgsParams = parseAbiParameters(
   "(uint256 requestId, uint256 presetId, uint256 validTimestamp, uint256 createFee, uint256 presaleQuote, bool antiSniperEnabled, address partner, (string name, string symbol, string tokenUri, uint256 maxSupply, uint256 saleAmount, uint256 raiseAmount, address quoteAsset, bytes32 tokenSalt, bytes tokenParams, bytes vaultParams, bytes curveParams, bytes tradeParams, bytes migrateParams, bytes customDataParams) initParams)",
 );
 

@@ -83,7 +83,7 @@ OPENFOUR_REGISTRY=0x... OPENFOUR_CORE=0x... OUT=web/public/deployment.json PUBLI
   forge script script/Deploy.s.sol --rpc-url https://bsc-testnet.publicnode.com --broadcast --private-key "$DEPLOYER_PRIVATE_KEY"
 ```
 
-3. Set `SIGNER_KEY`, `CHAIN_ID=97` and `PRESET_ID=1797000000001` on the host, then `npm run build` and publish `web/dist` with `api/sign.ts`.
+3. Set `SIGNER_KEY`, `CHAIN_ID=97`, `PRESET_ID=1797000000001`, `WBNB` and `MIN_RAISE` (wei, as in the deployment file) on the host, then `npm run build` and publish `web/dist` with `api/sign.ts`.
 
 ## Prior work
 

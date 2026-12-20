@@ -42,7 +42,7 @@ function createSigner(): Plugin {
             parseSignRequest(JSON.parse(await readBody(request))),
             key,
             Number(deployment.chainId),
-            BigInt(deployment.presetId),
+            { presetId: BigInt(deployment.presetId), wbnb: deployment.wbnb, raiseAmount: BigInt(deployment.minRaise) },
           );
           response.setHeader("content-type", "application/json");
           response.end(JSON.stringify({ signature }));

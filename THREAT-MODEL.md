@@ -41,7 +41,7 @@ The key is created and stored in the browser (`localStorage`). Proving happens t
 - **No negative record.** A bad launch leaves no mark that must be shown.
 - **Copied commitment.** Someone can attach another creator's next commitment to their own launch. They gain nothing, since only the secret holder can spend it. The extra leaf shares the holder's nullifier, so only one of them can ever be spent and the other pads the crowd count.
 - **Root history.** A proof built on a root older than the last 64 insertions fails and must be rebuilt.
-- **Signer.** Whoever holds OpenFour's signer key controls which tokens can be created. The demo signer signs any free Topeng launch.
+- **Signer.** Whoever holds OpenFour's signer key controls which tokens can be created. The demo signer signs only the launch shape the web app builds (name and symbol free), for anyone who asks. It has no rate limit or login.
 - **Registry owner.** The owner of the OpenFour set can replace modules and the token implementation behind the preset.
 - **Failed launches.** After 7 days the creator can take the record back and reuse it while the old token still shows the tier.
 - **Unaudited.** The circuit, contracts and generated verifier have tests but no external review. The proof system relies on the BN254 universal setup used by Barretenberg.
