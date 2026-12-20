@@ -18,4 +18,6 @@ fs_permissions = [{ access = "read-write", path = "web/public" }]
 
 [lint]
 lint_on_build = true
+# Vendored from openfour-docs, kept byte for byte.
+ignore = ["contracts/openfour/**"]
 exclude_lints = []

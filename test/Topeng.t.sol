@@ -92,6 +92,12 @@ contract TopengForkTest is Test, TopengDeployer {
         vm.expectRevert();
         records.attachProven(token, 2, root, nullifier, nextInner, proof);
 
+        // Nor can the same nullifier be spent twice under a second encoding.
+        uint256 aliased = nullifier + 21888242871839275222246405745257275088548364400416034343698204186575808495617;
+        vm.prank(fresh);
+        vm.expectRevert(TopengRegistry.BadNullifier.selector);
+        records.attachProven(token, 1, root, aliased, nextInner, proof);
+
         vm.prank(fresh);
         records.attachProven(token, 1, root, nullifier, nextInner, proof);
         (,, uint32 tier,) = records.launches(token);
@@ -141,6 +147,9 @@ contract TopengForkTest is Test, TopengDeployer {
         vm.expectRevert(TopengRegistry.NotSettleable.selector);
         records.settle(token);
         vm.warp(block.timestamp + 7 days);
+        vm.expectRevert(TopengRegistry.NotCreator.selector);
+        records.settle(token);
+        vm.prank(creator);
         records.settle(token);
         assertEq(records.leafCount(), 0);
     }

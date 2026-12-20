@@ -85,6 +85,7 @@ contract TopengRegistry {
     error BadInner();
     error UnknownRoot();
     error NullifierSpent();
+    error BadNullifier();
     error SetTooSmall(uint256 unused, uint256 required);
     error BadTier();
     error BadProof();
@@ -92,6 +93,7 @@ contract TopengRegistry {
     error AlreadySettled();
     error NotSettleable();
     error TreeFull();
+    error ZeroAddress();
 
     constructor(
         ILaunchConfigs core,
@@ -102,6 +104,7 @@ contract TopengRegistry {
         uint256 minSet,
         uint256 settleDeadline
     ) {
+        if (wbnb == address(0)) revert ZeroAddress();
         CORE = core;
         VERIFIER = verifier;
         WBNB = wbnb;
@@ -110,10 +113,12 @@ contract TopengRegistry {
         MIN_SET = minSet;
         SETTLE_DEADLINE = settleDeadline;
 
-        uint256 zero;
-        for (uint256 i; i < DEPTH; ++i) {
+        uint256 zero = 0;
+        for (uint256 i = 0; i < DEPTH; ++i) {
             _zeros[i] = zero;
             _filled[i] = zero;
+            // PoseidonT3 is a fixed, stateless library.
+            // forge-lint: disable-next-line(calls-loop)
             zero = PoseidonT3.hash([zero, zero]);
         }
         root = zero;
@@ -145,6 +150,8 @@ contract TopengRegistry {
     ) external {
         if (tier == 0 || tier > type(uint32).max) revert BadTier();
         if (!isKnownRoot(root_)) revert UnknownRoot();
+        // `nullifier + FIELD` is the same field element, so it must not pass as a new one.
+        if (nullifier >= FIELD) revert BadNullifier();
         if (nullifierUsed[nullifier]) revert NullifierSpent();
         uint256 unused = unusedRecords[tier];
         if (unused < MIN_SET) revert SetTooSmall(unused, MIN_SET);
@@ -162,7 +169,8 @@ contract TopengRegistry {
         if (!VERIFIER.verify(proof, inputs)) revert BadProof();
     }
 
-    /// @notice Turn a finished launch into the next record. Anyone may call it.
+    /// @notice Turn a finished launch into the next record. Anyone may settle a graduated launch.
+    ///         Only its creator may give up on one, so nobody else can cancel the next tier.
     function settle(address token) external {
         Launch storage launch = launches[token];
         if (launch.attachedAt == 0) revert NotAttached();
@@ -170,7 +178,13 @@ contract TopengRegistry {
 
         // The preset's bonding migration only runs once the whole raise is in.
         bool graduated = IOpenFourToken(token).tokenPhase() == OpenFourTypes.Phase.Migrated;
-        if (!graduated && block.timestamp < launch.attachedAt + SETTLE_DEADLINE) revert NotSettleable();
+        // The deadline is days long, so validator drift does not matter.
+        // forge-lint: disable-next-line(block-timestamp)
+        if (!graduated) {
+            // forge-lint: disable-next-line(block-timestamp)
+            if (block.timestamp < launch.attachedAt + SETTLE_DEADLINE) revert NotSettleable();
+            _checkLaunch(token);
+        }
 
         launch.settled = true;
         uint256 newTier = graduated ? uint256(launch.tier) + 1 : launch.tier;
@@ -191,6 +205,8 @@ contract TopengRegistry {
 
     /// @dev Only the OpenFour creator of a launch from our preset may attach to it.
     function _checkLaunch(address token) private view {
+        // Only the creator, preset, raise and quote asset matter here.
+        // forge-lint: disable-next-line(unused-return)
         (, address creator, uint256 presetId,,,,,, uint256 raiseAmount, address quoteAsset) = CORE.tokens(token);
         if (creator != msg.sender) revert NotCreator();
         if (presetId != PRESET_ID) revert WrongPreset();
@@ -207,8 +223,12 @@ contract TopengRegistry {
         for (uint256 i; i < DEPTH; ++i) {
             if (position & 1 == 0) {
                 _filled[i] = node;
+                // PoseidonT3, bounded by DEPTH.
+                // forge-lint: disable-next-line(calls-loop)
                 node = PoseidonT3.hash([node, _zeros[i]]);
             } else {
+                // PoseidonT3, bounded by DEPTH.
+                // forge-lint: disable-next-line(calls-loop)
                 node = PoseidonT3.hash([_filled[i], node]);
             }
             position >>= 1;
@@ -224,6 +244,8 @@ contract TopengRegistry {
         _isRecentRoot[node] = true;
         root = node;
 
+        // The only earlier calls are to PoseidonT3.
+        // forge-lint: disable-next-line(reentrancy-events)
         emit RecordAdded(index, leaf, tier);
     }
 }

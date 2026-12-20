@@ -25,6 +25,8 @@ contract TopengToken is OpenFourToken {
     }
 
     function _transfer(address from, address to, uint256 amount) internal override {
+        // The lock is days long, so validator drift does not matter.
+        // forge-lint: disable-next-line(block-timestamp)
         if (from == creator && block.timestamp < lockedUntil) revert CreatorLocked(lockedUntil);
         super._transfer(from, to, amount);
     }
