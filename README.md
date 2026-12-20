@@ -2,7 +2,7 @@
 
 Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record, without revealing which earlier launches were theirs.
 
-Entry for the Four.meme / OpenFour track of the BNB Chain Privacy Hackathon. What you can run today is a **local simulation on a fork of BSC testnet**. It is not deployed to a public network.
+Entry for the Four.meme / OpenFour track of the BNB Chain Privacy Hackathon. What you can run today is a **local simulation on a fork of BSC testnet**. It is not deployed to a public network. The [hosted page](https://topeng-one.vercel.app) shows the interface with its forms off, because it has no deployment to read yet.
 
 ## The problem
 
