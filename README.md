@@ -123,6 +123,12 @@ npm test
 npm run test:circuit
 ```
 
+With the fork running and `npm run demo` done, this plays launch, proof, buy and settle through the page's own chain code, and checks that three wrong moves are refused:
+
+```bash
+npm run e2e
+```
+
 `npm run circuit` rebuilds the circuit and verifier with nargo 1.0.0-beta.22 and bb 5.0.0-nightly.20260522.
 
 ### On your own OpenFour set

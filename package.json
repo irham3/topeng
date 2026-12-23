@@ -24,6 +24,7 @@
     "setup": "forge install --no-git foundry-rs/forge-std@v1.11.0 OpenZeppelin/openzeppelin-contracts@v4.9.6 && npm ci",
     "chain": "anvil --fork-url ${BSC_TESTNET_RPC:-https://bsc-testnet.publicnode.com} --port 8545",
     "demo": "node script/demo.ts",
+    "e2e": "node script/e2e.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "forge test && npm run test:circuit",

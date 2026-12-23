@@ -23,7 +23,7 @@ Four.meme / OpenFour track, BNB Chain Privacy Hackathon. Rubric lines are quoted
 | Licensed repository with attribution | [LICENSE](../LICENSE) (MIT), [prior work](../README.md#prior-work) |
 | Reproducible prototype | [Run it](../README.md#run-it): a local fork of BSC testnet |
 | Architecture and privacy model | [How it works](../README.md#how-it-works), [THREAT-MODEL.md](../THREAT-MODEL.md) |
-| Tests | `npm test` |
+| Tests | `npm test`, and `npm run e2e` for the whole flow on the local fork |
 | Limitations and misuse risks | [Privacy limits](../README.md#privacy-limits) |
 | Next milestone | [Next milestone](../README.md#next-milestone) |
 | Prior work and what is new | [Prior work](../README.md#prior-work) |
