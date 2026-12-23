@@ -1,0 +1,68 @@
+/** What the order sheet needs, whether the answers come from a chain or from the recorded run. */
+export interface Choice {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+export interface Order {
+  wallet: string;
+  /** Index into the held records, or "none". */
+  record: string;
+  name: string;
+  symbol: string;
+}
+
+export interface LaunchCard {
+  id: string;
+  name: string;
+  symbol: string;
+  tier: number;
+}
+
+export interface Reading {
+  /** Unused records at the shown tier: the crowd this creator hides in. */
+  unused: number;
+  graduated: boolean;
+  settled: boolean;
+  /** Not sold out after the deadline, so its creator may give up on it. */
+  expired: boolean;
+  /** How long the creator's own tokens stay locked, in words. */
+  lock: string;
+}
+
+export interface KeyRow {
+  secret: bigint;
+  /** Undefined while it waits to settle, or once it is spent. */
+  tier?: number;
+}
+
+export interface Shelf {
+  wallets: Choice[];
+  records: Choice[];
+  launches: LaunchCard[];
+  keys: KeyRow[];
+}
+
+export type StepState = "now" | "done" | "failed";
+export type Report = (step: 0 | 1 | 2, state: StepState, detail: string) => void;
+
+/** The parts that send transactions. Absent when the page replays the recorded run. */
+export interface ChainActions {
+  /** Present when wallets come from the browser. */
+  connect?: () => Promise<void>;
+  /** Buying the curve out is offered on the local fork only. */
+  buy?: (launch: string, wallet: string) => Promise<void>;
+  settle: (launch: string, wallet: string) => Promise<void>;
+  importKey: (text: string) => void;
+}
+
+export interface Backend {
+  /** One sentence that says where the answers come from. */
+  source: string;
+  shelf: () => Promise<Shelf>;
+  read: (launch: string) => Promise<Reading>;
+  /** Resolves with a closing sentence. */
+  launch: (order: Order, report: Report) => Promise<{ id: string; closing: string }>;
+  chain?: ChainActions;
+}

@@ -15,20 +15,8 @@ import { mnemonicToAccount } from "viem/accounts";
 
 import { coreAbi, encodeCreateArgs, recordsAbi, tokenAbi, wbnbAbi, PHASE_MIGRATED } from "./lib/openfour.ts";
 import { bscTestnet } from "./lib/chain-config.ts";
+import type { Deployment } from "./deployment.ts";
 import { innerOf, leafOf, nullifierOf } from "./lib/record.ts";
-
-export interface Deployment {
-  chainId: number;
-  rpcUrl: string;
-  core: Address;
-  wbnb: Address;
-  records: Address;
-  presetId: number;
-  minRaise: number | string;
-  minSet: number;
-  startBlock: number;
-  demoKey?: string;
-}
 
 export interface Wallet {
   label: string;
@@ -51,14 +39,6 @@ declare global {
     ethereum?: EIP1193Provider;
   }
 }
-
-export async function loadDeployment(): Promise<Deployment | null> {
-  const response = await fetch("./deployment.json", { cache: "no-store" });
-  if (!response.ok || !response.headers.get("content-type")?.includes("json")) return null;
-  return (await response.json()) as Deployment;
-}
-
-export const isLocal = (deployment: Deployment) => new URL(deployment.rpcUrl).hostname === "127.0.0.1";
 
 /** Anvil's public development accounts. Offered on a local fork only. */
 export function localWallets(): Wallet[] {
@@ -94,7 +74,7 @@ export function createChain(deployment: Deployment) {
   }
 
   async function events<Name extends "Attached" | "RecordAdded" | "Spent">(eventName: Name) {
-    const latest = await client.getBlockNumber();
+    const latest = await client.getBlockNumber({ cacheTime: 0 });
     const ranges: [bigint, bigint][] = [];
     for (let from = BigInt(deployment.startBlock); from <= latest; from += LOG_SPAN) {
       const to = from + LOG_SPAN - 1n;
@@ -114,17 +94,17 @@ export function createChain(deployment: Deployment) {
   return {
     leaves,
 
-    async tokens(): Promise<{ token: Address; label: string }[]> {
+    async tokens(): Promise<{ token: Address; name: string; symbol: string; tier: number }[]> {
       const attached = await events("Attached");
       return Promise.all(
         attached.map(async (log) => {
-          const { token } = log.args as { token: Address };
+          const { token, tier } = log.args as { token: Address; tier: bigint };
           const [name, symbol] = await Promise.all(
             (["name", "symbol"] as const).map((functionName) =>
               client.readContract({ address: token, abi: tokenAbi, functionName }),
             ),
           );
-          return { token, label: `${name} (${symbol})` };
+          return { token, name, symbol, tier: Number(tier) };
         }),
       );
     },
@@ -134,11 +114,12 @@ export function createChain(deployment: Deployment) {
     },
 
     async launch(token: Address) {
-      const [[, , tier, settled], lockedUntil, phase, block] = await Promise.all([
+      const [[, attachedAt, tier, settled], lockedUntil, phase, block, deadline] = await Promise.all([
         client.readContract({ ...records, functionName: "launches", args: [token] }),
         client.readContract({ address: token, abi: tokenAbi, functionName: "lockedUntil" }),
         client.readContract({ address: token, abi: tokenAbi, functionName: "tokenPhase" }),
         client.getBlock(),
+        client.readContract({ ...records, functionName: "SETTLE_DEADLINE" }),
       ]);
       const unused = await client.readContract({ ...records, functionName: "unusedRecords", args: [BigInt(tier)] });
       return {
@@ -146,6 +127,7 @@ export function createChain(deployment: Deployment) {
         settled,
         unused: Number(unused),
         graduated: phase === PHASE_MIGRATED,
+        expired: phase !== PHASE_MIGRATED && block.timestamp >= attachedAt + deadline,
         lockedFor: Number(lockedUntil - block.timestamp),
       };
     },

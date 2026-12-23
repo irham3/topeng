@@ -7,7 +7,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createPublicClient, decodeFunctionData, http, type Hex } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
 
-import { createChain, localWallets, type Deployment } from "../web/src/chain.ts";
+import { createChain, localWallets } from "../web/src/chain.ts";
+import type { Deployment } from "../web/src/deployment.ts";
 import { coreAbi, createDigest, recordsAbi } from "../web/src/lib/openfour.ts";
 import { proveRecord } from "../web/src/lib/prove.ts";
 import { innerOf, newSecret } from "../web/src/lib/record.ts";

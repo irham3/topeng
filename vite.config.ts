@@ -55,10 +55,18 @@ function createSigner(): Plugin {
   };
 }
 
+/** Without a deployment the page asks for the file anyway. Answer `null` instead of a 404. */
+const emptyDeployment = (): Plugin => ({
+  name: "topeng-empty-deployment",
+  apply: "build",
+  generateBundle() {
+    if (!existsSync(DEPLOYMENT)) this.emitFile({ type: "asset", fileName: "deployment.json", source: "null\n" });
+  },
+});
+
 export default defineConfig({
   root: "web",
-  base: "./",
-  plugins: [createSigner()],
+  plugins: [createSigner(), emptyDeployment()],
   optimizeDeps: { exclude: ["@noir-lang/noirc_abi", "@noir-lang/acvm_js", "@aztec/bb.js"] },
-  build: { target: "esnext", outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 4200 },
+  build: { target: "esnext", outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 4200, rolldownOptions: { input: ["web/index.html", "web/404.html"] } },
 });
