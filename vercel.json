@@ -1,4 +1,5 @@
 {
+  "outputDirectory": "web/dist",
   "headers": [
     {
       "source": "/(.*)",
