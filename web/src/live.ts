@@ -30,7 +30,7 @@ export function reason(error: unknown): string {
       const name = revert.data.errorName;
       return MEANING[name] ? `${MEANING[name]} (${name})` : name;
     }
-    return error.shortMessage;
+    return error.shortMessage.split("\n")[0]!;
   }
   return error instanceof Error ? error.message : String(error);
 }

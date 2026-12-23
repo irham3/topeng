@@ -129,6 +129,8 @@ npm run dev
 
 Open http://localhost:5173. The demo seeds three graduated launches and gives the browser the key of one of them. Go to "Launch a token", keep the new wallet and the tier 1 record, and launch. Then buy out the curve and settle under "Check a launch". The next key is tier 2.
 
+If calls start failing with "Archive requests require a personal token", the fork is too old for the public RPC. Restart `npm run chain` and run `npm run demo` again.
+
 Tests (fork tests with real proofs, about 80 seconds, plus circuit tests):
 
 ```bash
