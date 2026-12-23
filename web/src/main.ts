@@ -1,294 +1,148 @@
+import "@fontsource/young-serif/latin-400.css";
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "@fontsource/commit-mono/latin-400.css";
+import "@fontsource/commit-mono/latin-700.css";
+import "lenis/dist/lenis.css";
+import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@shoelace-style/shoelace/dist/components/range/range.js";
 import "./style.css";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { startCrowd, tieThreads } from "./crowdsize.ts";
+import { loadDeployment } from "./deployment.ts";
+import { calm, near, webgl } from "./env.ts";
+import type { Hero, Worn } from "./hero.ts";
+import benchBare from "./img/bench-bare.webp";
+import benchOne from "./img/bench-one.webp";
+import maskOne from "./img/mask-one.webp";
+import maskTwo from "./img/mask-two.webp";
+import { startShow } from "./show.ts";
+import { $, press, say } from "./ui.ts";
 
-import { BaseError, ContractFunctionRevertedError, type Address } from "viem";
+gsap.registerPlugin(ScrollTrigger);
 
-import {
-  createChain,
-  injectedWallet,
-  isLocal,
-  loadDeployment,
-  localWallets,
-  type Chain,
-  type Deployment,
-  type HeldRecord,
-  type Wallet,
-} from "./chain.ts";
-import { loadKeys, saveKey } from "./keys.ts";
-import { newSecret, innerOf } from "./lib/record.ts";
-import { maskMarkup, renderMasks } from "./masks.ts";
-import { assemble, enter, startMotion } from "./motion.ts";
-import { startObserver } from "./observer.ts";
-import { startStory } from "./story.ts";
-import { startTry } from "./try.ts";
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-const TREE_SIZE = 8;
+const WEAR: Record<Worn, { image?: string; name: string; proof: string; says: string }> = {
+  bare: { name: "Old wallet", proof: "no proof", says: "all four launches, every sale and who funded you" },
+  one: { image: maskOne, name: "New wallet", proof: "1 launch proven", says: "one sold-out launch, proven. Your old wallet stays hidden" },
+  two: { image: maskTwo, name: "New wallet", proof: "2 launches proven", says: "only 1 creator holds this proof, so it would name you" },
+};
 
-function $<T extends HTMLElement>(selector: string): T {
-  const element = document.querySelector<T>(selector);
-  if (!element) throw new Error(`missing ${selector}`);
-  return element;
+/** The still picture answers at once. The 3D bench takes its place when it has loaded. */
+function startHero() {
+  const picture = $<HTMLImageElement>("#hero-still");
+  const choices = $(".choices");
+  const readout = $("#hero-readout");
+  let hero: Hero | undefined;
+  let worn: Worn = "bare";
+  let touched = false;
+  choices.innerHTML = (Object.keys(WEAR) as Worn[])
+    .map((k) => {
+      const { image, name, proof } = WEAR[k];
+      const icon = image ? `<img src="${image}" alt="" width="520" height="680">` : `<i class="peg"></i>`;
+      return `<button type="button" data-wear="${k}">${icon}<span>${name}<small>${proof}</small></span></button>`;
+    })
+    .join("");
+  $("#pick-label").hidden = false;
+  const buttons = choices.querySelectorAll<HTMLElement>("button");
+
+  const wear = (k: Worn) => {
+    worn = k;
+    hero?.wear(k);
+    picture.src = k === "one" ? benchOne : benchBare;
+    const on = k === "two" ? "bare" : k;
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wear === on)));
+    say(readout, `<b>${k === "two" ? "Refused:" : "Buyers see"}</b> ${WEAR[k].says}`);
+  };
+  const pick = (k: Worn) => {
+    touched = true;
+    wear(k);
+  };
+  buttons.forEach((b) => {
+    press(b);
+    b.addEventListener("click", () => pick(b.dataset.wear as Worn));
+  });
+  wear("bare");
+  // The page opens on the old wallet, then shows what the product changes.
+  const demonstrate = () => setTimeout(() => !touched && wear("one"), calm ? 0 : 1800);
+
+  if (!webgl()) return void demonstrate();
+  Promise.all([
+    import("./hero.ts"),
+    ...["74px 'Young Serif'", "600 58px 'Atkinson Hyperlegible Next Variable'", "700 190px 'Commit Mono'"].map((font) => document.fonts.load(font)),
+  ])
+    .then(([module]) => {
+      const canvas = $<HTMLCanvasElement>("#hero-canvas");
+      canvas.hidden = false;
+      hero = module.startHero(canvas);
+      hero.onPick = pick;
+      hero.wear(worn);
+      picture.hidden = true;
+    })
+    .catch((error: unknown) => console.warn(`The bench stays a picture: ${message(error)}`))
+    .finally(demonstrate);
 }
 
-const tokenSelect = $<HTMLSelectElement>("#token-select");
-const walletSelect = $<HTMLSelectElement>("#wallet-select");
-const recordSelect = $<HTMLSelectElement>("#record-select");
-const steps = $<HTMLOListElement>("#steps");
-
-let wallets: Wallet[] = [];
-let held: HeldRecord[] = [];
-
-function reason(error: unknown): string {
-  if (error instanceof BaseError) {
-    const revert = error.walk((cause) => cause instanceof ContractFunctionRevertedError);
-    if (revert instanceof ContractFunctionRevertedError && revert.data) return revert.data.errorName;
-    return error.shortMessage;
-  }
-  return error instanceof Error ? error.message : String(error);
-}
-
-function step(text: string, state: "ok" | "error" = "ok"): void {
-  const item = document.createElement("li");
-  item.textContent = text;
-  item.dataset.state = state;
-  steps.append(item);
-  enter(item);
-}
-
-/** Run one user action, ignoring repeat presses; the button stays focusable while it runs. */
-async function run(
-  button: HTMLButtonElement,
-  action: () => Promise<void>,
-  report: (message: string) => void,
-): Promise<void> {
-  if (button.ariaDisabled === "true") return;
-  button.ariaDisabled = "true";
+async function openApp() {
+  const { startApp } = await import("./app.ts");
   try {
-    await action();
+    const deployment = await loadDeployment();
+    if (!deployment) {
+      const { recorded } = await import("./recorded.ts");
+      return await startApp(recorded, message);
+    }
+    const { live, reason } = await import("./live.ts");
+    await startApp(live(deployment), reason).catch((error: unknown) => {
+      throw new Error(reason(error));
+    });
   } catch (error) {
-    report(reason(error));
+    $("#source").textContent = `The chain could not be read: ${message(error)} Reload the page to try again.`;
+    $("#source").dataset.warn = "true";
+    $("#desk").hidden = true;
   } finally {
-    button.ariaDisabled = "false";
+    ScrollTrigger.refresh();
   }
 }
 
-const stepError = (message: string): void => {
-  step(message, "error");
-  steps.scrollIntoView({ block: "nearest" });
-};
-
-const say = (selector: string) => (message: string) => {
-  $(selector).textContent = message;
-};
-
-const wallet = (): Wallet => {
-  const chosen = wallets[walletSelect.selectedIndex];
-  if (!chosen) throw new Error("Connect a wallet first.");
-  return chosen;
-};
-
-const option = (value: string, label: string) => new Option(label, value);
-
-const lockText = (seconds: number) =>
-  seconds > 0 ? `Locked for ${Math.ceil(seconds / 3600)} more hours` : "Lock has ended";
-
-async function showLaunch(chain: Chain, deployment: Deployment): Promise<void> {
-  const card = $("#record");
-  if (!tokenSelect.value) {
-    card.hidden = true;
-    return;
-  }
-  const launch = await chain.launch(tokenSelect.value as Address);
-  $("#record-tier").textContent = String(launch.tier);
-  $("#record-tier-label").textContent =
-    launch.tier === 1 ? "earlier launch sold out its curve" : "earlier launches sold out their curve";
-  $("#record-lock").textContent = lockText(launch.lockedFor);
-  $("#record-set").textContent = launch.tier === 0 ? "No record shown" : String(launch.unused);
-  $<HTMLButtonElement>("#buy").hidden = launch.graduated || !isLocal(deployment);
-  $<HTMLButtonElement>("#settle").hidden = !launch.graduated || launch.settled;
-  card.hidden = false;
-  enter(card);
-}
-
-async function refresh(chain: Chain, deployment: Deployment, select?: Address): Promise<void> {
-  const [tokens, records] = await Promise.all([chain.tokens(), chain.held(loadKeys())]);
-  held = records;
-
-  const chosen = select ?? (tokenSelect.value || tokens.at(-1)?.token);
-  tokenSelect.replaceChildren(...tokens.map((t) => option(t.token, `${t.label} ${t.token.slice(0, 8)}…`)));
-  if (chosen) tokenSelect.value = chosen;
-  else tokenSelect.replaceChildren(option("", "No launches yet. Make the first one below."));
-
-  recordSelect.replaceChildren(
-    option("", "No record (first launch)"),
-    ...held.map((record, i) => option(String(i), `Tier ${record.tier} record`)),
-  );
-  if (held.length > 0) recordSelect.value = "0";
-
-  const list = $("#keys");
-  list.replaceChildren(
-    ...loadKeys().map((key) => {
-      const item = document.createElement("li");
-      const found = held.find((record) => record.secret === key);
-      const label = document.createElement("span");
-      label.textContent = found ? `Tier ${found.tier}, ready` : "Waiting to settle, or already used";
-      const copy = document.createElement("button");
-      copy.type = "button";
-      copy.textContent = "Copy key";
-      copy.setAttribute("aria-label", found ? `Copy the tier ${found.tier} key` : "Copy the pending or used key");
-      copy.addEventListener("click", () => {
-        navigator.clipboard.writeText(String(key)).then(
-          () => (copy.textContent = "Copied"),
-          () => (copy.textContent = "Copy failed"),
-        );
-      });
-      item.append(label, copy);
-      return item;
+function followGround() {
+  const top = $("#top");
+  document.querySelectorAll<HTMLElement>("[data-ground]").forEach((section) =>
+    ScrollTrigger.create({
+      trigger: section,
+      // Over the open wall the header needs no ground. Once anything slides under it, it does.
+      start: section.id === "hero" ? "top -12px" : "top 30px",
+      end: "bottom 30px",
+      onLeaveBack: () => section.id === "hero" && (top.dataset.on = "hero"),
+      onToggle: (self) => self.isActive && (top.dataset.on = section.dataset.ground),
     }),
   );
-
-  await showLaunch(chain, deployment);
 }
 
-async function launchToken(chain: Chain, deployment: Deployment): Promise<void> {
-  steps.replaceChildren();
-  const creator = wallet();
-  const record = recordSelect.value === "" ? undefined : held[Number(recordSelect.value)];
-  const name = $<HTMLInputElement>("#name").value.trim();
-  const symbol = $<HTMLInputElement>("#symbol").value.trim();
-
-  if (record && (await chain.unused(record.tier)) < deployment.minSet) {
-    throw new Error(`Too few unused tier ${record.tier} records to hide among. Launch without a record for now.`);
-  }
-
-  // Saved before anything is sent, so a closed tab cannot lose the next record.
-  const next = newSecret();
-  saveKey(next);
-
-  step("Creating the token on OpenFour…");
-  const token = await chain.createToken(creator, name, symbol);
-  step(`Token created: ${token}`);
-
-  if (record) {
-    step("Proving in your browser that you hold a record. This takes a few seconds…");
-    const added = await chain.leaves();
-    const started = performance.now();
-    const { proveRecord } = await import("./lib/prove.ts");
-    const proof = await proveRecord({
-      secret: record.secret,
-      tier: BigInt(record.tier),
-      leaves: added.map((r) => r.leaf),
-      nextSecret: next,
-      token,
-    });
-    step(`Proof ready in ${((performance.now() - started) / 1000).toFixed(1)} s. Sending it…`);
-    await chain.attachProven(creator, token, record.tier, proof);
-    step(`Attached: tier ${record.tier}. Which record it was stays hidden.`);
-  } else {
-    await chain.attachFresh(creator, token, innerOf(next));
-    step("Attached with no record. Sell out the curve to earn tier 1.");
-  }
-  await refresh(chain, deployment, token);
+function startMotion() {
+  const lenis = new Lenis({ autoRaf: false, anchors: { offset: 0 }, lerp: 0.12 });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+  // Things arrive the way they would in the workshop: hung up, set down, slid in.
+  gsap.from(".crowd", { rotate: -5, yPercent: 14, ease: "none", scrollTrigger: { trigger: ".limits", start: "top 90%", end: "top 25%", scrub: 0.5 } });
+  gsap.from(".leaks li", { rotate: (i) => (i ? 7 : -7), transformOrigin: "50% 0", stagger: 0.14, duration: 1.4, ease: "elastic.out(1,0.4)", scrollTrigger: { trigger: ".leaks", start: "top 60%" } });
+  gsap.fromTo(".threads", { "--drawn": 1 }, { "--drawn": 0, ease: "none", scrollTrigger: { trigger: ".leaks", start: "top 80%", end: "top 15%", scrub: 0.4 } });
+  gsap.from(".order", { rotate: -6, x: -120, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".app-in", start: "top 75%" } });
+  gsap.from(".sitter", { y: 130, duration: 0.9, ease: "back.out(1.3)", scrollTrigger: { trigger: ".app-in", start: "top 70%" } });
 }
 
-async function start(): Promise<void> {
-  startMotion();
-  startTry($("#try"));
-  assemble($("#portrait"));
-  startObserver($("#observer"));
-  // Decoration loads after the page is usable.
-  void import("./backdrop.ts").then(({ startBackdrop }) => {
-    startBackdrop($(".hero"));
-    startBackdrop($(".limits"), 0.45);
-  });
-  const stage = $("#stage");
-  renderMasks($("#stage-tree"), TREE_SIZE);
-  stage.querySelectorAll(".wallet").forEach((slot) => slot.insertAdjacentHTML("afterbegin", maskMarkup()));
-  startStory(stage);
-
-  const deployment = await loadDeployment();
-  if (!deployment) {
-    $("#network").textContent = "Not on a network yet";
-    const notice = $("#setup");
-    notice.textContent =
-      "This hosted copy has no deployment, so launching and checking are off. The proof above is real. The whole flow runs as a local simulation: see the README in the source code.";
-    notice.hidden = false;
-    $("#chain-app").hidden = true;
-    $(".actions a[href='#check']").hidden = true;
-    return;
-  }
-
-  const local = isLocal(deployment);
-  $("#network").textContent = local ? "Local simulation on a fork of BSC testnet" : "BSC testnet";
-  if (local) {
-    wallets = localWallets();
-    if (deployment.demoKey) saveKey(BigInt(deployment.demoKey));
-  } else {
-    const connect = $<HTMLButtonElement>("#connect");
-    connect.hidden = false;
-    connect.addEventListener("click", () => {
-      void run(
-        connect,
-        async () => {
-          wallets = [await injectedWallet(deployment)];
-          walletSelect.replaceChildren(...wallets.map((w) => option(w.address, w.label)));
-        },
-        stepError,
-      );
-    });
-  }
-  walletSelect.replaceChildren(...wallets.map((w) => option(w.address, w.label)));
-
-  const chain = createChain(deployment);
-  tokenSelect.addEventListener("change", () => void showLaunch(chain, deployment));
-  $<HTMLFormElement>("#launch-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    void run($<HTMLButtonElement>("#submit"), () => launchToken(chain, deployment), stepError);
-  });
-  for (const action of ["buy", "settle"] as const) {
-    const button = $<HTMLButtonElement>(`#${action}`);
-    button.addEventListener("click", () => {
-      const note = say("#record-status");
-      void run(
-        button,
-        async () => {
-          note(action === "buy" ? "Buying…" : "Settling…");
-          await chain[action](wallet(), tokenSelect.value as Address);
-          await refresh(chain, deployment);
-          note(action === "buy" ? "Bought from the curve." : "Settled. The next record is in the tree.");
-        },
-        note,
-      );
-    });
-  }
-  const input = $<HTMLInputElement>("#import-key");
-  const importError = (message: string): void => {
-    say("#import-error")(message);
-    input.ariaInvalid = String(message !== "");
-  };
-  $<HTMLFormElement>("#import-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    void run(
-      $<HTMLButtonElement>("#import"),
-      async () => {
-        importError("");
-        if (!/^\d{20,80}$/.test(input.value.trim())) throw new Error("A record key is a long number.");
-        saveKey(BigInt(input.value.trim()));
-        input.value = "";
-        await refresh(chain, deployment);
-      },
-      importError,
-    );
-  });
-
-  await refresh(chain, deployment);
-}
-
-start().catch((error: unknown) => {
-  $("#network").textContent = "Chain unreachable";
-  $("#chain-app").hidden = true;
-  $(".actions a[href='#check']").hidden = true;
-  const notice = $("#setup");
-  notice.textContent = `Could not read the chain: ${reason(error)}`;
-  notice.hidden = false;
-  notice.scrollIntoView({ block: "center" });
+startHero();
+startShow();
+startCrowd();
+followGround();
+if (!calm) startMotion();
+tieThreads();
+near($("#rack"), () => {
+  import("./rack.ts")
+    .then(({ startRack }) => startRack())
+    .catch((error: unknown) => ($("#rack-text").textContent = `The rack could not be set up: ${message(error)}. Reload the page to try again.`));
 });
+near($("#app"), () => void openApp());
+document.documentElement.dataset.ready = "";

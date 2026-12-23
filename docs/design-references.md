@@ -63,3 +63,33 @@ Take: a privacy site can let the whole first screen be one moving field that hid
 https://www.zama.org
 
 Take: the hero is one large coloured surface with the headline on its quiet side and proof of the product sitting on it. Change: dark lacquer instead of a pale wash, a working proof panel in place of headline figures, and we show no usage numbers.
+
+## Workshop and stage redesign
+
+Opened on 2026-12-23. The page uses this design.
+
+| Reference | What we take | What we change |
+|---|---|---|
+| [Chinese opera masks by Wang KongKong](https://dribbble.com/tags/theatrical-mask) (Dribbble tag page) | One face fills the picture, in two to four flat, strong colours | One mask that the visitor can put on a carved head |
+| [Maskatorium](https://www.maskatorium.com/) (Awwwards) | Masks are objects near the edges, and the space behind the text stays calm | A lit workshop wall in place of a near-black ground |
+| [Balinese carved wooden mask](https://www.pinterest.com/pin/314126142774301126/) (Pinterest) | Bare carved wood, with grain that follows the face | Bare wood means "no record shown" |
+| Search for "topeng drawing" (Behance, seen as thumbnails only) | A row of masks in one flat scene | The row is a rack of eight records that turns around |
+| [Panji mask](https://commons.wikimedia.org/wiki/File:Panji_Mask.jpg) (Wikimedia Commons) | The form itself: slit eyes, curled brow, open smile | Modelled from scratch and split into red and gold |
+
+## What each object stands for
+
+| Object | Real thing | What its change means |
+|---|---|---|
+| Carved head, "Meme creator" | The person launching | Never changes: it is the same person in every launch |
+| Painted mask on the wall | A proof of 1 or 2 sold-out launches | Moves onto the head when the creator launches with that proof |
+| Hanging tags | What buyers can learn | Old facts drop, the new wallet and the proven record arrive |
+| Red thread | A link from the creator to a fact | A cut thread is a fact buyers can no longer tie to the creator |
+| Green tag | The old wallet | Hangs turned over, without a thread |
+| Rack of eight | Unused records of one tier | Turning it shows the buyer's side, where all eight look the same |
+| Curtain and seats | Buys blocked until attach, then the curve | The curtain opens on attach, seats fill on buy |
+
+## First-screen reading test, 23 December 2026
+
+Four readers without context (language model agents, not people) saw only desktop and phone screenshots. Two of them had the headline covered. All four named the product and its user correctly. After the first pair we removed a blank mask that looked like a clue, took down the wall sign when its mask is worn, and changed the funding tag to "Still visible to buyers".
+
+Still unclear to the last pair: the preview buttons are small, "sold out" is not explained, and phones do not show the paragraph under the headline.

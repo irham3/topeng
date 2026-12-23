@@ -51,7 +51,7 @@ contract TopengRegistry {
     uint256 public immutable MIN_RAISE;
     /// @notice A record can only be used while at least this many unused records share its tier.
     uint256 public immutable MIN_SET;
-    /// @notice After this long without graduating, the record comes back at the same tier.
+    /// @notice After this long without graduating, the record comes back one tier lower.
     uint256 public immutable SETTLE_DEADLINE;
 
     struct Launch {
@@ -174,6 +174,8 @@ contract TopengRegistry {
 
     /// @notice Turn a finished launch into the next record. Anyone may settle a graduated launch.
     ///         Only its creator may give up on one, so nobody else can cancel the next tier.
+    /// @dev A launch that never sold out costs a tier, so a shown record is not free to burn.
+    ///      The lower record joins a different crowd, and tier 1 falls back to no record at all.
     function settle(address token) external {
         Launch storage launch = launches[token];
         if (launch.attachedAt == 0) revert NotAttached();
@@ -190,7 +192,8 @@ contract TopengRegistry {
         }
 
         launch.settled = true;
-        uint256 newTier = graduated ? uint256(launch.tier) + 1 : launch.tier;
+        uint256 tier = launch.tier;
+        uint256 newTier = graduated ? tier + 1 : (tier == 0 ? 0 : tier - 1);
         emit Settled(token, graduated);
         if (newTier != 0) _addRecord(PoseidonT3.hash([launch.nextInner, newTier]), newTier);
     }

@@ -154,6 +154,23 @@ contract TopengForkTest is Test, TopengDeployer {
         assertEq(records.leafCount(), 0);
     }
 
+    /// A record shown on a launch that never sells out comes back one tier lower: tier 1 is gone.
+    function test_failedLaunchCostsATier() public {
+        _graduate(makeAddr("first wallet"), 111);
+        _graduate(makeAddr("another dev"), 222);
+        address fresh = makeAddr("fresh wallet");
+        address token = _launch(fresh, RAISE);
+        (bytes memory proof, uint256 root, uint256 nullifier, uint256 nextInner) = _prove(111, 333, token);
+        vm.prank(fresh);
+        records.attachProven(token, 1, root, nullifier, nextInner, proof);
+
+        vm.warp(block.timestamp + 7 days);
+        vm.prank(fresh);
+        records.settle(token);
+        assertEq(records.leafCount(), 2, "a failed tier 1 launch must not return a record");
+        assertEq(records.unusedRecords(1), 1);
+    }
+
     function test_smallAnonymitySetIsRefused() public {
         _graduate(makeAddr("only dev"), 111);
         address creator = makeAddr("fresh");
