@@ -19,7 +19,7 @@ Four.meme / OpenFour track, BNB Chain Privacy Hackathon. Rubric lines are quoted
 | Codebase | https://github.com/irham3/topeng |
 | App or site | https://topeng-one.vercel.app. The order sheet replays a recorded run: nothing is deployed to a public network |
 | X post | Not yet published |
-| Video pitch, 2 to 3 minutes | Not yet recorded |
+| Video pitch, 2 to 3 minutes | Recorded (2:04), not yet uploaded |
 | Licensed repository with attribution | [LICENSE](../LICENSE) (MIT), [prior work](../README.md#prior-work) |
 | Reproducible prototype | [Run it](../README.md#run-it): a local fork of BSC testnet |
 | Architecture and privacy model | [How it works](../README.md#how-it-works), [THREAT-MODEL.md](../THREAT-MODEL.md) |
