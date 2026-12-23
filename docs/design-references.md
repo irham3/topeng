@@ -63,3 +63,15 @@ Take: a privacy site can let the whole first screen be one moving field that hid
 https://www.zama.org
 
 Take: the hero is one large coloured surface with the headline on its quiet side and proof of the product sitting on it. Change: dark lacquer instead of a pale wash, a working proof panel in place of headline figures, and we show no usage numbers.
+
+## Workshop and stage redesign
+
+Opened on 2026-12-23 for a design preview. The page in this repository does not use that design yet.
+
+| Reference | What we take | What we change |
+|---|---|---|
+| [Chinese opera masks by Wang KongKong](https://dribbble.com/tags/theatrical-mask) (Dribbble tag page) | One face fills the picture, in two to four flat, strong colours | One mask that the visitor can put on a carved head |
+| [Maskatorium](https://www.maskatorium.com/) (Awwwards) | Masks are objects near the edges, and the space behind the text stays calm | A lit workshop wall in place of a near-black ground |
+| [Balinese carved wooden mask](https://www.pinterest.com/pin/314126142774301126/) (Pinterest) | Bare carved wood, with grain that follows the face | Bare wood means "no record shown" |
+| Search for "topeng drawing" (Behance, seen as thumbnails only) | A row of masks in one flat scene | The row is a rack of eight records that turns around |
+| [Panji mask](https://commons.wikimedia.org/wiki/File:Panji_Mask.jpg) (Wikimedia Commons) | The form itself: slit eyes, curled brow, open smile | Modelled from scratch and split into red and gold |
