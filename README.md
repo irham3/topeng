@@ -1,4 +1,4 @@
-![Topeng: a mask split in two halves beside the product name](docs/banner.png)
+![A carved head labelled meme creator behind a painted mask. Tags show the new wallet, one proven launch, and the old wallet hidden from buyers](docs/banner.jpg)
 
 # Topeng
 
@@ -8,23 +8,26 @@ Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prov
 
 Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-one.vercel.app) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: not recorded yet
 
+## Judge it in three steps
+
+1. Open [topeng-one.vercel.app](https://topeng-one.vercel.app) and press "New wallet, 1 launch proven". The tags show what a buyer sees before and after.
+2. Pick a mask on the rack and press "Prove it and turn the rack". Your browser makes a real zero-knowledge proof. No wallet needed.
+3. Run `npm run e2e` against the local fork to see a launch, a proof checked on chain, a sold-out curve, and three refusals. [Commands](#run-it).
+
 ## The problem
 
-A meme creator who wants to be trusted has to launch from a wallet with history. That wallet shows every earlier token, what they bought and sold, and where the money went. A new wallet hides all of it and throws the history away with it.
+Four.meme counts [1.89 million tokens from 248 thousand creators](https://four-meme.gitbook.io/four.meme/) (September 2026), so a creator launches between seven and eight tokens on average. To be trusted, a creator has to launch from a wallet with history. That wallet shows every earlier token, what they sold, and where the money went. A new wallet hides all of it and throws the history away with it.
 
-![The Topeng page: a split mask in the middle, with what a buyer cannot see on one side and what they can on the other](docs/desktop.png)
+![Eight identical masks after the proof: a buyer gets the tier, a tree root and a one-time marker, and not which record](docs/proof.jpg)
 
-## Try it
+## What is on the page
 
-https://topeng-one.vercel.app
+- **The bench.** Compare a launch from the old wallet, from a new one with a proof, and one the contract refuses because too few people hold that record.
+- **The rack.** Eight example records made in your browser and a real proof that you hold one. It runs off chain.
+- **The stage.** Attach, buy and settle in any order. Gas and hashes come from a run recorded on a local fork, and the refusals are the contracts' own.
+- **The order sheet.** With a deployment it launches, proves, buys and settles for real. The hosted copy has no deployment yet, so there it replays the recorded run and says so.
 
-The panel under the first screen needs no wallet. Pick one of eight example records and prove you own one. Your browser makes a real zero-knowledge proof, verifies it, and shows what a buyer would learn: the tier, a tree root and a one-time marker. Nothing in it says which record you picked. That example runs off chain.
-
-Below it, a switch shows what a buyer can see about the same example launch from a known wallet and from a new wallet with Topeng, and "How it works" follows your scroll with hashes computed from throwaway keys.
-
-![The buyer view with Topeng switched on: earlier tokens and sales read Hidden, wallet funding stays visible](docs/observer.png)
-
-Launching, buying and settling against the contracts is a [local simulation](#run-it).
+![The order sheet after a launch on the local fork: token created, record proven, proof attached](docs/launch.jpg)
 
 ## How it works
 
@@ -49,7 +52,7 @@ sequenceDiagram
 ```
 
 1. A creator launches with the Topeng preset and attaches the hash of a new secret key. Nobody can buy before that.
-2. When the bonding curve sells out and migrates, `settle` adds a record one tier higher to a Merkle tree.
+2. When the bonding curve sells out and migrates, `settle` adds a record one tier higher to a Merkle tree. If it does not sell out in 7 days, the creator gets the record back one tier lower.
 3. On the next launch, from any wallet, the browser proves it holds one unused record of a given tier. The chain sees the tier and a one-time nullifier, not which record.
 
 The creator wallet's own tokens are locked for 3 days after launch.
@@ -63,7 +66,7 @@ The creator wallet's own tokens are locked for 3 days after launch.
 | Generated UltraHonk verifier | `contracts/HonkVerifier.sol` |
 | In-browser prover | `web/src/lib/prove.ts` |
 
-On the fork, `attachProven` used about 0.97M gas and `settle` about 0.75M. In a desktop browser a proof took between 3 and 10 seconds.
+On the fork, `attachProven` used about 0.97M gas and `settle` about 0.74M. In a desktop browser a proof took between 5 and 11 seconds on a busy laptop, with threads on.
 
 ## What a buyer sees
 
@@ -82,20 +85,30 @@ On the fork, `attachProven` used about 0.97M gas and `settle` about 0.75M. In a 
 - **Metadata.** The same IP address, RPC account or launch hour links two launches.
 - **Demand.** A creator can buy their own curve from other wallets, so a tier costs fees and slippage and proves no real buyers.
 - **Other wallets.** The lock covers the declared creator wallet only.
-- **Misuse.** A creator with a bad past can leave it behind, and a record can be handed to someone else with its key.
+- **Misuse.** A creator with a bad past can leave it behind, as they can today with any new wallet. A launch without a record says "None shown", and a record that is shown is at stake: it loses a tier if the curve does not sell out. [What that stops and what it does not](THREAT-MODEL.md#misuse-hiding-a-bad-history).
 - **Unaudited.**
 
 The full list is in [THREAT-MODEL.md](THREAT-MODEL.md).
+
+## Why it belongs on OpenFour
+
+- **It needs OpenFour's hooks.** The trade module refuses buys until a record is attached, the token locks its creator, and the registry reads OpenFour's own phase to decide whether a curve sold out. Without them a tier would be a claim.
+- **A tier can mean something there.** In the week of 8 to 14 December 2026, 13 of 19,719 Four.meme launches graduated, by [Bitquery's count](https://bitquery.io/blog/fourmeme-pancakeswap-new-token-listener). The same rarity keeps the crowd small, which is the main limit on privacy.
+- **No new form for creators.** The module takes empty trade parameters, so OpenFour's create form works as it is. It needs one extra step after create, and a tier on the token page.
+
+What OpenFour would have to review is in [docs/openfour-submission.md](docs/openfour-submission.md).
 
 ## Real and simulated
 
 | Piece | State |
 |---|---|
 | Contracts, circuit, verifier, browser proof | Real |
-| The eight records in "Try it" | Example data, proved and verified in your browser, never on chain |
+| The eight records on the rack | Example data, proved and verified in your browser, never on chain |
 | OpenFour Core and Registry in the simulation | Real BSC testnet bytecode and state, on a local fork |
 | Registering the preset | The fork impersonates the OpenFour owner |
 | OpenFour create signature | Signed by our own endpoint, standing in for OpenFour's API |
+| The order sheet on the hosted page | Replay of a run recorded on the local fork |
+| Wallets and token names on the bench | Made up for the drawing |
 | Demo wallets and demo record key | Public anvil test accounts, local only |
 
 ## Run it
@@ -114,7 +127,7 @@ npm run demo
 npm run dev
 ```
 
-Open http://localhost:5173. The demo seeds three graduated launches and gives the browser the key of one of them. Pick a fresh demo wallet, choose "Tier 1 record", launch, buy out the curve, settle, and the key is now tier 2.
+Open http://localhost:5173. The demo seeds three graduated launches and gives the browser the key of one of them. Go to "Launch a token", keep the new wallet and the tier 1 record, and launch. Then buy out the curve and settle under "Check a launch". The next key is tier 2.
 
 Tests (fork tests with real proofs, about 80 seconds, plus circuit tests):
 
@@ -142,7 +155,9 @@ Topeng is not deployed to BSC testnet or mainnet, so it has no addresses or tran
 | Contract | Address |
 |---|---|
 | OpenFour core | `0xd6DAC7815A3B007822E0829bcDB3f193041285Db` |
-| OpenFour registry | `0xE5014c0616e528B0ABF7CC120A58032c1FbE7060` | Using it on the real OpenFour also needs OpenFour to review and register the modules.
+| OpenFour registry | `0xE5014c0616e528B0ABF7CC120A58032c1FbE7060` |
+
+Using it on the real OpenFour also needs OpenFour to review and register the modules.
 
 ## Next milestone
 
@@ -152,7 +167,9 @@ Deploy to BSC testnet and ask OpenFour to review and register the trade module a
 
 - OpenFour interfaces and `OpenFourToken` come from [openfour-docs](https://github.com/four-meme-community/openfour-docs) (MIT SPDX headers), copied into `contracts/openfour/`.
 - The note, Merkle tree and nullifier pattern is the one used by Semaphore and Tornado Cash. Carrying anonymous reputation forward follows [UniRep](https://developer.unirep.io).
-- The other Four.meme privacy entries we found (sealed-bid launches, buyer allowlists, membership proofs) protect the buyer. We found none that lets a creator carry a record to an unlinked wallet. That search was limited.
+- The other Four.meme privacy entries we found (sealed-bid launches, buyer allowlists, membership proofs) protect the buyer. [Proof of Reputation](https://github.com/kox3ik/proof-of-reputation-openfour) scores creators on a public wallet, so a fresh wallet starts over. We found none that lets a creator carry a record to an unlinked wallet. That search was limited.
+
+- Page: [three.js](https://threejs.org), GSAP, Motion, Lenis, Shoelace and Phosphor icons, with Young Serif, Atkinson Hyperlegible Next and Commit Mono (SIL Open Font License). The masks and the workshop are drawn in code, after Indonesian mask carving. No scan or photo of a real mask is used.
 
 New here: the circuit, the registry, the OpenFour trade module and token, and the browser flow.
 
