@@ -103,7 +103,13 @@
             The creator attaches a record, buyers sell out the curve, and settling adds the next record.
           </p>
         </div>
-        <p class="aside run-note">Gas and hashes come from a run recorded on a local fork of BSC testnet, using OpenFour's own contracts.</p>
+        <div class="run-note">
+          <ul class="venue">
+            <li>Built on <img src="/brand/partners/bnb-chain-logo.svg" alt="BNB Chain" width="319" height="56" loading="lazy" /></li>
+            <li>Uses OpenFour by <img class="four" src="/brand/partners/fourmeme-logo.svg" alt="Four.meme" width="123" height="40" loading="lazy" /></li>
+          </ul>
+          <p class="aside">Gas and hashes come from a run recorded on a local fork of BSC testnet, using OpenFour's own contracts.</p>
+        </div>
       </section>
 
       <section class="how" id="how" data-ground="night">
@@ -165,6 +171,10 @@
         <div class="app-in">
           <form class="order" id="order" novalidate>
             <h2>Launch a token</h2>
+            <ul class="venue">
+              <li><img src="/brand/partners/bnb-chain-symbol-black.svg" alt="" width="96" height="96" loading="lazy" /> Built on BNB Chain</li>
+              <li><img src="/brand/partners/fourmeme-square.svg" alt="" width="24" height="25" loading="lazy" /> Uses OpenFour by Four.meme</li>
+            </ul>
             <div class="fields">
               <sl-select id="wallet" label="Wallet" value="fresh" hoist></sl-select>
               <sl-select id="record" label="Record to show" value="one" hoist></sl-select>
@@ -221,6 +231,9 @@
       <p class="aside">
         The wallets and token names on the first screen are made up. A hackathon prototype: not audited, and no contracts on a
         public network yet.
+      </p>
+      <p class="aside">
+        The BNB Chain and Four.meme logos belong to their owners, who do not endorse this project.
       </p>
     </footer>
     <script type="module" src="/src/main.ts"></script>

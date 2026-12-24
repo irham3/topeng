@@ -7,18 +7,28 @@ import { brush, chisel, mallet, planks, pot, random, shaving, stage, texture, tu
 
 export type Worn = "bare" | "one" | "two";
 
+interface Logo {
+  file: string;
+  /** Width over height, from the file's own view box. */
+  ratio: number;
+}
+const BNB_CHAIN: Logo = { file: "/brand/partners/bnb-chain-symbol-black.svg", ratio: 1 };
+const FOUR_MEME: Logo = { file: "/brand/partners/fourmeme-square.svg", ratio: 24 / 25 };
+
 interface Fact {
   title: string;
   lines: string[];
+  /** Where this fact can be read: the chain holds the wallet, Four.meme holds the launches. */
+  logo?: Logo;
 }
 const KNOWN: Fact[] = [
-  { title: "Old wallet", lines: ["0x91c…a07", "4 launches"] },
-  { title: "Earlier tokens", lines: ["KODOK, SATE", "and 2 more"] },
+  { title: "Old wallet", lines: ["0x91c…a07", "4 launches"], logo: BNB_CHAIN },
+  { title: "Earlier tokens", lines: ["KODOK, SATE", "and 2 more"], logo: FOUR_MEME },
   { title: "Earlier sales", lines: ["Every one,", "with amounts"] },
   { title: "Wallet funding", lines: ["Still visible", "to buyers"] },
 ];
-const NEW_WALLET: Fact = { title: "New wallet", lines: ["0x5e2…b19", "never used"] };
-const TIER: Fact = { title: "Track record", lines: ["1 launch sold", "out, proven"] };
+const NEW_WALLET: Fact = { title: "New wallet", lines: ["0x5e2…b19", "never used"], logo: BNB_CHAIN };
+const TIER: Fact = { title: "Track record", lines: ["1 launch sold", "out, proven"], logo: FOUR_MEME };
 const COVERED: Fact = { title: "Old wallet", lines: ["Hidden from", "buyers"] };
 
 const INK = "#1d1712";
@@ -72,6 +82,22 @@ const tagFace = new THREE.ShapeGeometry(tagShape);
   for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + 0.8) / 1.6, (p.getY(i) + 0.5) / 1);
 }
 
+const LOGO_HEIGHT = 0.25;
+/** A brand's own file on a flat, unlit face, so light and shade leave its colours alone. */
+function logoFace({ file, ratio }: Logo) {
+  const material = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, visible: false });
+  const picture = new Image();
+  picture.onload = () => {
+    material.map = texture(Math.round(256 * ratio), 256, (c) => c.drawImage(picture, 0, 0, c.canvas.width, c.canvas.height));
+    material.visible = true;
+    material.needsUpdate = true;
+  };
+  picture.src = file;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(LOGO_HEIGHT * ratio, LOGO_HEIGHT), material);
+  face.position.set(0.56, 0.225, 0.068);
+  return face;
+}
+
 /** Swings from its nail: the group's origin is the nail. */
 function tag(fact: Fact, ground: string, ink?: string) {
   const swing = new THREE.Group();
@@ -85,6 +111,7 @@ function tag(fact: Fact, ground: string, ink?: string) {
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 8), new THREE.MeshStandardMaterial({ color: "#a42a14", roughness: 0.9 }));
   cord.position.set(0, -0.14, 0.02);
   board.add(body, face);
+  if (fact.logo) board.add(logoFace(fact.logo));
   swing.add(cord, board);
   return { swing, board, cord, speed: 0, angle: 0 };
 }
