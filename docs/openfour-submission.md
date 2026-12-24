@@ -1,6 +1,6 @@
 # What OpenFour would review
 
-OpenFour officials register modules and presets after a review ([developer guide](https://github.com/four-meme-community/openfour-docs), sections 17, 18 and 24). This page collects what the guide asks for. Nothing has been sent to OpenFour.
+<img src="../web/public/brand/partners/fourmeme-square.svg" alt="" width="28" height="29" align="center">&nbsp; OpenFour is the launch engine of Four.meme. Its officials register modules and presets after a review ([developer guide](https://github.com/four-meme-community/openfour-docs), sections 17, 18 and 24). This page collects what the guide asks for. Nothing has been sent to OpenFour.
 
 ## Preset
 

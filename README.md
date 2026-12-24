@@ -4,6 +4,12 @@
 
 Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record, without revealing which earlier launches were theirs.
 
+<p>
+  <a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="web/public/brand/partners/bnb-chain-symbol.svg"><img src="web/public/brand/partners/bnb-chain-symbol-black.svg" alt="" width="28" height="28" align="center"></picture></a>&nbsp; Built on <a href="https://www.bnbchain.org">BNB Chain</a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://four.meme"><img src="web/public/brand/partners/fourmeme-square.svg" alt="" width="28" height="29" align="center"></a>&nbsp; Uses OpenFour by <a href="https://four.meme">Four.meme</a>
+</p>
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-d9a62e)](LICENSE)
 
 Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-one.vercel.app) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
@@ -178,3 +184,5 @@ New here: the circuit, the registry, the OpenFour trade module and token, and th
 ## License
 
 MIT. Files under `contracts/openfour/` keep their own headers.
+
+The BNB Chain and Four.meme logos belong to their owners, who do not endorse this project ([sources](web/public/brand/partners/SOURCES.md)). The MIT license does not cover them.
