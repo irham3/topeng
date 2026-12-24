@@ -83,6 +83,7 @@ Opened on 2026-12-23. The page uses this design.
 | Carved head, "Meme creator" | The person launching | Never changes: it is the same person in every launch |
 | Painted mask on the wall | A proof of 1 or 2 sold-out launches | Moves onto the head when the creator launches with that proof |
 | Hanging tags | What buyers can learn | Old facts drop, the new wallet and the proven record arrive |
+| Logo on a tag | BNB Chain holds the wallet, Four.meme holds the launches | Stays with the tag: it says where buyers read that fact |
 | Red thread | A link from the creator to a fact | A cut thread is a fact buyers can no longer tie to the creator |
 | Green tag | The old wallet | Hangs turned over, without a thread |
 | Rack of eight | Unused records of one tier | Turning it shows the buyer's side, where all eight look the same |

@@ -1,5 +1,11 @@
 # Judging map
 
+<p>
+  <a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="../web/public/brand/partners/bnb-chain-symbol.svg"><img src="../web/public/brand/partners/bnb-chain-symbol-black.svg" alt="" width="28" height="28" align="center"></picture></a>&nbsp; Built on <a href="https://www.bnbchain.org">BNB Chain</a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://four.meme"><img src="../web/public/brand/partners/fourmeme-square.svg" alt="" width="28" height="29" align="center"></a>&nbsp; Uses OpenFour by <a href="https://four.meme">Four.meme</a>
+</p>
+
 Four.meme / OpenFour track, BNB Chain Privacy Hackathon. Rubric lines are quoted from the track page.
 
 ## Rubric
