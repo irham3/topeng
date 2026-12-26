@@ -32,6 +32,7 @@ export interface HeldRecord {
 
 /** Blocks a visitor's browser reads by itself, about a day of them. */
 const REACH = { span: 5_000, requests: 40 };
+const CREATOR_BATCH = 20;
 
 /** Anvil's public development accounts. Offered on a local fork only. */
 export function localWallets(): Wallet[] {
@@ -74,6 +75,8 @@ export function createChain(deployment: Deployment, saved?: () => Promise<Histor
 
   /** Events that are deep enough to keep. */
   let kept: History | undefined;
+  /** A token never changes its creator. */
+  const creatorOf = new Map<Address, Address>();
 
   async function history(): Promise<History> {
     kept ??= saved ? await saved() : emptyHistory(deployment.startBlock);
@@ -99,7 +102,7 @@ export function createChain(deployment: Deployment, saved?: () => Promise<Histor
     budget,
 
     /** The newest launches first. */
-    async tokens(count: number): Promise<{ token: Address; name: string; symbol: string; tier: number; creator: Address }[]> {
+    async tokens(count: number): Promise<{ token: Address; name: string; symbol: string; tier: number }[]> {
       const { tokens } = await history();
       return Promise.all(
         tokens
@@ -107,14 +110,26 @@ export function createChain(deployment: Deployment, saved?: () => Promise<Histor
           .reverse()
           .map(async ({ token, tier }) => {
             const read = { address: token, abi: tokenAbi } as const;
-            const [name, symbol, creator] = await Promise.all([
+            const [name, symbol] = await Promise.all([
               client.readContract({ ...read, functionName: "name" }),
               client.readContract({ ...read, functionName: "symbol" }),
-              client.readContract({ ...read, functionName: "creator" }),
             ]);
-            return { token, name, symbol, tier, creator };
+            return { token, name, symbol, tier };
           }),
       );
+    },
+
+    /** Everyone who launched here. All creators are read, so the RPC does not learn whose wallet is being checked. */
+    async creators(): Promise<Set<Address>> {
+      const missing = (await history()).tokens.map(({ token }) => token).filter((token) => !creatorOf.has(token));
+      for (let i = 0; i < missing.length; i += CREATOR_BATCH) {
+        await Promise.all(
+          missing.slice(i, i + CREATOR_BATCH).map(async (token) => {
+            creatorOf.set(token, await client.readContract({ address: token, abi: tokenAbi, functionName: "creator" }));
+          }),
+        );
+      }
+      return new Set(creatorOf.values());
     },
 
     async unused(tier: number): Promise<number> {

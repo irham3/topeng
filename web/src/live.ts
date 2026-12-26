@@ -49,7 +49,7 @@ export function live(deployment: Deployment): Backend {
   const chain = createChain(deployment, local ? undefined : collected);
   let wallets: Wallet[] = local ? localWallets() : [];
   let held: HeldRecord[] = [];
-  let launchers: { creator: string; name: string }[] = [];
+  let creators: Set<string> | undefined;
   /** A token whose record was never attached. The next try finishes it instead of creating another. */
   let unfinished: { order: string; token: Address; next: bigint } | undefined;
   if (local && deployment.demoKey) saveKey(BigInt(deployment.demoKey));
@@ -124,9 +124,13 @@ export function live(deployment: Deployment): Backend {
 
     async shelf() {
       const secrets = loadKeys();
-      const [launches, records] = await Promise.all([chain.tokens(NEWEST), chain.held(secrets)]);
+      const [launches, records, known] = await Promise.all([
+        chain.tokens(NEWEST),
+        chain.held(secrets),
+        chain.creators().catch(() => undefined),
+      ]);
       held = records;
-      launchers = launches;
+      creators = known;
       return {
         wallets: wallets.map((w) => ({ value: w.address, label: w.label })),
         records: [
@@ -157,7 +161,7 @@ export function live(deployment: Deployment): Backend {
       buyLabel: local ? "Buy the whole curve" : `Buy the whole curve, about ${formatEther(BigInt(deployment.minRaise))} tBNB`,
       buy: (token, wallet) => chain.buy(walletAt(wallet), token as Address),
       settle: (token, wallet) => chain.settle(walletAt(wallet), token as Address),
-      launchedBefore: (wallet) => launchers.find(({ creator }) => creator === wallet)?.name,
+      launchedBefore: (wallet) => creators?.has(wallet),
       importKey(text) {
         if (!/^\d{20,80}$/.test(text)) throw new Error("A record key is a long number.");
         saveKey(BigInt(text));

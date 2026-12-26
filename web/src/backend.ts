@@ -73,8 +73,8 @@ export interface ChainActions {
   buy: (launch: string, wallet: string) => Promise<void>;
   settle: (launch: string, wallet: string) => Promise<void>;
   importKey: (text: string) => void;
-  /** The launch this wallet made earlier, which gives a hidden record away. */
-  launchedBefore: (wallet: string) => string | undefined;
+  /** An earlier launch from this wallet gives a hidden record away. Undefined when that could not be read. */
+  launchedBefore: (wallet: string) => boolean | undefined;
 }
 
 export interface Backend {

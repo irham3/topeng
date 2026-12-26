@@ -116,10 +116,12 @@ export async function startApp(backends: Backend[], reason: Reason) {
     gsap.to("#out .coat", { clipPath: `inset(0 0 ${done && proven() ? 0 : 100}% 0)`, duration: calm ? 0 : 0.9, ease: "power2.inOut" });
   };
   const refresh = () => {
-    const before = backend.chain?.launchedBefore(picked(wallets));
+    const { chain } = backend;
+    const before = chain?.launchedBefore(picked(wallets));
     if (picked(wallets) === "old") advise("This wallet already shows its launches. A proof on top of it hides nothing, so use a new one", true);
     else if (gate) advise("");
-    else if (proven() && before) advise(`This wallet already launched ${before}, so buyers can link the two. Switch to a new account in your wallet`, true);
+    else if (proven() && before) advise("This wallet already launched a token here, so buyers can link the two. Switch to a new account in your wallet", true);
+    else if (proven() && chain && before === undefined) advise("We could not check whether this wallet launched before. If it did, buyers can link the two", true);
     else if (proven()) advise(`Buyers will see ${tier().toLowerCase()}. They will not see which launches earned it`);
     else advise("Buyers will see a creator with no record. Sell out the curve to earn tier 1");
     go.textContent = `${backend.chain ? "Launch" : "Replay the launch of"} ${name.value.trim() || "the token"}`;
