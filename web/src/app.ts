@@ -99,6 +99,7 @@ export async function startApp(backend: Backend, reason: (error: unknown) => str
       `<h3>${escape(card.name)} <small>${escape(card.symbol)}</small></h3>` +
       `<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` +
       (card.tier ? "" : `<p class="aside">No record can mean a first launch, or a creator who chose not to show one.</p>`) +
+      (card.url ? `<p class="aside"><a href="${escape(card.url)}" target="_blank" rel="noopener">See the token on BscScan</a></p>` : "") +
       `<div class="acts"></div><p class="aside" id="act-note" role="status"></p>`;
     if (chain) offer(card, facts.graduated, facts.settled, facts.expired);
     if (calm) return;
@@ -164,7 +165,7 @@ export async function startApp(backend: Backend, reason: (error: unknown) => str
     [...hung.children].forEach((b, i) => b.addEventListener("click", () => void read(shelf.launches[i]!).catch(unreadable)));
     drawKeys();
     const card = shelf.launches.find((l) => l.id === (select ?? chosen)) ?? shelf.launches[0];
-    if (card) await read(card);
+    if (card) await read(card).catch(unreadable);
     else reading.innerHTML = "<h3>No launches yet</h3><p>Make the first one on the sheet above.</p>";
   }
   const unreadable = (error: unknown) => (reading.textContent = `This launch could not be read: ${reason(error)}`);

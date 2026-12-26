@@ -11,7 +11,7 @@ import {
 import { isLocal, type Deployment } from "./deployment.ts";
 import { loadKeys, saveKey } from "./keys.ts";
 import { innerOf, newSecret } from "./lib/record.ts";
-import { short } from "./ui.ts";
+import { lockText, short } from "./ui.ts";
 
 const MEANING: Record<string, string> = {
   CoreErrBudgetNotExecutable: "The curve cannot take this buy. It may be sold out, or its creator has not attached a record.",
@@ -34,8 +34,6 @@ export function reason(error: unknown): string {
   }
   return error instanceof Error ? error.message : String(error);
 }
-
-const lockText = (seconds: number) => (seconds > 0 ? `${Math.ceil(seconds / 3600)} more hours` : "Over");
 
 export function live(deployment: Deployment): Backend {
   const chain = createChain(deployment);

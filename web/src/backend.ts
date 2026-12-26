@@ -18,6 +18,8 @@ export interface LaunchCard {
   name: string;
   symbol: string;
   tier: number;
+  /** The token on a block explorer, when it is on a public chain. */
+  url?: string;
 }
 
 export interface Reading {

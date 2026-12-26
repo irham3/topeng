@@ -1,14 +1,16 @@
-/** One launch as a performance. The calls, refusals, gas and hashes come from the recorded run. */
+/** One launch as a performance. The calls, refusals, gas and hashes come from the run on BSC testnet. */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import run from "./run.json" with { type: "json" };
 import bustOne from "./img/bust-one.webp";
 import bustTwo from "./img/bust-two.webp";
-import { $, number, press, say, short } from "./ui.ts";
+import { sent } from "./testnet-run.ts";
+import { $, number, press, say } from "./ui.ts";
 import { calm } from "./env.ts";
 
-const tx = (call: string) => run.transactions.find((t) => t.call === call)!;
-const receipt = (call: string) => `<code>${call}</code> used ${number(tx(call).gas)} gas in <code>${short(tx(call).hash)}</code>`;
+const receipt = (call: string, step: string) => {
+  const { gas, url } = sent(step);
+  return `<code>${call}</code> used ${number(gas)} gas. <a href="${url}" target="_blank" rel="noopener">See it on BscScan</a>`;
+};
 
 export function startShow() {
   const actor = $<HTMLImageElement>("#actor");
@@ -74,15 +76,15 @@ export function startShow() {
       if (i === 0) {
         curtain(0.9, 1.5);
         if (!calm) gsap.fromTo(actor, { yPercent: 14 }, { yPercent: 0, duration: 1.3, ease: "power3.out" });
-        say(note, `The curtain opens on a masked creator at tier 1. ${receipt("attachProven")}, proof check included.`);
+        say(note, `The curtain opens on a masked creator at tier 1. ${receipt("attachProven", "attach the proof")}`);
       } else if (i === 1) {
         gsap.to(heads, { yPercent: 0, duration: time(0.5), ease: "back.out(1.8)", stagger: { amount: time(1.3), from: "random" } });
-        say(note, `Every seat sold, and the token moved on to a pool. ${receipt("buyByBudget")}.`);
+        say(note, `Every seat sold, and the token moved on to a pool. ${receipt("buyByBudget", "buy the whole curve")}`);
       } else {
         if (!calm) gsap.timeline().to(actor, { scaleX: 0, duration: 0.22, ease: "power2.in" }).add(() => void (actor.src = bustTwo)).to(actor, { scaleX: 1, duration: 0.4, ease: "back.out(2)" });
         else actor.src = bustTwo;
         if (!calm) gsap.to(heads, { yPercent: -22, duration: 0.16, yoyo: true, repeat: 3, stagger: { amount: 0.4, from: "random" } });
-        say(note, `A new row on the forehead: the next mask is tier 2. The used record can never be shown again. ${receipt("settle")}.`);
+        say(note, `A new row on the forehead: the next mask is tier 2. The used record can never be shown again. ${receipt("settle", "settle")}`);
       }
     });
   });

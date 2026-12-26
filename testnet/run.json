@@ -1,0 +1,314 @@
+{
+  "network": "BSC testnet",
+  "chainId": 97,
+  "note": "The OpenFour contracts here are our own deployment of OpenFour's published implementations. OpenFour did not deploy, review or register them.",
+  "deployer": "0xcD39aa2432e0Ed36bd348D484C2bE322aDe2dC6E",
+  "contracts": {
+    "core": "0xC081E14f4c88d616DAFC705d764461e94739c905",
+    "createDeployer": "0xbD8f65450b93beCC18c171fb20b8555AA7DaE3DA",
+    "feeRouter": "0x28b660d8f0Af14b25612903f592D5D07266C65c6",
+    "minSet": 3,
+    "presetId": 1797000000001,
+    "records": "0x460990aEDFA1d86C9caCecF152729573446e64Ce",
+    "registry": "0x9c57652aE1C913511F9205DD3b39382F55272408",
+    "startBlock": 150656967,
+    "tokenImplementation": "0xf258bfFeAA3D5C099ae5180800Cc172896Ee2cF5",
+    "tradeModule": "0x8c2A131295b0b8c2429fBBB8997bE02b42a04F63",
+    "verifier": "0x08992ABEE439A9a850D0e32e20fE8b93578cc33f",
+    "wbnb": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd"
+  },
+  "minRaise": "0.00001",
+  "launches": [
+    {
+      "name": "Arjuna",
+      "symbol": "ARJ",
+      "tier": 1,
+      "token": "0x62c3557CF403FAbB331283463eD558e1373c7044"
+    },
+    {
+      "name": "Barong",
+      "symbol": "BARONG",
+      "tier": 0,
+      "token": "0x11EC6B7fA5c2c0d0512B09829C89eF2486780903"
+    },
+    {
+      "name": "Rangda",
+      "symbol": "RANGDA",
+      "tier": 0,
+      "token": "0x87D7456d68C9dC655E53Df0EbA160Ea265e1aa26"
+    },
+    {
+      "name": "Gecul",
+      "symbol": "GECUL",
+      "tier": 0,
+      "token": "0x67C45a004c539CdDD6f76Ce8d3f3a63dB17f65De"
+    }
+  ],
+  "provenLaunch": {
+    "token": "0x62c3557CF403FAbB331283463eD558e1373c7044",
+    "creator": "0xaC089ebC4E98ab89b1f525CE71BC1A82Cb2bF268",
+    "tier": 1,
+    "earnedTier": 2
+  },
+  "proof": {
+    "hash": "0x33554eca2f44175f2c86dcb87e46c3258e46e1528b3c40a8f8c12ff73872af15",
+    "nullifier": "0x10bd43aa91e078b4df2cefabb651f35afce2bb9507fcb7562d1eba201dd85d13",
+    "bytes": 8384
+  },
+  "refusals": [
+    {
+      "what": "refused: buy before attach",
+      "reason": "CoreErrBudgetNotExecutable",
+      "hash": "0x93b8cb6876a6198ac4026f4db28a17526e5dc21a3200b07d30e3268f42880bbc"
+    },
+    {
+      "what": "refused: same record twice",
+      "reason": "NullifierSpent",
+      "hash": "0x64cad572a0c73e573473902f95c91e99bc5f8077a897c27c0b7524ddb5461961"
+    },
+    {
+      "what": "refused: tier with one record",
+      "reason": "SetTooSmall",
+      "hash": "0x35cc82018214d05c2c1de75b6455756dd296a1463ad5980bb1669de7f4058111"
+    }
+  ],
+  "spend": {
+    "gas": 44585603,
+    "gasPriceGwei": 0.1,
+    "fees": "0.0044585603",
+    "wrapped": "0.00005",
+    "leftDeployer": "0.0046096403"
+  },
+  "transactions": [
+    {
+      "name": "deploy: ERC1967Proxy",
+      "hash": "0xaacbda4f08d0eaa36462af32333101e6083a645bedfaf2b645c9a30162ae241c",
+      "gas": 304856
+    },
+    {
+      "name": "deploy: ERC1967Proxy",
+      "hash": "0x401cd7ced0ca65c7953fa705e32bc764c5524310a0a674995e4b39c81abc95ea",
+      "gas": 372044
+    },
+    {
+      "name": "deploy: ERC1967Proxy",
+      "hash": "0x7eee6c1d69f813f33813a003070458b4d7595e21765b4e1f4cc6e7bb2e09f87a",
+      "gas": 327580
+    },
+    {
+      "name": "deploy: ERC1967Proxy",
+      "hash": "0x7ff877722638dfc7c8e10f93dbbe860d70649a0e5848f83c9cceb77998a20061",
+      "gas": 395933
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x44e019111787df0ac81e4d52214d8b1d35a94734446d8e33813ceb789746f320",
+      "gas": 53227
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x2f3374e957e97822ed4dfa47e632c76562b631c7a90fed532c642b7cb73ccda1",
+      "gas": 53579
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x2098f0ccab31a175b149dfc8cb082b2d9ed85219a3bdb746d717a3d06762f662",
+      "gas": 53069
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0xd593dc93722ab394e3af61cbc3a5b7eedaa38e1139bc013f7a65c245cf0f5d84",
+      "gas": 52763
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x9eff0759d15a9112f30600df1b483a7b327859843fa768175059d2afcc545cad",
+      "gas": 52423
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0xfd1038665dc18dd65cea1ffe3f630057c6e46f4e12f951901ed7cddc756143a5",
+      "gas": 464890
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x9ab185fbad5e9b907001b6e15d8cc19cd039535ea960273d1ee886c0a6630776",
+      "gas": 464944
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x2a9c8323f60ced9e7e68091dc79f129950bce3ac4c011af057e52b17d202ce06",
+      "gas": 465034
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x46e37652962bdf665f9a41961921314be60da122c9f39ee3f5bf8e614629cfd7",
+      "gas": 465002
+    },
+    {
+      "name": "deploy: HonkVerifier",
+      "hash": "0x5f5dcc009758478ff3700aa84fdb7beddaef2db4909a0cda5bc48e1e0a5173de",
+      "gas": 3478499
+    },
+    {
+      "name": "deploy: TopengRegistry",
+      "hash": "0x0b7e3fab5e46737f6f03429903235309a297e004c00c612d61282990a480de7c",
+      "gas": 2148035
+    },
+    {
+      "name": "deploy: TopengTradeModule",
+      "hash": "0xbba8f5538d1ca1dfe478d1d9a5d23ef1810ba9ab9ecb88a5f600a159f3be5f08",
+      "gas": 726366
+    },
+    {
+      "name": "deploy: TopengToken",
+      "hash": "0xf20ed79c9e68525f223e3bea472100b03063562708eebe63958384ba0dcc3f6e",
+      "gas": 1612811
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0xc83a54a6caf161741e426cfc8148272c13510eed07c6887400944252f4e8be7a",
+      "gas": 509766
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x46c168acfb7f2ea285bdbccfea5addef3136fac5b9f0ff0dfd07f51ba080e906",
+      "gas": 110401
+    },
+    {
+      "name": "configure: ERC1967Proxy",
+      "hash": "0x46dcc29fe68ae2d5acd191394ef4148afd2292481ff58939e2e6e587652c3b9f",
+      "gas": 489509
+    },
+    {
+      "name": "wrap tBNB for the four curves",
+      "hash": "0xe61e93ac02ef717d84b2f6393f94a1afd3c79b537fb784486df1326ba5689f8f",
+      "gas": 45038
+    },
+    {
+      "name": "approve the buys",
+      "hash": "0x8f1c1f9b86d9ff2352dec1daf3ee1b8f2f79ff65fcd3827d84fb769addc37a92",
+      "gas": 46028
+    },
+    {
+      "name": "fund Barong",
+      "hash": "0x96fab426397d4363ded6629d0cab9423a0aed72b36e380c72e7df7feace34cd0",
+      "gas": 21000
+    },
+    {
+      "name": "Barong: create",
+      "hash": "0xa04b0c9af29ee3f0ce6e5b50e2826c15a348979b1ddfde5b1a1017afc70148b9",
+      "gas": 3080886
+    },
+    {
+      "name": "Barong: attach a new record",
+      "hash": "0x2a5cfc4e50d3109bc87f1cd0d951522723210e443d44ceb7cc169e61602ee8f4",
+      "gas": 116397
+    },
+    {
+      "name": "Barong: buy the whole curve",
+      "hash": "0x908fd333b3bc6c5dd8bf398264d488ededc1c49a4c8547be91fe8ea6799afb45",
+      "gas": 3022958
+    },
+    {
+      "name": "Barong: settle",
+      "hash": "0x5aaa0212861b7a64a41dca2e7162af277b05a4f025a78154c6752d7f315c1a71",
+      "gas": 588442
+    },
+    {
+      "name": "fund Rangda",
+      "hash": "0x6bc702aff34d2e7b6ca7651aa262fbc3d490d4171079092d9c4d55271e7f3936",
+      "gas": 21000
+    },
+    {
+      "name": "Rangda: create",
+      "hash": "0x977617a7f1a078384eace1c0d7591653817072310eaf1c3d1428820e38f4e0f4",
+      "gas": 3080886
+    },
+    {
+      "name": "Rangda: attach a new record",
+      "hash": "0x527887971dc34098d7f91b8763f60217fd647d05cf2ed1544e74e1bece73dcd0",
+      "gas": 116397
+    },
+    {
+      "name": "Rangda: buy the whole curve",
+      "hash": "0xc0c84dd980a91ec76827ff59f896a99c8c1606409f4ec98d9d6f0a2771f33d84",
+      "gas": 2869058
+    },
+    {
+      "name": "Rangda: settle",
+      "hash": "0xd7d95030a82bbe23f37a6b79ef92fffcd55edfead3602672fe496cfc83a24c4e",
+      "gas": 532089
+    },
+    {
+      "name": "fund Gecul",
+      "hash": "0x9a58b23ce76e575f31cbf4182228dcbbc7b0f62855a4a5e73a831f22fe29ddf5",
+      "gas": 21000
+    },
+    {
+      "name": "Gecul: create",
+      "hash": "0xf79cc9ae26f650010a9f61d8aebb7025f505607ea077f374d0aec159ccc27ec0",
+      "gas": 3080874
+    },
+    {
+      "name": "Gecul: attach a new record",
+      "hash": "0xe8fc6155f9a63e5d993350c16a75b60c0e8b062a9d226e5389fba9e8fdbb9006",
+      "gas": 116385
+    },
+    {
+      "name": "Gecul: buy the whole curve",
+      "hash": "0x0eedef5a023a5b534c0c2ac6565f1687a4e06942f25f0b20176838632d7c1ff9",
+      "gas": 2869046
+    },
+    {
+      "name": "Gecul: settle",
+      "hash": "0xe9f0b06daa20ab74d229605cbac0939d9235ee0c5bcdf9deff11ffa2bdec8469",
+      "gas": 532077
+    },
+    {
+      "name": "fund Arjuna",
+      "hash": "0x95a607c24d8523be5eca9c3471d29cd10063cf2b319a50653b72773d9d1c8313",
+      "gas": 21000
+    },
+    {
+      "name": "Arjuna: create",
+      "hash": "0x3606275c8c801db7cc1c19b3f53ef25e423e1a9294266066dba325f70cbda96a",
+      "gas": 3080850
+    },
+    {
+      "name": "refused: buy before attach",
+      "hash": "0x93b8cb6876a6198ac4026f4db28a17526e5dc21a3200b07d30e3268f42880bbc",
+      "gas": 576476
+    },
+    {
+      "name": "Arjuna: attach the proof",
+      "hash": "0x33554eca2f44175f2c86dcb87e46c3258e46e1528b3c40a8f8c12ff73872af15",
+      "gas": 966525
+    },
+    {
+      "name": "Arjuna: buy the whole curve",
+      "hash": "0xef65c6c987e4aa789ecad2e417da7ebae29c3a88f61ec96e9cf3309a45080695",
+      "gas": 2869058
+    },
+    {
+      "name": "Arjuna: settle",
+      "hash": "0x84b295ae6518be074eabb1d8f06a495fa9cfab04eaa36fd8563cf5cde7f68e97",
+      "gas": 544136
+    },
+    {
+      "name": "Srikandi: create",
+      "hash": "0x132122934041af346c8bb24a9bca4d5feb66924ff5d4f38942273f60df7d8afe",
+      "gas": 3080886
+    },
+    {
+      "name": "refused: same record twice",
+      "hash": "0x64cad572a0c73e573473902f95c91e99bc5f8077a897c27c0b7524ddb5461961",
+      "gas": 343250
+    },
+    {
+      "name": "refused: tier with one record",
+      "hash": "0x35cc82018214d05c2c1de75b6455756dd296a1463ad5980bb1669de7f4058111",
+      "gas": 343130
+    }
+  ]
+}

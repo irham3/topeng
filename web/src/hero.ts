@@ -431,7 +431,7 @@ export function startHero(canvas: HTMLCanvasElement): Hero {
   function wear(choice: Worn) {
     const quick = calm ? 0 : 1;
     if (choice === "two") {
-      // One record at tier 2 on the recorded fork, and the registry wants three.
+      // One record at tier 2 after the testnet run, and the registry wants three.
       if (current !== "bare") wear("bare");
       const k = masks.two;
       const near = new THREE.Vector3(creator.position.x + 0.5, creator.position.y + 0.1, 1.5);
