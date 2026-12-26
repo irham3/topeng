@@ -12,11 +12,11 @@ Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prov
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-d9a62e)](LICENSE)
 
-Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-one.vercel.app) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
+Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-app.pages.dev) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
 
 ## Judge it in three steps
 
-1. Open [topeng-one.vercel.app](https://topeng-one.vercel.app) and press "New wallet, 1 launch proven". The tags show what a buyer sees before and after.
+1. Open [topeng-app.pages.dev](https://topeng-app.pages.dev) and press "New wallet, 1 launch proven". The tags show what a buyer sees before and after.
 2. Pick a mask on the rack and press "Prove it and turn the rack". Your browser makes a real zero-knowledge proof. No wallet needed.
 3. Open [the transaction that checked a proof on BSC testnet](https://testnet.bscscan.com/tx/0x33554eca2f44175f2c86dcb87e46c3258e46e1528b3c40a8f8c12ff73872af15), then the [sold-out curve and the three refusals](#addresses).
 
@@ -185,7 +185,7 @@ Three things this run does not show:
 
 ### On your own OpenFour set
 
-Fork one with [openfour-docs `developer/fork-deploy`](https://github.com/four-meme-community/openfour-docs/tree/main/developer/fork-deploy), setting `SIGNER_ADDRESS` to the address that will sign creates. Then run `script/Deploy.s.sol` (its variables are listed at the top of the file), give the host `SIGNER_KEY`, `CHAIN_ID`, `PRESET_ID`, `WBNB` and `MIN_RAISE`, and publish `web/dist` with `api/sign.ts`. The hosted signer has not been run on a host.
+Fork one with [openfour-docs `developer/fork-deploy`](https://github.com/four-meme-community/openfour-docs/tree/main/developer/fork-deploy), setting `SIGNER_ADDRESS` to the address that will sign creates. Then run `script/Deploy.s.sol` (its variables are listed at the top of the file), give the host `SIGNER_KEY`, `CHAIN_ID`, `PRESET_ID`, `WBNB` and `MIN_RAISE`, and publish `web/dist` with the signer: `functions/api/sign.ts` on Cloudflare Pages or `api/sign.ts` on Vercel. Without those variables the signer answers 503. It has run locally under `wrangler pages dev`, not on a host.
 
 ## Addresses
 
