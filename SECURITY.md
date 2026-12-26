@@ -8,6 +8,6 @@ Open an issue at https://github.com/irham3/topeng/issues. If the details would p
 
 ## Scope
 
-In scope: `contracts/`, `circuits/`, `web/`, `api/` and `script/`. The files under `contracts/openfour/` come from OpenFour; report problems in them to that project.
+In scope: `contracts/`, `circuits/`, `web/`, `functions/` and `script/`. The files under `contracts/openfour/` come from OpenFour; report problems in them to that project.
 
 Known limits and accepted weaknesses are listed in [THREAT-MODEL.md](THREAT-MODEL.md).

@@ -12,31 +12,27 @@ Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prov
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c1a18)](LICENSE)
 
-Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-app.pages.dev) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
+Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-app.pages.dev) · [Docs](https://topeng-app.pages.dev/docs) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
 
-## Judge it in three steps
+## Use it
 
-1. Open [topeng-app.pages.dev](https://topeng-app.pages.dev) and switch between "My old wallet", "A new wallet" and "A new wallet with Topeng". The window on the right shows what a buyer sees each time.
-2. Under "Make a real proof here", pick a mask and press "Prove it". Your browser makes a real zero-knowledge proof. No wallet needed.
-3. Open [the transaction that checked a proof on BSC testnet](https://testnet.bscscan.com/tx/0x33554eca2f44175f2c86dcb87e46c3258e46e1528b3c40a8f8c12ff73872af15), then the [sold-out curve and the three refusals](#addresses).
+Open [topeng-app.pages.dev](https://topeng-app.pages.dev). There is nothing to clone or install.
+
+1. **Make a real proof, no wallet.** Under "Make a real proof here", pick a mask and press "Prove it". Your browser makes the zero-knowledge proof and checks it.
+2. **Check a token.** The testnet tokens are read from the chain. Open Arjuna to see a proven tier 1.
+3. **Launch from your own wallet.** Under "Try a launch", choose "My wallet". The page adds BSC testnet to your wallet, says how much test BNB is missing and links to a faucet. Then you launch, buy your curve, settle it into a record, and show that record from a second wallet.
+
+Step 3 needs our create signer. Until it is switched on, the page says that launches are not open and replays the launch from our testnet run. The [docs page](https://topeng-app.pages.dev/docs) says which one applies today and has every step.
+
+To read a creator's tier in your own app, one contract call is enough: [copy it from the docs](https://topeng-app.pages.dev/docs#read).
+
+![The launch form beside the mask, with the calls of a launch and the gas each one used](docs/launch.jpg)
 
 ## The problem
 
 Four.meme counts [1.89 million tokens from 248 thousand creators](https://four-meme.gitbook.io/four.meme/) (September 2026), so a creator launches between seven and eight tokens on average. To be trusted, a creator has to launch from a wallet with history. That wallet shows every earlier token, what they sold, and where the money went. A new wallet hides all of it and throws the history away with it.
 
 ![Eight identical masks after the proof: a buyer gets tier 1, a tree root and a one-time marker, and not which record](docs/proof.jpg)
-
-## What is on the page
-
-- **First screen.** Choose which wallet launches the next token and see what a buyer can learn from it.
-- **Follow one record.** Three launches sell out, a new wallet proves one of them, and the record grows. Each row links to its transaction on BSC testnet.
-- **Make a real proof here.** Eight example records made in your browser and a real proof that you hold one. It runs off chain.
-- **Check a token.** The four testnet tokens, read from the chain when you open the page.
-- **Try to cheat it.** Three calls the contracts refused, with the error each one returned.
-- **How well would you be hidden?** The size of the crowd at your tier, and the habits that give you away whatever the proof says.
-- **Try a launch.** With a deployment it launches, proves, buys and settles for real. The hosted copy has no signer, so it replays the launch from our testnet run and says so.
-
-![The launch form replaying the testnet run: token created, record proven, proof attached, with the gas each call used](docs/launch.jpg)
 
 ## How it works
 
@@ -115,80 +111,13 @@ What OpenFour would have to review is in [docs/openfour-submission.md](docs/open
 | The eight records under "Make a real proof here" | Example data, proved and verified in your browser, never on chain |
 | The run on public BSC testnet | Real transactions, on an OpenFour set we deployed ourselves. One key funds every wallet in it |
 | OpenFour Core and Registry on the local fork | Real BSC testnet bytecode and state. The fork impersonates the OpenFour owner to register the preset |
-| OpenFour create signature | Signed by our own endpoint, standing in for OpenFour's API |
-| "Try a launch" on the hosted page | Replay of the launch from the testnet run |
+| OpenFour create signature | Signed by our own endpoint, standing in for OpenFour's API. It signs up to 6 launches an hour for a wallet and 20 for a network |
+| The list of records | Kept in [`testnet/records.json`](testnet/records.json) and by our host, because public RPCs drop old events. Before a proof the page checks the list against the registry's root |
+| "Try a launch" without a wallet | Replay of the launch from the testnet run |
+| "Try a launch" from your own wallet | Real transactions on BSC testnet. Tested on a fork of it, not yet on the public chain, and closed until our signer is switched on |
 | "Check a token" on the hosted page | Read from BSC testnet |
 | "My old wallet" on the first screen | An example: three testnet tokens shown as if one wallet had made them |
 | Demo wallets and demo record key | Public anvil test accounts, local only |
-
-## Run it
-
-Needs Node 24, [Foundry](https://getfoundry.sh) and an internet connection (the fork reads BSC testnet).
-
-```bash
-npm run setup
-npm run chain
-```
-
-In a second terminal:
-
-```bash
-npm run demo
-npm run dev
-```
-
-Open http://localhost:5173. The demo seeds three graduated launches and gives the browser the key of one of them. Go to "Launch a token", keep the new wallet and the tier 1 record, and launch. Then buy out the curve and settle under "Check a launch". The next key is tier 2.
-
-If calls start failing with "Archive requests require a personal token", the fork is too old for the public RPC. Restart `npm run chain` and run `npm run demo` again.
-
-Tests (fork tests with real proofs, about 80 seconds, plus circuit tests):
-
-```bash
-npm test
-npm run test:circuit
-```
-
-With the fork running and `npm run demo` done, this plays launch, proof, buy and settle through the page's own chain code, and checks that three wrong moves are refused:
-
-```bash
-npm run e2e
-```
-
-`npm run circuit` rebuilds the circuit and verifier with nargo 1.0.0-beta.22 and bb 5.0.0-nightly.20260522.
-
-### One run on BSC testnet
-
-We ran this on the public chain on 26 December 2026. The results are under [Addresses](#addresses) and in [`testnet/run.json`](testnet/run.json). To repeat it with your own key, rehearse on a private fork first. Your run overwrites `testnet/run.json`, which the page reads:
-
-```bash
-npm run testnet:rehearse
-```
-
-The rehearsal impersonates nobody. Its one shortcut is a new wallet that starts with the budget the real run asks for, 0.00555 tBNB. Then put a funded `DEPLOYER_PRIVATE_KEY` in `.env` and run the same code on BSC testnet:
-
-```bash
-npm run testnet
-```
-
-It deploys our own OpenFour set and Topeng, sells out three launches to fill a tier, checks a proof on chain from a fourth wallet, sells that launch out too, and sends three wrong moves that end as failed transactions. Addresses, hashes and gas go to `testnet/run.json`. If it stops, run it again and it continues.
-
-The OpenFour set is ours. It has new proxies that point at the implementations OpenFour published on testnet, and our key owns it and signs its creates. OpenFour did not deploy, review or register it.
-
-| Measured on BSC testnet | |
-|---|---|
-| Gas | 44.6 million, of which 12.6 million is one-time set-up of the OpenFour set and Topeng |
-| Left the deployer | 0.0046 tBNB at 0.1 gwei |
-| Raise per launch | 0.00001 tBNB |
-
-Three things this run does not show:
-
-- Privacy. One key funds every launch wallet and buys every curve, so anyone can link them. The run shows that the contracts accept a real proof and refuse bad ones.
-- A tier worth trusting. `MIN_RAISE` is 0.00001 tBNB here, so filling a tier is almost free. The deploy script's default is 1.
-- OpenFour's approval, or trading by anyone else.
-
-### On your own OpenFour set
-
-Fork one with [openfour-docs `developer/fork-deploy`](https://github.com/four-meme-community/openfour-docs/tree/main/developer/fork-deploy), setting `SIGNER_ADDRESS` to the address that will sign creates. Then run `script/Deploy.s.sol` (its variables are listed at the top of the file), give the host `SIGNER_KEY`, `CHAIN_ID`, `PRESET_ID`, `WBNB` and `MIN_RAISE`, and publish `web/dist` with the signer: `functions/api/sign.ts` on Cloudflare Pages or `api/sign.ts` on Vercel. Without those variables the signer answers 503. It has run locally under `wrangler pages dev`, not on a host.
 
 ## Addresses
 
@@ -234,6 +163,78 @@ Ask OpenFour to review and register the trade module and token, then replace our
 - Page: GSAP, Motion, Lenis and Phosphor icons, with Familjen Grotesk and Commit Mono (SIL Open Font License). The mask is modelled in code, after Indonesian mask carving, and rendered in Blender with [CC0 material scans](web/src/img/SOURCES.md). No scan or photo of a real mask is used.
 
 New here: the circuit, the registry, the OpenFour trade module and token, and the browser flow.
+
+## Contributing
+
+You need this only to change the code. It takes Node 24, [Foundry](https://getfoundry.sh) and an internet connection (the fork reads BSC testnet).
+
+```bash
+npm run setup
+npm run chain
+```
+
+In a second terminal:
+
+```bash
+npm run demo
+npm run dev
+```
+
+Open http://localhost:5173. The demo seeds three graduated launches and gives the browser the key of one of them. Go to "Try a launch", keep the new wallet and the tier 1 record, and launch. Then buy out the curve and settle under "Check a token". The next key is tier 2.
+
+If calls start failing with "Archive requests require a personal token", the fork is too old for the public RPC. Restart `npm run chain` and run `npm run demo` again.
+
+Tests for the host functions, the contracts (on a fork, with real proofs, about 80 seconds) and the circuit:
+
+```bash
+npm test
+```
+
+With the fork running and `npm run demo` done, this plays launch, proof, buy and settle through the page's own chain code, and checks that three wrong moves are refused:
+
+```bash
+npm run e2e
+```
+
+`npm run circuit` rebuilds the circuit and verifier with nargo 1.0.0-beta.22 and bb 5.0.0-nightly.20260522.
+
+### One run on BSC testnet
+
+We ran this on the public chain on 26 December 2026. The results are under [Addresses](#addresses) and in [`testnet/run.json`](testnet/run.json). To repeat it with your own key, rehearse on a private fork first. Your run overwrites `testnet/run.json`, which the page reads:
+
+```bash
+npm run testnet:rehearse
+```
+
+The rehearsal impersonates nobody. Its one shortcut is a new wallet that starts with the budget the real run asks for, 0.00555 tBNB. Then put a funded `DEPLOYER_PRIVATE_KEY` in `.env` and run the same code on BSC testnet:
+
+```bash
+npm run testnet
+```
+
+It deploys our own OpenFour set and Topeng, sells out three launches to fill a tier, checks a proof on chain from a fourth wallet, sells that launch out too, and sends three wrong moves that end as failed transactions. Addresses, hashes and gas go to `testnet/run.json`. If it stops, run it again and it continues.
+
+The OpenFour set is ours. It has new proxies that point at the implementations OpenFour published on testnet, and our key owns it and signs its creates. OpenFour did not deploy, review or register it.
+
+| Measured on BSC testnet | |
+|---|---|
+| Gas | 44.6 million, of which 12.6 million is one-time set-up of the OpenFour set and Topeng |
+| Left the deployer | 0.0046 tBNB at 0.1 gwei |
+| Raise per launch | 0.00001 tBNB |
+
+Three things this run does not show:
+
+- Privacy. One key funds every launch wallet and buys every curve, so anyone can link them. The run shows that the contracts accept a real proof and refuse bad ones.
+- A tier worth trusting. `MIN_RAISE` is 0.00001 tBNB here, so filling a tier is almost free. The deploy script's default is 1.
+- OpenFour's approval, or trading by anyone else.
+
+### Hosting
+
+The page and its two functions (`/api/sign` and `/api/records`) run on Cloudflare Pages. `npm run signer:setup` prepares a deployment once: it creates the store for the rate limit, makes a signer key that holds no funds, hands it to Cloudflare as a secret, and has the contracts accept it. `npm run signer:setup -- --check` looks and changes nothing. Without the key the signer answers 503 and the page falls back to the replay.
+
+`npm run records` moves `testnet/records.json` forward and checks it against the registry's root.
+
+For another OpenFour set, fork one with [openfour-docs `developer/fork-deploy`](https://github.com/four-meme-community/openfour-docs/tree/main/developer/fork-deploy), run `script/Deploy.s.sol` (its variables are listed at the top of the file), and change the addresses in `testnet/run.json`.
 
 ## License
 

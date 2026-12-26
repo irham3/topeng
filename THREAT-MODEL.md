@@ -9,7 +9,7 @@ The link between a creator's earlier launches and their new one. An observer of 
 | Observer | Sees | Does not see |
 |---|---|---|
 | Anyone reading the chain | Creator wallet, token, tier shown, nullifier, next commitment, every leaf and its tier | Which leaf was spent, or that two launches share a creator |
-| The web host and signer | The creator wallet and launch parameters it signs, plus IP address | The record key |
+| The web host and signer | The creator wallet and launch parameters it signs, plus IP address. It could link two launches from one address | The record key |
 | The RPC provider | IP address, wallets and calls it serves | The record key |
 
 The key is created and stored in the browser (`localStorage`). Proving happens there. Anyone with the key can use the record.
@@ -63,7 +63,8 @@ A hidden launch history can help a bad creator. This is the main objection to To
 - **No public negative record.** A failed launch costs a tier in private. Buyers never see that a tier used to be higher, and a failed launch made without a record costs nothing.
 - **Copied commitment.** Someone can attach another creator's next commitment to their own launch. They gain nothing, since only the secret holder can spend it. The extra leaf shares the holder's nullifier, so only one of them can ever be spent and the other pads the crowd count.
 - **Root history.** A proof built on a root older than the last 64 insertions fails and must be rebuilt.
-- **Signer.** Whoever holds OpenFour's signer key controls which tokens can be created. The demo signer signs only the launch shape the web app builds (name and symbol free), for anyone who asks. It has no rate limit or login.
+- **Signer.** Whoever holds OpenFour's signer key controls which tokens can be created. The demo signer signs only the launch shape the web app builds (name and symbol free), for anyone who asks. There is no login. It signs up to 6 launches an hour for a wallet and 20 for a network, so someone with many wallets and addresses can still use more. Nobody has to prove that a wallet is theirs, so a stranger can use up another wallet's six for an hour. The counters hold the wallet, and a keyed hash of the address that changes every hour. They are never stored together.
+- **List of records.** The page gets old records from our host. A wrong or short list cannot produce a false tier: the page compares it with the registry's root before it proves, and the registry checks the proof. It can stop a creator from proving until the list is right.
 - **Registry owner.** The owner of the OpenFour set can replace modules and the token implementation behind the preset.
 - **Failed launches.** After 7 days the creator can give up on a launch that did not sell out. The record comes back one tier lower, and tier 1 does not come back. The old token keeps showing the tier it was launched with.
 - **Unsettled launches.** Anyone can settle a sold-out launch, so a creator cannot be stopped from earning. Only the creator can give up on a failed one, and until then the record stays locked away.
