@@ -36,11 +36,11 @@ const createArgs = (raise = BigInt(publicDeployment.minRaise)) =>
     raiseAmount: raise,
     wbnb: publicDeployment.wbnb,
   });
-const ask = (env: HostEnv, args: Hex, creator = CREATOR) =>
+const ask = (env: HostEnv, args: Hex, creator = CREATOR, ip = "192.0.2.1") =>
   answerSign(
     new Request("https://topeng.test/api/sign", {
       method: "POST",
-      headers: { "content-type": "application/json", "cf-connecting-ip": "192.0.2.1" },
+      headers: { "content-type": "application/json", "cf-connecting-ip": ip },
       body: JSON.stringify({ creator, createArgs: args }),
     }),
     env,
@@ -61,6 +61,11 @@ test("signs a plain launch, refuses another shape, and stops a wallet and a netw
 
   for (let i = 0; i < 5; i++) assert.equal((await ask(env, args)).status, 200);
   assert.equal((await ask(env, args)).status, 429);
+
+  // A stranger's requests do not use up this wallet, and one IPv6 line counts as one network.
+  assert.equal((await ask(env, args, CREATOR, "192.0.2.2")).status, 200);
+  for (let i = 0; i < 6; i++) assert.equal((await ask(env, args, CREATOR, `2001:db8:1:2::${i + 1}`)).status, 200);
+  assert.equal((await ask(env, args, CREATOR, "2001:db8:1:2:ffff:1:2:3")).status, 429);
 
   const others = Array.from({ length: 15 }, (_, i) => numberToHex(i + 1, { size: 20 }));
   const answers = [];

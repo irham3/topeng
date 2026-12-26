@@ -58,18 +58,33 @@ const HOUR = 3_600;
 
 class TooMany extends Error {}
 
-/** KV has no atomic add, so a burst can pass a little over the limit. A signature moves no money. */
-async function count(store: Store, key: string, limit: number): Promise<void> {
-  const used = Number(await store.get(key));
-  if (used >= limit) throw new TooMany("too many launches in the last hour, try again later");
-  await store.put(key, String(used + 1), { expirationTtl: 2 * HOUR });
+/** One home or phone line gets a whole /64 of IPv6 addresses, so those count as one network. */
+function networkOf(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head = "", tail] = ip.toLowerCase().split("::");
+  const start = head.split(":").filter(Boolean);
+  const end = tail?.split(":").filter(Boolean) ?? [];
+  const zeros = tail === undefined ? 0 : Math.max(0, 8 - start.length - end.length);
+  const groups = [...start, ...Array<string>(zeros).fill("0"), ...end];
+  return groups.slice(0, 4).map((group) => parseInt(group, 16).toString(16)).join(":");
 }
 
-/** The visitor's address is stored only as a keyed hash that changes every hour, and never next to a wallet. */
-async function limitUse(store: Store, creator: Address, network: string, key: Hex): Promise<void> {
+/**
+ * Nobody proves that a wallet is theirs here, so its limit counts per network: a stranger cannot use it up.
+ * Counters are keyed hashes that change every hour. KV has no atomic add, so a burst can pass a little over
+ * the limit. A signature moves no money.
+ */
+async function limitUse(store: Store, creator: Address, ip: string, key: Hex): Promise<void> {
   const hour = Math.floor(Date.now() / 1000 / HOUR);
-  await count(store, `wallet:${hour}:${creator.toLowerCase()}`, PER_WALLET);
-  await count(store, `network:${hour}:${keccak256(toHex(`${key}:${hour}:${network}`))}`, PER_NETWORK);
+  const network = networkOf(ip);
+  const counter = (what: string) => `use:${hour}:${keccak256(toHex(`${key}:${hour}:${what}`))}`;
+  const limits = [
+    { name: counter(network), limit: PER_NETWORK },
+    { name: counter(`${network}:${creator.toLowerCase()}`), limit: PER_WALLET },
+  ];
+  const used = await Promise.all(limits.map(async ({ name }) => Number(await store.get(name))));
+  if (limits.some(({ limit }, i) => used[i]! >= limit)) throw new TooMany("too many launches in the last hour, try again later");
+  await Promise.all(limits.map(({ name }, i) => store.put(name, String(used[i]! + 1), { expirationTtl: 2 * HOUR })));
 }
 
 const isKey = (key: string | undefined): key is Hex => /^0x[0-9a-fA-F]{64}$/.test(key ?? "");
