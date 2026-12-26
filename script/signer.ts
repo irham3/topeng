@@ -47,3 +47,22 @@ export async function signCreate(request: SignRequest, key: Hex, chainId: number
     message: { raw: createDigest(chainId, request.creator, request.createArgs) },
   });
 }
+
+/** Answers POST /api/sign on any host. `env` holds SIGNER_KEY, CHAIN_ID, PRESET_ID, WBNB and MIN_RAISE (wei). */
+export async function answerSign(request: Request, env: Record<string, string | undefined>): Promise<Response> {
+  const { SIGNER_KEY, CHAIN_ID, PRESET_ID, WBNB, MIN_RAISE } = env;
+  if (!SIGNER_KEY || !CHAIN_ID || !PRESET_ID || !WBNB || !MIN_RAISE) return new Response("signer is not configured", { status: 503 });
+  try {
+    const text = await request.text();
+    if (text.length > 8_192) throw new Error("body too large");
+    const signature = await signCreate(
+      parseSignRequest(JSON.parse(text)),
+      SIGNER_KEY as `0x${string}`,
+      Number(CHAIN_ID),
+      { presetId: BigInt(PRESET_ID), wbnb: WBNB as `0x${string}`, raiseAmount: BigInt(MIN_RAISE) },
+    );
+    return Response.json({ signature });
+  } catch (error) {
+    return new Response(error instanceof Error ? error.message : "bad request", { status: 400 });
+  }
+}

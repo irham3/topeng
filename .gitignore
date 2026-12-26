@@ -11,3 +11,4 @@ web/dist/
 web/public/deployment.json
 testnet/*
 !testnet/run.json
+.wrangler/
