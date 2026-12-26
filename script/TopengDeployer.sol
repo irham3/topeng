@@ -47,7 +47,11 @@ abstract contract TopengDeployer {
         HonkVerifier verifier;
     }
 
-    function _deployTopeng(Settings memory s, address author) internal returns (Deployment memory d) {
+    /// @param preset OpenFour's bonding preset, read from the Registry that holds it.
+    function _deployTopeng(Settings memory s, OpenFourTypes.Preset memory preset, address author)
+        internal
+        returns (Deployment memory d)
+    {
         d.verifier = new HonkVerifier();
         d.records = new TopengRegistry(
             ILaunchConfigs(s.core),
@@ -73,7 +77,6 @@ abstract contract TopengDeployer {
         );
         registry.upsertTokenImpl(TOKEN_IMPL_KEY, address(d.tokenImpl), "1.0.0");
 
-        OpenFourTypes.Preset memory preset = registry.getPreset(BONDING_PRESET_ID);
         preset.id = TOPENG_PRESET_ID;
         preset.name = "Topeng Bonding";
         preset.description = "Bonding curve with an anonymous creator graduation record";
