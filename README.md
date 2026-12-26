@@ -18,7 +18,7 @@ Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://top
 
 1. Open [topeng-one.vercel.app](https://topeng-one.vercel.app) and press "New wallet, 1 launch proven". The tags show what a buyer sees before and after.
 2. Pick a mask on the rack and press "Prove it and turn the rack". Your browser makes a real zero-knowledge proof. No wallet needed.
-3. Run `npm run e2e` against the local fork to see a launch, a proof checked on chain, a sold-out curve, and three refusals. [Commands](#run-it).
+3. Open [the transaction that checked a proof on BSC testnet](https://testnet.bscscan.com/tx/0x33554eca2f44175f2c86dcb87e46c3258e46e1528b3c40a8f8c12ff73872af15), then the [sold-out curve and the three refusals](#addresses).
 
 ## The problem
 
@@ -30,10 +30,10 @@ Four.meme counts [1.89 million tokens from 248 thousand creators](https://four-m
 
 - **The bench.** Compare a launch from the old wallet, from a new one with a proof, and one the contract refuses because too few people hold that record.
 - **The rack.** Eight example records made in your browser and a real proof that you hold one. It runs off chain.
-- **The stage.** Attach, buy and settle in any order. Gas and hashes come from a run recorded on a local fork, and the refusals are the contracts' own.
-- **The order sheet.** With a deployment it launches, proves, buys and settles for real. The hosted copy has no deployment yet, so there it replays the recorded run and says so.
+- **The stage.** Attach, buy and settle in any order. Gas and transaction links come from our run on public BSC testnet, and the refusals are the contracts' own.
+- **The order sheet.** With a deployment it launches, proves, buys and settles for real. The hosted copy has no signer, so it replays the launch from our testnet run and says so. "Check a launch" reads the four testnet tokens from the chain.
 
-![The order sheet after a launch on the local fork: token created, record proven, proof attached](docs/launch.jpg)
+![The order sheet replaying the testnet launch: token created, record proven, proof attached, with gas and hashes](docs/launch.jpg)
 
 ## How it works
 
@@ -72,7 +72,7 @@ The creator wallet's own tokens are locked for 3 days after launch.
 | Generated UltraHonk verifier | `contracts/HonkVerifier.sol` |
 | In-browser prover | `web/src/lib/prove.ts` |
 
-On the fork, `attachProven` used about 0.97M gas and `settle` about 0.74M. In a desktop browser a proof took between 5 and 11 seconds on a busy laptop, with threads on.
+On BSC testnet, `attachProven` used 966,525 gas and `settle` 544,136. In a desktop browser a proof took between 5 and 11 seconds on a busy laptop, with threads on.
 
 ## What a buyer sees
 
@@ -110,10 +110,11 @@ What OpenFour would have to review is in [docs/openfour-submission.md](docs/open
 |---|---|
 | Contracts, circuit, verifier, browser proof | Real |
 | The eight records on the rack | Example data, proved and verified in your browser, never on chain |
-| OpenFour Core and Registry in the simulation | Real BSC testnet bytecode and state, on a local fork |
-| Registering the preset | The fork impersonates the OpenFour owner |
+| The run on public BSC testnet | Real transactions, on an OpenFour set we deployed ourselves. One key funds every wallet in it |
+| OpenFour Core and Registry on the local fork | Real BSC testnet bytecode and state. The fork impersonates the OpenFour owner to register the preset |
 | OpenFour create signature | Signed by our own endpoint, standing in for OpenFour's API |
-| The order sheet on the hosted page | Replay of a run recorded on the local fork |
+| The order sheet on the hosted page | Replay of the launch from the testnet run |
+| "Check a launch" on the hosted page | Read from BSC testnet |
 | Wallets and token names on the bench | Made up for the drawing |
 | Demo wallets and demo record key | Public anvil test accounts, local only |
 
@@ -154,7 +155,7 @@ npm run e2e
 
 ### One run on BSC testnet
 
-This has not been run on the public chain yet. Rehearse it first on a private fork:
+We ran this on the public chain on 26 December 2026. The results are under [Addresses](#addresses) and in [`testnet/run.json`](testnet/run.json). To repeat it with your own key, rehearse on a private fork first. Your run overwrites `testnet/run.json`, which the page reads:
 
 ```bash
 npm run testnet:rehearse
@@ -170,10 +171,10 @@ It deploys our own OpenFour set and Topeng, sells out three launches to fill a t
 
 The OpenFour set is ours. It has new proxies that point at the implementations OpenFour published on testnet, and our key owns it and signs its creates. OpenFour did not deploy, review or register it.
 
-| Measured on the fork | |
+| Measured on BSC testnet | |
 |---|---|
 | Gas | 44.6 million, of which 12.6 million is one-time set-up of the OpenFour set and Topeng |
-| Leaves the deployer | 0.0046 tBNB at 0.1 gwei, 0.0023 at 0.05 (`GAS_PRICE_GWEI=0.05`) |
+| Left the deployer | 0.0046 tBNB at 0.1 gwei |
 | Raise per launch | 0.00001 tBNB |
 
 Three things this run does not show:
@@ -188,18 +189,38 @@ Fork one with [openfour-docs `developer/fork-deploy`](https://github.com/four-me
 
 ## Addresses
 
-Topeng is not deployed to BSC testnet or mainnet, so it has no addresses or transaction hashes of its own yet. `npm run testnet` will record them in `testnet/run.json`. The simulation reads these OpenFour contracts from BSC testnet (chain 97):
+BSC testnet, chain 97. The OpenFour contracts in this table are our own deployment: new proxies over the implementations OpenFour published. OpenFour did not deploy, review or register them. Nothing is on mainnet, and the source is not verified on BscScan yet.
 
 | Contract | Address |
 |---|---|
-| OpenFour core | `0xd6DAC7815A3B007822E0829bcDB3f193041285Db` |
-| OpenFour registry | `0xE5014c0616e528B0ABF7CC120A58032c1FbE7060` |
+| Topeng registry | [`0x460990aEDFA1d86C9caCecF152729573446e64Ce`](https://testnet.bscscan.com/address/0x460990aEDFA1d86C9caCecF152729573446e64Ce) |
+| Topeng trade module | [`0x8c2A131295b0b8c2429fBBB8997bE02b42a04F63`](https://testnet.bscscan.com/address/0x8c2A131295b0b8c2429fBBB8997bE02b42a04F63) |
+| Topeng token implementation | [`0xf258bfFeAA3D5C099ae5180800Cc172896Ee2cF5`](https://testnet.bscscan.com/address/0xf258bfFeAA3D5C099ae5180800Cc172896Ee2cF5) |
+| Proof verifier | [`0x08992ABEE439A9a850D0e32e20fE8b93578cc33f`](https://testnet.bscscan.com/address/0x08992ABEE439A9a850D0e32e20fE8b93578cc33f) |
+| OpenFour core, our deployment | [`0xC081E14f4c88d616DAFC705d764461e94739c905`](https://testnet.bscscan.com/address/0xC081E14f4c88d616DAFC705d764461e94739c905) |
+| OpenFour registry, our deployment | [`0x9c57652aE1C913511F9205DD3b39382F55272408`](https://testnet.bscscan.com/address/0x9c57652aE1C913511F9205DD3b39382F55272408) |
+| OpenFour fee router, our deployment | [`0x28b660d8f0Af14b25612903f592D5D07266C65c6`](https://testnet.bscscan.com/address/0x28b660d8f0Af14b25612903f592D5D07266C65c6) |
+| OpenFour create deployer, our deployment | [`0xbD8f65450b93beCC18c171fb20b8555AA7DaE3DA`](https://testnet.bscscan.com/address/0xbD8f65450b93beCC18c171fb20b8555AA7DaE3DA) |
 
-Using it on the real OpenFour also needs OpenFour to review and register the modules.
+The launch that carried a proof, and the three moves the contracts refused. The refusals are on chain as failed transactions:
+
+| Step | Transaction | Result |
+|---|---|---|
+| Create the token from a new wallet | [`0x3606275c…bda96a`](https://testnet.bscscan.com/tx/0x3606275c8c801db7cc1c19b3f53ef25e423e1a9294266066dba325f70cbda96a) | Success |
+| Check the proof and attach tier 1 | [`0x33554eca…72af15`](https://testnet.bscscan.com/tx/0x33554eca2f44175f2c86dcb87e46c3258e46e1528b3c40a8f8c12ff73872af15) | Success |
+| Buy the whole curve | [`0xef65c6c9…080695`](https://testnet.bscscan.com/tx/0xef65c6c987e4aa789ecad2e417da7ebae29c3a88f61ec96e9cf3309a45080695) | Success |
+| Settle, tier 2 earned | [`0x84b295ae…f68e97`](https://testnet.bscscan.com/tx/0x84b295ae6518be074eabb1d8f06a495fa9cfab04eaa36fd8563cf5cde7f68e97) | Success |
+| Buy before a record is attached | [`0x93b8cb68…880bbc`](https://testnet.bscscan.com/tx/0x93b8cb6876a6198ac4026f4db28a17526e5dc21a3200b07d30e3268f42880bbc) | Refused, `CoreErrBudgetNotExecutable` |
+| Show the same record twice | [`0x64cad572…461961`](https://testnet.bscscan.com/tx/0x64cad572a0c73e573473902f95c91e99bc5f8077a897c27c0b7524ddb5461961) | Refused, `NullifierSpent` |
+| Show a tier only one record has | [`0x35cc8201…058111`](https://testnet.bscscan.com/tx/0x35cc82018214d05c2c1de75b6455756dd296a1463ad5980bb1669de7f4058111) | Refused, `SetTooSmall` |
+
+All 46 transactions are in [`testnet/run.json`](testnet/run.json). The failed transactions do not carry the error name on every explorer. The script read each name from a simulated call just before it sent the transaction.
+
+The local fork and the tests use OpenFour's own testnet contracts: core `0xd6DAC7815A3B007822E0829bcDB3f193041285Db` and registry `0xE5014c0616e528B0ABF7CC120A58032c1FbE7060`. Using Topeng there needs OpenFour to review and register the modules.
 
 ## Next milestone
 
-Do the [BSC testnet run](#one-run-on-bsc-testnet) and ask OpenFour to review and register the trade module and token, then replace our stand-in signer with OpenFour's create API.
+Ask OpenFour to review and register the trade module and token, then replace our stand-in signer with OpenFour's create API.
 
 ## Prior work
 
