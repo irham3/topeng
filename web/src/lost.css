@@ -1,13 +1,2 @@
-@import "@fontsource/young-serif/latin-400.css";
-@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/familjen-grotesk/wght.css";
 @import "./style.css";
-
-.lost { min-height: 100svh; display: grid; grid-template-columns: 1fr minmax(0, 420px); align-items: end; gap: 24px 48px; padding: 0 var(--edge); background: linear-gradient(var(--chalk) 74%, #17493d 74% 76%, var(--lacquer) 76%); }
-.lost main { align-self: center; max-width: 560px; }
-.lost p { margin: 16px 0 26px; font-size: 19px; }
-.lost .paddle { display: inline-block; text-decoration: none; }
-.lost img { width: 100%; max-height: 88svh; height: auto; object-fit: contain; object-position: bottom; }
-@media (max-width: 700px) {
-  .lost { grid-template-columns: 1fr; }
-  .lost img { max-height: 46svh; }
-}

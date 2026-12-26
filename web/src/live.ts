@@ -1,13 +1,7 @@
-/** The order sheet against real contracts: a local fork, or BSC testnet once deployed. */
+/** The token table and launch form against real contracts: a local fork, or BSC testnet once deployed. */
 import { BaseError, ContractFunctionRevertedError, type Address } from "viem";
 import type { Backend, Order, Report } from "./backend.ts";
-import {
-  createChain,
-  injectedWallet,
-  localWallets,
-  type HeldRecord,
-  type Wallet,
-} from "./chain.ts";
+import { createChain, injectedWallet, localWallets, type HeldRecord, type Wallet } from "./chain.ts";
 import { isLocal, type Deployment } from "./deployment.ts";
 import { loadKeys, saveKey } from "./keys.ts";
 import { innerOf, newSecret } from "./lib/record.ts";
@@ -102,8 +96,11 @@ export function live(deployment: Deployment): Backend {
 
   return {
     source: local
-      ? "Live on a local fork of BSC testnet. Every button sends a real transaction to it."
-      : "Live on BSC testnet, on contracts we deployed ourselves. Tokens here have no value.",
+      ? "Every launch on this local fork of BSC testnet, read from the chain"
+      : "Every launch on BSC testnet, on contracts we deployed ourselves. Tokens here have no value",
+    mode: local
+      ? "Live on a local fork of BSC testnet. The button sends real transactions to it"
+      : "Live on BSC testnet. Your wallet signs each transaction, and the token has no value",
 
     async shelf() {
       const secrets = loadKeys();
@@ -112,8 +109,8 @@ export function live(deployment: Deployment): Backend {
       return {
         wallets: wallets.map((w) => ({ value: w.address, label: w.label })),
         records: [
-          ...held.map((r, i) => ({ value: String(i), label: `Tier ${r.tier}, proven here` })),
-          { value: "none", label: "None, start a new record" },
+          ...held.map((r, i) => ({ value: String(i), label: `Tier ${r.tier}`, note: "Key in this browser" })),
+          { value: "none", label: "None", note: "Start a first record" },
         ],
         launches: launches.reverse().map(({ token, ...rest }) => ({ id: token, ...rest })),
         keys: secrets.map((secret) => ({ secret, tier: held.find((r) => r.secret === secret)?.tier })),

@@ -8,7 +8,7 @@
       name="description"
       content="A meme creator launches from a fresh wallet on OpenFour and still proves how many launches sold out, without revealing which ones."
     />
-    <meta name="theme-color" content="#ebe5cd" />
+    <meta name="theme-color" content="#e4e1db" />
     <link rel="canonical" href="https://topeng-app.pages.dev/" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -19,222 +19,384 @@
     <meta property="og:image" content="https://topeng-app.pages.dev/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A carved head labelled meme creator behind a painted mask, with tags naming what buyers see" />
+    <meta
+      property="og:image:alt"
+      content="A carved mask, half bare bone and half red lacquer, next to what buyers see: one sold-out launch, proven"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Topeng","description":"Anonymous creator graduation records for OpenFour launches, proved in zero knowledge.","url":"https://topeng-app.pages.dev/","codeRepository":"https://github.com/irham3/topeng","programmingLanguage":["Solidity","Noir","TypeScript"],"license":"https://opensource.org/license/mit"}
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "Topeng",
+        "description": "Anonymous creator graduation records for OpenFour launches, proved in zero knowledge.",
+        "url": "https://topeng-app.pages.dev/",
+        "codeRepository": "https://github.com/irham3/topeng",
+        "programmingLanguage": ["Solidity", "Noir", "TypeScript"],
+        "license": "https://opensource.org/license/mit"
+      }
     </script>
   </head>
   <body>
-    <a class="skip" href="#rack">Skip to the proof</a>
-    <header class="top" id="top">
-      <a class="brand" href="#hero">
-        <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#cf3f22" fill-rule="evenodd" d="M120 16C58 16 28 54 28 108C28 172 70 220 120 224ZM52 108C64 90 92 90 104 108C90 118 66 118 52 108Z"/><path fill="#dd9a1c" fill-rule="evenodd" d="M136 32C198 36 228 70 228 130C228 190 186 236 136 240ZM152 124C164 106 192 106 204 124C190 134 166 134 152 124Z"/></svg>
-        Topeng
-      </a>
-      <nav aria-label="Main">
-        <a href="#rack">The proof</a>
-        <a href="#show">A launch</a>
-        <a href="#limits">Limits</a>
-        <a href="#app">Launch a token</a>
-        <a class="gh" href="https://github.com/irham3/topeng" aria-label="Source code on GitHub"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z"/></svg></a>
-      </nav>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="#top"
+          ><svg viewBox="0 0 256 256" aria-hidden="true">
+            <path
+              fill="#a4160d"
+              fill-rule="evenodd"
+              d="M136 24C198 28 230 64 230 122C230 186 188 236 136 240ZM152 118C164 101 194 101 206 118C192 129 166 129 152 118Z"
+            />
+            <path
+              fill="#1c1a18"
+              fill-rule="evenodd"
+              d="M120 24C58 28 26 64 26 122C26 186 68 236 120 240ZM50 118C62 101 92 101 104 118C90 129 64 129 50 118Z"
+            /></svg
+          >Topeng</a
+        >
+        <nav aria-label="Main">
+          <a href="#follow">One launch</a><a href="#prove">Make a proof</a><a href="#check">Check a token</a><a href="#break">The rules</a
+          ><a href="#hide">Stay hidden</a>
+        </nav>
+        <a class="btn" href="#launch">Try a launch</a>
+      </div>
     </header>
 
-    <main>
-      <section class="hero" id="hero" data-ground="chalk">
-        <img class="hero-still" id="hero-still" src="./src/img/bench-bare.webp" width="1280" height="800" alt="A carved head labelled meme creator on a workbench. Tags tied to it with red thread name what buyers can see. Two painted masks on the wall are proofs." fetchpriority="high" />
-        <canvas id="hero-canvas" aria-hidden="true" hidden></canvas>
-        <div class="hero-text">
-          <h1>Launch a meme token from a new wallet and keep your track record</h1>
-          <p>
-            Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record,
-            without revealing which earlier launches were theirs. OpenFour is the launch engine of
-            Four.meme, and topeng is Indonesian for mask.
-          </p>
-        </div>
-        <div class="fitting">
-          <div class="pick"><p id="pick-label" hidden>Preview a launch from</p><div class="choices" role="group" aria-labelledby="pick-label"></div></div>
-          <p class="readout" id="hero-readout" aria-live="polite">
-            From the old wallet, buyers see every earlier launch. From a new one with Topeng, one sold-out launch, proven
-          </p>
-        </div>
-      </section>
-
-      <p class="lede-small" data-ground="wood">
-        Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prove a graduation record, without
-        revealing which earlier launches were theirs.
-      </p>
-
-      <section class="rack" id="rack" data-ground="wood">
-        <div class="rack-head">
-          <h2 id="rack-title">Pick the mask that is yours</h2>
-          <p id="rack-text">
-            Eight example records, one of them yours. Your browser makes a real zero-knowledge proof that you hold one,
-            without saying which. It needs JavaScript, no wallet, and sends nothing.
-          </p>
-        </div>
-        <div class="rack-stage">
-          <canvas id="rack-canvas" aria-hidden="true"></canvas>
-          <div class="rack-picks" role="group" aria-label="Eight records"></div>
-        </div>
-        <div class="rack-foot">
-          <button type="button" class="paddle" id="prove" hidden></button>
-          <dl class="buyer-gets" id="buyer-gets"></dl>
-        </div>
-      </section>
-
-      <section class="show" id="show" data-ground="night">
-        <div class="house">
-          <div class="scene" aria-hidden="true">
-            <div class="beam"></div>
-            <img class="actor" id="actor" alt="" width="760" height="1100" />
-            <div class="floor"></div>
-            <div class="curtain left"></div>
-            <div class="curtain right"></div>
-            <div class="valance"></div>
+    <main id="main">
+      <section class="hero" id="top">
+        <canvas id="stage" aria-hidden="true"></canvas>
+        <div class="wrap hero-in">
+          <div class="pitch">
+            <h1>Launch from a new wallet, keep your record</h1>
+            <p>
+              Topeng proves how many of your token launches sold out, without telling buyers which ones they were. It plugs into OpenFour, the launch
+              engine of Four.meme
+            </p>
+            <fieldset class="from">
+              <legend>Launch the next token from</legend>
+              <label><input type="radio" name="from" value="old" /><span>My old wallet</span></label>
+              <label><input type="radio" name="from" value="new" /><span>A new wallet</span></label>
+              <label><input type="radio" name="from" value="topeng" checked /><span>A new wallet with Topeng</span></label>
+            </fieldset>
           </div>
-          <h2>One launch, start to finish</h2>
-          <div class="seats" id="seats" aria-hidden="true"></div>
+          <div class="spot" id="spot">
+            <img id="still" src="./src/img/bust-new.webp" width="700" height="1484" alt="A carved mask on a dark stone head" fetchpriority="high" />
+          </div>
+          <article class="win buyer" id="buyer" aria-live="polite">
+            <header>
+              <b>What buyers see</b><span class="tok">Arjuna <i>ARJ</i></span>
+            </header>
+            <h2 id="verdict">One sold-out launch, proven</h2>
+            <p id="because">Which one stays hidden. It could be any of three</p>
+            <dl id="facts">
+              <div>
+                <dt>Track record</dt>
+                <dd><span class="proof">Tier 1, proven</span></dd>
+              </div>
+              <div>
+                <dt>Earlier launches</dt>
+                <dd>1 of Barong, Rangda, Gecul</dd>
+              </div>
+              <div>
+                <dt>Creator</dt>
+                <dd>A new wallet</dd>
+              </div>
+            </dl>
+          </article>
+          <article class="win key" id="key">
+            <header><b id="key-title">Three records at tier 1</b></header>
+            <div class="pick" id="pick"></div>
+            <p id="key-note" aria-live="polite">The key to yours stays in your browser</p>
+          </article>
         </div>
-        <div class="cues">
-          <div class="cue-buttons" role="group" aria-label="Contract calls"></div>
-          <p class="cue-note" id="cue-note" aria-live="polite">
-            The creator attaches a record, buyers sell out the curve, and settling adds the next record.
+        <div class="wrap base">
+          <span class="on">Built on <img src="/brand/partners/bnb-chain-logo-white.svg" alt="BNB Chain" width="114" height="20" /></span>
+          <span class="on">Uses OpenFour by <img class="four" src="/brand/partners/fourmeme-logo.svg" alt="Four.meme" width="74" height="24" /></span>
+          <p>Token data from our run on public BSC testnet, 46 transactions</p>
+          <button type="button" id="pause" class="text" hidden aria-pressed="false">Pause motion</button>
+        </div>
+      </section>
+
+      <section class="adds" id="adds">
+        <div class="wrap">
+          <div class="split">
+            <h2>OpenFour runs the launch. Topeng adds the record</h2>
+            <p>
+              Buyers on OpenFour judge a creator by the wallet. A new wallet hides a public history, and with it everything good in that history.
+              Topeng adds three contract rules to a launch so the good part can come along
+            </p>
+          </div>
+          <div class="rail-head">
+            <div class="seg" role="group" aria-label="Launch type">
+              <button type="button" data-rail="0">OpenFour alone</button><button type="button" data-rail="1" aria-pressed="true">With Topeng</button>
+            </div>
+            <p id="rail-note" aria-live="polite"></p>
+          </div>
+          <ol class="rail" id="rail" data-on="1">
+            <li class="of">
+              <div>
+                <svg class="curve" viewBox="0 0 160 70" aria-hidden="true"><path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#b9b3a8" /></svg
+                ><b>Create</b><span>The token exists, on a price curve</span>
+              </div>
+            </li>
+            <li class="tp">
+              <div>
+                <img src="./src/img/red.webp" alt="" width="400" height="547" loading="lazy" /><b>Show a record</b
+                ><span>Nobody can buy until the creator does this</span>
+              </div>
+            </li>
+            <li class="of">
+              <div>
+                <svg class="curve" viewBox="0 0 160 70" aria-hidden="true">
+                  <path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#b9b3a8" />
+                  <path d="M4 64C50 62.5 84 55 111 41V66H4Z" fill="#2a2724" /></svg
+                ><b>Buyers fill the curve</b><span>The price rises with every buy</span>
+              </div>
+            </li>
+            <li class="tp">
+              <div>
+                <svg class="lock" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="#cfc9bf">
+                  <path d="M216,96V208a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H208A8,8,0,0,1,216,96Z" opacity="0.2" />
+                  <path
+                    d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"
+                  /></svg
+                ><b>Creator lock</b><span>Tokens in the creator's wallet cannot move for 3 days</span>
+              </div>
+            </li>
+            <li class="of">
+              <div>
+                <svg class="curve" viewBox="0 0 160 70" aria-hidden="true">
+                  <path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#b9b3a8" />
+                  <path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#2a2724" /></svg
+                ><b>Sold out</b><span>The token moves to a trading pool</span>
+              </div>
+            </li>
+            <li class="tp">
+              <div>
+                <img src="./src/img/bone.webp" alt="" width="400" height="547" loading="lazy" /><b>New record</b
+                ><span>One tier higher, ready for the next launch</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- The pin moves the section, so links aim at a box that stays put. -->
+      <div id="follow">
+        <section class="follow">
+          <div class="wrap follow-in">
+            <div class="follow-head">
+              <h2>Follow one record</h2>
+              <p id="step-text" aria-live="polite"></p>
+            </div>
+            <div class="bench">
+              <div class="room" id="room">
+                <div class="shelf"></div>
+                <figure class="m m0">
+                  <img src="./src/img/bone.webp" alt="" width="400" height="547" loading="lazy" />
+                  <figcaption>Barong</figcaption>
+                </figure>
+                <figure class="m m1">
+                  <img src="./src/img/bone.webp" alt="" width="400" height="547" loading="lazy" />
+                  <figcaption>Rangda</figcaption>
+                </figure>
+                <figure class="m m2">
+                  <img src="./src/img/bone.webp" alt="" width="400" height="547" loading="lazy" />
+                  <figcaption>Gecul</figcaption>
+                </figure>
+                <figure class="m hero-m">
+                  <img src="./src/img/bone.webp" alt="" width="400" height="547" loading="lazy" /><img
+                    class="coat"
+                    src="./src/img/red.webp"
+                    alt=""
+                    width="400"
+                    height="547"
+                    loading="lazy"
+                  />
+                </figure>
+                <div class="plate" id="plate"><b></b><span></span></div>
+              </div>
+              <div class="ledger">
+                <header><b>What BNB Chain records</b><img src="/brand/partners/bnb-chain-symbol.svg" alt="" width="18" height="18" /></header>
+                <ol id="rows"></ol>
+                <p class="never">Never recorded: which of the three was used</p>
+              </div>
+            </div>
+            <noscript
+              ><p class="offline">
+                Three launches sell out and leave three equal records. A creator proves that one of them is theirs, on a token launched from a new
+                wallet. Turn on JavaScript to step through the real transactions
+              </p></noscript
+            >
+            <div class="steps" id="steps" role="group" aria-label="Steps"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="prove" id="prove">
+        <div class="wrap">
+          <div class="split">
+            <h2>Make a real proof here</h2>
+            <p>
+              Your browser made these eight example records. Pick the one that is yours and prove you hold one of the eight. No wallet is needed and
+              nothing is sent
+            </p>
+          </div>
+          <div class="prove-in">
+            <article class="win gets">
+              <header><b>What a buyer receives</b></header>
+              <dl id="gets"></dl>
+              <p id="prove-text" aria-live="polite">This needs JavaScript</p>
+              <button type="button" class="btn" id="prove-go" hidden></button>
+            </article>
+            <div class="eight" id="eight" role="group" aria-label="Eight example records"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="check" id="check">
+        <div class="wrap">
+          <div class="split">
+            <h2>Check a token before you buy</h2>
+            <p id="source">Four tokens from our run on BSC testnet. This table needs JavaScript, because the page reads it from the chain</p>
+          </div>
+          <div class="table" id="table">
+            <div class="tr th" aria-hidden="true"><span>Token</span><span>Track record</span><span>Curve</span><span>Creator's tokens</span></div>
+          </div>
+          <p class="fine">
+            A tier counts launches that sold out. A creator can buy their own curve from other wallets, so a tier does not prove real demand
           </p>
         </div>
-        <div class="run-note">
-          <ul class="venue">
-            <li>Built on <img src="/brand/partners/bnb-chain-logo.svg" alt="BNB Chain" width="319" height="56" loading="lazy" /></li>
-            <li>Uses OpenFour by <img class="four" src="/brand/partners/fourmeme-logo.svg" alt="Four.meme" width="123" height="40" loading="lazy" /></li>
-          </ul>
-          <p class="aside">Gas and links come from our run on public BSC testnet. We deployed the OpenFour set there ourselves, from the implementations OpenFour published.</p>
+      </section>
+
+      <section class="break" id="break">
+        <div class="wrap">
+          <h2>Try to cheat it</h2>
+          <p class="lead">We sent these three to the contracts on BSC testnet. Each one was refused</p>
+          <div class="cheat">
+            <div class="tries" id="tries" role="group" aria-label="Attempts"></div>
+            <div class="term" id="term" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 
-      <section class="how" id="how" data-ground="night">
-        <h2>How a record is made and used</h2>
-        <ol>
-          <li>
-            <h3>Attach a secret before anyone can buy</h3>
-            <p>Each launch stores the hash of a key that stays in the creator's browser. OpenFour blocks every buy until it does.</p>
-          </li>
-          <li>
-            <h3>Sell out the curve, gain a record</h3>
-            <p>When the token moves to a pool, the registry adds a record one tier higher to a public tree. A launch that fails costs a tier.</p>
-          </li>
-          <li>
-            <h3>Show it from a wallet with no history</h3>
-            <p>The browser proves it holds one unused record of that tier. The chain gets the tier and a one-time marker, not which record.</p>
-          </li>
-        </ol>
-      </section>
-
-      <section class="limits" id="limits" data-ground="chalk">
-        <div class="odds">
-          <h2>What a mask cannot hide</h2>
-          <p class="odds-line" aria-live="polite"><strong id="odds">1 in 3</strong> <span id="odds-text">is the best guess a buyer has when 3 unused records share a tier. The registry refuses fewer</span></p>
-          <label for="crowd-size" id="crowd-label">Unused records at the same tier</label>
-          <sl-range id="crowd-size" min="1" max="24" value="3" aria-labelledby="crowd-label"></sl-range>
-          <p class="aside">Our testnet run had 3 at tier 1 before the proven launch. The slider shows other sizes.</p>
+      <section class="hide" id="hide">
+        <div class="wrap hide-in">
+          <div class="hide-l">
+            <h2>How well would you be hidden?</h2>
+            <p>The proof hides which record is yours among the others at its tier. What you do around it can still give you away</p>
+            <label class="lab" for="crowd">Unused records at your tier <output id="crowd-n">3</output></label>
+            <input type="range" id="crowd" min="1" max="24" value="3" />
+            <div class="habits" id="habits"></div>
+          </div>
+          <div class="hide-r">
+            <p class="guess" id="guess" aria-live="polite"></p>
+            <p id="guess-why"></p>
+            <div class="crowd" id="crowd-view" aria-hidden="true"></div>
+          </div>
         </div>
-        <div class="crowd" id="crowd" aria-hidden="true"></div>
       </section>
 
-      <section class="leaks" data-ground="chalk" aria-label="What still gives a creator away">
-        <svg class="threads" aria-hidden="true"></svg>
-        <img src="./src/img/bust-one.webp" alt="" width="760" height="1100" loading="lazy" />
-        <ul>
-          <li>
-            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,80V192a8,8,0,0,1-8,8H56a16,16,0,0,1-16-16V56A16,16,0,0,0,56,72H216A8,8,0,0,1,224,80Z" opacity="0.2"/><path d="M216,64H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,56V184a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,128H56a8,8,0,0,1-8-8V78.63A23.84,23.84,0,0,0,56,80H216Zm-48-60a12,12,0,1,1,12,12A12,12,0,0,1,168,132Z"/></svg>
-            <h3>How you paid for the wallet</h3>
-            <p>A transfer from a known wallet ties the two together.</p>
-          </li>
-          <li>
-            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg>
-            <h3>When and where you launched</h3>
-            <p>Your IP address and the hour are visible to others.</p>
-          </li>
-          <li>
-            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,64l-12.16,66.86A16,16,0,0,1,196.1,144H70.55L56,64Z" opacity="0.2"/><path d="M230.14,58.87A8,8,0,0,0,224,56H62.68L56.6,22.57A8,8,0,0,0,48.73,16H24a8,8,0,0,0,0,16h18L67.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,160,204a28,28,0,1,0,28-28H91.17a8,8,0,0,1-7.87-6.57L80.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,230.14,58.87ZM104,204a12,12,0,1,1-12-12A12,12,0,0,1,104,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,200,204Zm4-74.57A8,8,0,0,1,196.1,136H77.22L65.59,72H214.41Z"/></svg>
-            <h3>Who bought your curve</h3>
-            <p>A creator can buy their own curve, so a tier is a small signal of real demand.</p>
-          </li>
-        </ul>
-      </section>
-
-      <section class="app" id="app" data-ground="bench">
-        <p class="source" id="source">
-          The order sheet needs JavaScript. It launches a token on OpenFour, proves a record in the browser and attaches it.
-        </p>
-        <div id="desk">
-        <div class="app-in">
-          <form class="order" id="order" novalidate>
-            <h2>Launch a token</h2>
-            <ul class="venue">
-              <li><img src="/brand/partners/bnb-chain-symbol-black.svg" alt="" width="96" height="96" loading="lazy" /> Built on BNB Chain</li>
-              <li><img src="/brand/partners/fourmeme-square.svg" alt="" width="24" height="25" loading="lazy" /> Uses OpenFour by Four.meme</li>
-            </ul>
-            <div class="fields">
-              <sl-select id="wallet" label="Wallet" value="fresh" hoist></sl-select>
-              <sl-select id="record" label="Record to show" value="one" hoist></sl-select>
-              <sl-input id="name" label="Token name" value="Arjuna" maxlength="32" autocomplete="off"></sl-input>
-              <sl-input id="symbol" label="Symbol" value="ARJ" maxlength="10" autocomplete="off"></sl-input>
+      <section class="launch" id="launch">
+        <div class="wrap launch-in">
+          <img
+            class="bust"
+            src="./src/img/bust.webp"
+            alt="A mask, half bare bone and half red lacquer, worn by a dark stone head"
+            width="700"
+            height="1484"
+            loading="lazy"
+          />
+          <form class="win order" id="order" novalidate>
+            <h2>Try a launch</h2>
+            <p id="mode">Name a token and replay the calls from our testnet run. Nothing is sent and no wallet is needed</p>
+            <div class="two">
+              <label>Token name<input id="name" value="Arjuna" maxlength="32" autocomplete="off" spellcheck="false" /></label
+              ><label>Symbol<input id="symbol" value="ARJ" maxlength="10" autocomplete="off" spellcheck="false" /></label>
             </div>
+            <fieldset class="pair">
+              <legend>Launch from</legend>
+              <div class="choices" id="wallets"></div>
+              <button type="button" class="btn" id="connect" hidden>Connect wallet</button>
+            </fieldset>
+            <fieldset class="pair">
+              <legend>Record to show</legend>
+              <div class="choices" id="records"></div>
+            </fieldset>
             <p class="advice" id="advice" aria-live="polite"></p>
-            <div class="acts">
-              <button type="button" class="paddle" id="connect" hidden>Connect wallet</button>
-              <button type="submit" class="paddle red" id="launch">Launch the token</button>
-            </div>
-            <ol class="stamps" id="stamps"></ol>
+            <button type="submit" class="btn big" id="go" disabled>Replay the launch</button>
+            <ol class="calls" id="calls"></ol>
           </form>
-          <figure class="sitter">
-            <img id="sitter" alt="" width="760" height="1100" />
-            <figcaption id="plaque"><b></b><span></span></figcaption>
-          </figure>
+          <article class="win out" id="out">
+            <header><b>Your token, as buyers see it</b></header>
+            <div class="out-in">
+              <div class="face">
+                <img src="./src/img/bone.webp" alt="" width="400" height="547" loading="lazy" /><img
+                  class="coat"
+                  src="./src/img/red.webp"
+                  alt=""
+                  width="400"
+                  height="547"
+                  loading="lazy"
+                />
+              </div>
+              <div>
+                <h3 id="out-name"></h3>
+                <p id="out-rec"></p>
+                <p id="out-buy"></p>
+              </div>
+            </div>
+          </article>
         </div>
-        <div class="gallery">
-          <h2>Check a launch</h2>
-          <div class="hung" id="hung" role="group" aria-label="Launches"></div>
-          <div class="reading" id="reading" aria-live="polite"></div>
-          <p class="caveat">
-            A tier counts launches that sold out their curve. A creator can buy their own curve with other wallets, so it
-            does not prove real demand.
-          </p>
-        </div>
-        <div class="keybox" id="keybox" hidden>
+      </section>
+
+      <section class="keybox" id="keybox" hidden>
+        <div class="wrap">
           <div>
             <h2>Your record keys</h2>
-            <p>A key is the only way to use a record. It never leaves this browser, so keep a copy somewhere safe.</p>
+            <p>A key is the only way to use a record. It never leaves this browser, so keep a copy somewhere safe</p>
           </div>
-          <ul id="keys"></ul>
-          <form id="import-form" novalidate>
-            <label for="import-key">Add a saved key</label>
-            <div class="acts">
-              <input id="import-key" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="import-note" />
-              <button type="submit" class="paddle" id="import">Add key</button>
-            </div>
-            <p class="aside" id="import-note" role="status"></p>
-          </form>
-        </div>
+          <div>
+            <ul id="keys"></ul>
+            <form id="import-form" novalidate>
+              <label for="import-key">Add a saved key</label>
+              <div class="acts">
+                <input id="import-key" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="import-note" /><button
+                  type="submit"
+                  class="btn"
+                  id="import"
+                >
+                  Add key
+                </button>
+              </div>
+              <p id="import-note" role="status"></p>
+            </form>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer data-ground="night">
-      <p class="foot-line">Carved in Noir and Solidity, MIT licensed</p>
-      <p>
-        <a href="https://github.com/irham3/topeng">Source code</a>
-        <a href="https://github.com/irham3/topeng/blob/main/THREAT-MODEL.md">Threat model</a>
-        <a href="https://github.com/irham3/topeng/blob/main/docs/submission.md">Judging map</a>
-      </p>
-      <p class="aside">
-        The wallets and token names on the first screen are made up. A hackathon prototype: not audited, and no contracts on a
-        public network yet.
-      </p>
-      <p class="aside">
-        The BNB Chain and Four.meme logos belong to their owners, who do not endorse this project.
-      </p>
+    <footer>
+      <div class="wrap">
+        <div>
+          <p class="big-foot">Carved in Noir and Solidity</p>
+          <p>
+            A hackathon prototype under the MIT license. It has tests and no outside audit. The BNB Chain and Four.meme logos belong to their owners,
+            who do not endorse this project
+          </p>
+          <p class="links">
+            <a href="https://github.com/irham3/topeng">Source code</a
+            ><a href="https://github.com/irham3/topeng/blob/main/THREAT-MODEL.md">Threat model</a
+            ><a href="https://github.com/irham3/topeng/blob/main/docs/submission.md">Judging map</a>
+          </p>
+        </div>
+        <div>
+          <h2>Contracts on BSC testnet</h2>
+          <ul id="contracts"></ul>
+          <p>We deployed the OpenFour set there ourselves, from the implementations OpenFour published</p>
+        </div>
+      </div>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
