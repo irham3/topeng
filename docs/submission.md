@@ -26,7 +26,7 @@ Four.meme / OpenFour track, BNB Chain Privacy Hackathon. Rubric lines are quoted
 | App or site | https://topeng-app.pages.dev. "Make a real proof here" needs no wallet, "Check a token" reads BSC testnet, and "Try a launch" replays our run until the create signer is switched on for visitors' wallets. [Docs](https://topeng-app.pages.dev/docs) |
 | Deployment | [BSC testnet addresses and transactions](../README.md#addresses), on an OpenFour set we deployed ourselves |
 | X post | Not yet published |
-| Video pitch, 2 to 3 minutes | Recorded (2:04), not yet uploaded |
+| Video pitch, 2 to 3 minutes | [Published, 2:07](https://youtu.be/Dp3fDfs0eoI) |
 | Licensed repository with attribution | [LICENSE](../LICENSE) (MIT), [prior work](../README.md#prior-work) |
 | Reproducible prototype | [Run it](../README.md#run-it): a local fork of BSC testnet, or `npm run testnet` with a funded key |
 | Architecture and privacy model | [How it works](../README.md#how-it-works), [THREAT-MODEL.md](../THREAT-MODEL.md) |
