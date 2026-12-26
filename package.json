@@ -14,12 +14,10 @@
     "motion": "^15.0.3",
     "poseidon-lite": "^0.3.0",
     "poseidon-solidity": "^0.0.5",
-    "three": "^0.188.0",
     "viem": "^2.58.14"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"
   },
@@ -30,9 +28,12 @@
     "e2e": "node script/e2e.ts",
     "testnet:rehearse": "node script/testnet.ts --rehearse",
     "testnet": "node --env-file=.env script/testnet.ts",
+    "records": "node script/records.ts",
+    "signer:setup": "node --env-file=.env script/signer-setup.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "forge test && npm run test:circuit",
+    "test": "npm run test:host && forge test && npm run test:circuit",
+    "test:host": "node --test test/host.test.ts",
     "test:circuit": "cd circuits && nargo test",
     "circuit": "cd circuits && nargo compile && cd .. && node script/build-circuit.ts"
   }

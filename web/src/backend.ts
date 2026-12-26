@@ -52,17 +52,34 @@ export type StepState = "now" | "done" | "failed";
 /** `detail` is markup written by a backend, never text from a chain or a form. */
 export type Report = (step: 0 | 1 | 2, state: StepState, detail: string) => void;
 
+/** One thing to do before a launch, and the button that does it. */
+export interface Gate {
+  text: string;
+  label: string;
+  /** A link, or what the button runs. */
+  act: string | (() => Promise<void>);
+  also?: { label: string; url: string };
+  /** It ends by itself, so keep looking. */
+  waiting?: boolean;
+}
+
 /** The parts that send transactions. Absent when the page replays the recorded run. */
 export interface ChainActions {
   /** Present when wallets come from the browser. */
-  connect?: () => Promise<void>;
-  /** Buying the curve out is offered on the local fork only. */
-  buy?: (launch: string, wallet: string) => Promise<void>;
+  gate?: () => Promise<Gate | undefined>;
+  watch?: (changed: () => void) => void;
+  /** The button that buys a whole curve, with its price. */
+  buyLabel: string;
+  buy: (launch: string, wallet: string) => Promise<void>;
   settle: (launch: string, wallet: string) => Promise<void>;
   importKey: (text: string) => void;
+  /** An earlier launch from this wallet gives a hidden record away. Undefined when that could not be read. */
+  launchedBefore: (wallet: string) => boolean | undefined;
 }
 
 export interface Backend {
+  /** What the switch above the form calls it. */
+  name: string;
   /** Where the token table gets its answers. */
   source: string;
   /** What the launch form will do when it is sent. */

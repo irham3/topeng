@@ -1,0 +1,11 @@
+# Public RPCs drop old events. Asking for the list makes the host read and save the newest ones.
+name: Keep the record list
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+permissions: {}
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --silent --show-error --max-time 60 --output /dev/null --write-out "%{http_code}\n" https://topeng-app.pages.dev/api/records

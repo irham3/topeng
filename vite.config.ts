@@ -1,14 +1,13 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 
 import { mnemonicToAccount } from "viem/accounts";
 import { bytesToHex, type Hex } from "viem";
 import { defineConfig, type Plugin } from "vite";
 
-import { parseSignRequest, signCreate } from "./script/signer.ts";
+import { MAX_BODY, parseSignRequest, signCreate } from "./script/signer.ts";
 
 const DEPLOYMENT = "web/public/deployment.json";
-const MAX_BODY = 8_192;
 
 /** Anvil's public development key number 9. Only ever used against a local fork. */
 const localSignerKey = (): Hex =>
@@ -55,12 +54,13 @@ function createSigner(): Plugin {
   };
 }
 
-/** Without a deployment the page asks for the file anyway. Answer `null` instead of a 404. */
+/** The page always asks for the file. A build answers `null` when there is none, or when it points at a local fork. */
 const emptyDeployment = (): Plugin => ({
   name: "topeng-empty-deployment",
   apply: "build",
-  generateBundle() {
-    if (!existsSync(DEPLOYMENT)) this.emitFile({ type: "asset", fileName: "deployment.json", source: "null\n" });
+  writeBundle({ dir }) {
+    const local = existsSync(DEPLOYMENT) && "demoKey" in JSON.parse(readFileSync(DEPLOYMENT, "utf8"));
+    if (local || !existsSync(DEPLOYMENT)) writeFileSync(`${dir}/deployment.json`, "null\n");
   },
 });
 
@@ -68,5 +68,5 @@ export default defineConfig({
   root: "web",
   plugins: [createSigner(), emptyDeployment()],
   optimizeDeps: { exclude: ["@noir-lang/noirc_abi", "@noir-lang/acvm_js", "@aztec/bb.js"] },
-  build: { target: "esnext", outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 4200, rolldownOptions: { input: ["web/index.html", "web/404.html"] } },
+  build: { target: "esnext", outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 4200, rolldownOptions: { input: ["web/index.html", "web/docs.html", "web/404.html"] } },
 });
