@@ -2,11 +2,11 @@
 import { animate } from "motion";
 import gsap from "gsap";
 import caret from "@phosphor-icons/core/bold/caret-down-bold.svg?raw";
-import type { Backend, ChainActions, Choice, LaunchCard, Reading, Shelf } from "./backend.ts";
+import type { Backend, ChainActions, Choice, Gate, LaunchCard, Reading, Shelf } from "./backend.ts";
 import { calm } from "./env.ts";
 import bone from "./img/bone.webp";
 import red from "./img/red.webp";
-import { $, arrive, escape, say, tick } from "./ui.ts";
+import { $, arrive, choose, escape, say, tick } from "./ui.ts";
 
 type Reason = (error: unknown) => string;
 
@@ -25,8 +25,8 @@ async function once(button: HTMLElement, action: () => Promise<void>, failed: (e
 
 const picked = (group: HTMLElement) => group.querySelector<HTMLInputElement>("input:checked")?.value ?? "";
 
-function fill(group: HTMLElement, choices: Choice[]) {
-  const kept = picked(group);
+function fill(group: HTMLElement, choices: Choice[], keep = true) {
+  const kept = keep ? picked(group) : "";
   const chosen = choices.some((c) => c.value === kept) ? kept : choices[0]?.value;
   group.innerHTML = choices
     .map(({ value, label, note, disabled }) => {
@@ -41,11 +41,11 @@ const curveState = ({ graduated, settled, expired }: Reading) =>
 
 /** What can be done with a launch right now, on a chain this page can write to. */
 function actionsFor(chain: ChainActions, card: LaunchCard, facts: Reading, wallet: () => string) {
-  const { buy, settle } = chain;
+  const { buy, buyLabel, settle } = chain;
   if (facts.settled) return [];
-  if (facts.graduated) return [{ name: "Settle this launch", run: () => settle(card.id, wallet()), done: "Settled. The next record is in the tree" }];
+  if (facts.graduated) return [{ name: "Settle this launch", run: () => settle(card.id, wallet()), done: "Settled. Its creator has a new record" }];
   return [
-    ...(buy ? [{ name: "Buy the whole curve", run: () => buy(card.id, wallet()), done: "Sold out. It can be settled now" }] : []),
+    ...(facts.expired ? [] : [{ name: buyLabel, run: () => buy(card.id, wallet()), done: "Sold out. Settle it to turn it into a record" }]),
     ...(facts.expired
       ? [{ name: "Give up on it", run: () => settle(card.id, wallet()), done: "Closed. Its creator's record came back one tier lower" }]
       : []),
@@ -77,8 +77,14 @@ function drawRow(card: LaunchCard, id: string) {
   return { row, put, open };
 }
 
-export async function startApp(backend: Backend, reason: Reason) {
-  const { chain } = backend;
+/** How often to look again while the wallet waits for test BNB. */
+const LOOK_AGAIN = 8_000;
+
+/** With two backends the visitor can switch between them. The first one opens. */
+export async function startApp(backends: Backend[], reason: Reason) {
+  let backend = backends[0]!;
+  let gate: Gate | undefined;
+  let timer = 0;
   const table = $("#table");
   const heading = $(".th", table);
   const wallets = $("#wallets");
@@ -87,7 +93,8 @@ export async function startApp(backend: Backend, reason: Reason) {
   const symbol = $<HTMLInputElement>("#symbol");
   const advice = $("#advice");
   const go = $<HTMLButtonElement>("#go");
-  const connect = $<HTMLButtonElement>("#connect");
+  const gateBox = $("#gate");
+  const ways = $("#ways");
   const calls = $("#calls");
   let shelf: Shelf = { wallets: [], records: [], launches: [], keys: [] };
   let opened = "";
@@ -109,12 +116,14 @@ export async function startApp(backend: Backend, reason: Reason) {
     gsap.to("#out .coat", { clipPath: `inset(0 0 ${done && proven() ? 0 : 100}% 0)`, duration: calm ? 0 : 0.9, ease: "power2.inOut" });
   };
   const refresh = () => {
+    const before = backend.chain?.launchedBefore(picked(wallets));
     if (picked(wallets) === "old") advise("This wallet already shows its launches. A proof on top of it hides nothing, so use a new one", true);
-    else if (!picked(wallets)) advise("Connect a wallet that has never launched. Fund it from somewhere that does not point back to you");
+    else if (gate) advise("");
+    else if (proven() && before) advise(`This wallet already launched ${before}, so buyers can link the two. Switch to a new account in your wallet`, true);
     else if (proven()) advise(`Buyers will see ${tier().toLowerCase()}. They will not see which launches earned it`);
     else advise("Buyers will see a creator with no record. Sell out the curve to earn tier 1");
-    go.textContent = `${chain ? "Launch" : "Replay the launch of"} ${name.value.trim() || "the token"}`;
-    go.disabled = !name.value.trim() || !symbol.value.trim() || !picked(wallets);
+    go.textContent = `${backend.chain ? "Launch" : "Replay the launch of"} ${name.value.trim() || "the token"}`;
+    go.disabled = !name.value.trim() || !symbol.value.trim() || !picked(wallets) || Boolean(gate);
     const steps = proven()
       ? ["Create the token", "Prove the record", "Attach the proof"]
       : ["Create the token", "Make a new key", "Start a first record"];
@@ -123,8 +132,13 @@ export async function startApp(backend: Backend, reason: Reason) {
   };
 
   const offer = (row: HTMLElement, card: LaunchCard, facts: Reading) => {
+    const { chain } = backend;
     if (!chain) return;
     const note = $(".note", row);
+    if (!picked(wallets)) {
+      if (!facts.settled) note.innerHTML = '<a href="#launch">Connect a wallet</a> to buy or settle this launch';
+      return;
+    }
     for (const { name: label, run, done } of actionsFor(chain, card, facts, () => picked(wallets))) {
       const button = Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: label });
       button.addEventListener("click", () => {
@@ -134,6 +148,7 @@ export async function startApp(backend: Backend, reason: Reason) {
           async () => {
             await run();
             await load(card.id);
+            refresh();
             say($(".row [aria-expanded=true] ~ .more .note", table), escape(done));
           },
           (error) => (note.textContent = reason(error)),
@@ -191,20 +206,85 @@ export async function startApp(backend: Backend, reason: Reason) {
     if (!shelf.keys.length) list.innerHTML = "<li>None yet. Your first launch makes one</li>";
   };
 
+  /** One missing thing at a time, with the button that fixes it. */
+  const drawGate = () => {
+    clearTimeout(timer);
+    gateBox.hidden = !gate;
+    if (!gate) return gateBox.replaceChildren();
+    const { text, label, act, also, waiting } = gate;
+    const button = document.createElement(typeof act === "string" ? "a" : "button");
+    button.className = "btn";
+    button.textContent = label;
+    if (button instanceof HTMLAnchorElement) Object.assign(button, { href: act, target: "_blank", rel: "noopener" });
+    else {
+      button.type = "button";
+      button.addEventListener("click", () => {
+        void once(button, async () => { await (act as () => Promise<void>)(); await reload(); }, (error) => ($("p", gateBox).textContent = reason(error)));
+      });
+    }
+    const more = also && Object.assign(document.createElement("a"), { href: also.url, target: "_blank", rel: "noopener", textContent: also.label });
+    gateBox.replaceChildren(Object.assign(document.createElement("p"), { textContent: text }), button, ...(more ? [more] : []));
+    if (waiting) timer = window.setTimeout(() => void lookAgain(), LOOK_AGAIN);
+  };
+  const lookAgain = async () => {
+    gate = await backend.chain?.gate?.().catch(() => gate);
+    drawGate();
+    refresh();
+  };
+  const reload = async () => {
+    await load();
+    refresh();
+  };
+
   async function load(open = opened) {
-    shelf = await backend.shelf();
+    const from = backend;
+    gate = await from.chain?.gate?.();
+    const next = await from.shelf();
+    // The visitor switched while this was loading.
+    if (from !== backend) return;
+    const hadRecords = shelf.records.length > 1;
+    shelf = next;
     opened = open;
     fill(wallets, shelf.wallets);
-    fill(records, shelf.records);
-    connect.hidden = !chain?.connect || shelf.wallets.length > 0;
+    // A first record is what the visitor was working towards, so it is picked for them.
+    fill(records, shelf.records, hadRecords || shelf.records.length < 2);
+    $("#from-field").hidden = !shelf.wallets.length;
+    drawGate();
     drawTable();
     drawKeys();
   }
 
-  $("#mode").textContent = backend.mode;
-  $("#keybox").hidden = !chain;
-  await load();
-  $("#source").textContent = backend.source;
+  const show = async () => {
+    $("#mode").textContent = backend.mode;
+    $("#keybox").hidden = !backend.chain;
+    await load();
+    $("#source").textContent = backend.source;
+  };
+  if (backends.length > 1) {
+    ways.hidden = false;
+    ways.replaceChildren(
+      ...backends.map((choice) => {
+        const button = Object.assign(document.createElement("button"), { type: "button", textContent: choice.name });
+        button.setAttribute("aria-pressed", String(choice === backend));
+        button.addEventListener("click", () => {
+          if (choice === backend || go.ariaDisabled === "true") return;
+          backend = choice;
+          choose(ways.children, button);
+          gate = undefined;
+          drawGate();
+          show().then(refresh, (error: unknown) => advise(`The chain could not be read: ${reason(error)}`, true));
+        });
+        return button;
+      }),
+    );
+  }
+  for (const { chain } of backends) {
+    chain?.watch?.(() => {
+      // A launch that is running keeps the account it started with.
+      if (backend.chain === chain && go.ariaDisabled !== "true") void reload();
+    });
+  }
+  await show();
   arrive(table.querySelectorAll(".row"), { y: 24 });
   refresh();
   for (const group of [wallets, records]) group.addEventListener("change", refresh);
@@ -233,24 +313,13 @@ export async function startApp(backend: Backend, reason: Reason) {
         const { id, closing } = await backend.launch(order, report);
         preview(true);
         advise(closing);
-        if (chain) await load(id);
+        if (backend.chain) await load(id);
       },
       (error) => {
         report(reached, "failed", "Stopped here");
         advise(`${reason(error)}${reached > 0 ? " Press the button again to go on from here" : ""}`, true);
       },
     ).finally(() => fields.forEach((field) => (field.disabled = false)));
-  });
-  connect.addEventListener("click", () => {
-    void once(
-      connect,
-      async () => {
-        await chain?.connect?.();
-        await load();
-        refresh();
-      },
-      (error) => advise(reason(error), true),
-    );
   });
   const saved = $<HTMLInputElement>("#import-key");
   $<HTMLFormElement>("#import-form").addEventListener("submit", (event) => {
@@ -259,7 +328,7 @@ export async function startApp(backend: Backend, reason: Reason) {
     void once(
       $("#import"),
       async () => {
-        chain?.importKey(saved.value.trim());
+        backend.chain?.importKey(saved.value.trim());
         saved.value = "";
         saved.ariaInvalid = "false";
         note.textContent = "Added";

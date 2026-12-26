@@ -4,7 +4,6 @@ import {
   createWalletClient,
   custom,
   http,
-  parseEther,
   type Account,
   type Address,
   type ContractFunctionParameters,
@@ -15,8 +14,9 @@ import { mnemonicToAccount } from "viem/accounts";
 
 import { coreAbi, encodeCreateArgs, recordsAbi, tokenAbi, wbnbAbi, PHASE_MIGRATED } from "./lib/openfour.ts";
 import { bscTestnet } from "./lib/chain-config.ts";
+import { emptyHistory, extendHistory, UNSETTLED, type History } from "./lib/history.ts";
 import type { Deployment } from "./deployment.ts";
-import { innerOf, leafOf, nullifierOf } from "./lib/record.ts";
+import { innerOf, leafOf, nullifierOf, rootOf } from "./lib/record.ts";
 
 export interface Wallet {
   label: string;
@@ -30,15 +30,8 @@ export interface HeldRecord {
   tier: number;
 }
 
-const LOG_SPAN = 5_000n;
-const LOG_BATCH = 8;
-const BUY_BUDGET = parseEther("2");
-
-declare global {
-  interface Window {
-    ethereum?: EIP1193Provider;
-  }
-}
+/** Blocks a visitor's browser reads by itself, about a day of them. */
+const REACH = { span: 5_000, requests: 40 };
 
 /** Anvil's public development accounts. Offered on a local fork only. */
 export function localWallets(): Wallet[] {
@@ -48,18 +41,24 @@ export function localWallets(): Wallet[] {
   });
 }
 
-export async function injectedWallet(deployment: Deployment): Promise<Wallet> {
-  const provider = window.ethereum;
-  if (!provider) throw new Error("No browser wallet found.");
-  const [address] = await provider.request({ method: "eth_requestAccounts" });
-  const chainId = Number(await provider.request({ method: "eth_chainId" }));
-  if (chainId !== deployment.chainId) throw new Error(`Switch your wallet to chain ${deployment.chainId}.`);
-  return { label: `${address.slice(0, 6)}…${address.slice(-4)}`, address, signer: address, provider };
+/** A public RPC can answer from a node that has not seen the last transaction yet, so a refusal is asked again. */
+async function patiently<T>(ask: () => Promise<T>): Promise<T> {
+  for (let left = 2; ; left--) {
+    try {
+      return await ask();
+    } catch (error) {
+      if (!left) throw error;
+      await new Promise((done) => setTimeout(done, 1_200));
+    }
+  }
 }
 
-export function createChain(deployment: Deployment) {
+/** `saved` gives the events that were collected earlier. Without it they are read from the first block. */
+export function createChain(deployment: Deployment, saved?: () => Promise<History>) {
   const transport = http(deployment.rpcUrl, { timeout: 120_000 });
   const client = createPublicClient({ chain: bscTestnet, transport });
+  /** Twice the raise: the curve takes a little under one raise, and leaves the rest as WBNB. */
+  const budget = BigInt(deployment.minRaise) * 2n;
   const records = { address: deployment.records, abi: recordsAbi } as const;
 
   async function send(wallet: Wallet, call: ContractFunctionParameters & { value?: bigint }): Promise<void> {
@@ -68,44 +67,53 @@ export function createChain(deployment: Deployment) {
       chain: bscTestnet,
       transport: wallet.provider ? custom(wallet.provider) : transport,
     });
-    const { request } = await client.simulateContract({ ...call, account: wallet.signer });
+    const { request } = await patiently(() => client.simulateContract({ ...call, account: wallet.signer }));
     const receipt = await client.waitForTransactionReceipt({ hash: await signing.writeContract(request) });
     if (receipt.status !== "success") throw new Error("The transaction reverted.");
   }
 
-  async function events<Name extends "Attached" | "RecordAdded" | "Spent">(eventName: Name) {
-    const latest = await client.getBlockNumber({ cacheTime: 0 });
-    const ranges: [bigint, bigint][] = [];
-    for (let from = BigInt(deployment.startBlock); from <= latest; from += LOG_SPAN) {
-      const to = from + LOG_SPAN - 1n;
-      ranges.push([from, to < latest ? to : latest]);
-    }
-    const read = ([fromBlock, toBlock]: [bigint, bigint]): Promise<{ args: unknown }[]> =>
-      client.getContractEvents({ ...records, eventName, fromBlock, toBlock, strict: true });
-    const logs: { args: unknown }[] = [];
-    for (let i = 0; i < ranges.length; i += LOG_BATCH) {
-      logs.push(...(await Promise.all(ranges.slice(i, i + LOG_BATCH).map(read))).flat());
-    }
-    return logs;
+  /** Events that are deep enough to keep. */
+  let kept: History | undefined;
+
+  async function history(): Promise<History> {
+    kept ??= saved ? await saved() : emptyHistory(deployment.startBlock);
+    const latest = Number(await client.getBlockNumber({ cacheTime: 0 }));
+    kept = await extendHistory(client, deployment.records, kept, latest - UNSETTLED, REACH);
+    return extendHistory(client, deployment.records, kept, latest, REACH);
   }
 
-  const leaves = async () => (await events("RecordAdded")).map((log) => log.args as { leaf: bigint; tier: bigint });
+  /** The leaves, only when they are the whole tree. A proof on part of it would be refused. */
+  async function leaves() {
+    const [{ records: found }, root] = await Promise.all([history(), client.readContract({ ...records, functionName: "root" })]);
+    const list = found.map(({ leaf, tier }) => ({ leaf: BigInt(leaf), tier: BigInt(tier) }));
+    if (rootOf(list.map((record) => record.leaf)) !== root) {
+      throw new Error("The list of records is behind the chain. Try again in a minute, or launch without a record.");
+    }
+    return list;
+  }
 
   return {
     leaves,
+    balance: (address: Address) => client.getBalance({ address }),
+    gasPrice: () => client.getGasPrice(),
+    budget,
 
-    async tokens(): Promise<{ token: Address; name: string; symbol: string; tier: number }[]> {
-      const attached = await events("Attached");
+    /** The newest launches first. */
+    async tokens(count: number): Promise<{ token: Address; name: string; symbol: string; tier: number; creator: Address }[]> {
+      const { tokens } = await history();
       return Promise.all(
-        attached.map(async (log) => {
-          const { token, tier } = log.args as { token: Address; tier: bigint };
-          const [name, symbol] = await Promise.all(
-            (["name", "symbol"] as const).map((functionName) =>
-              client.readContract({ address: token, abi: tokenAbi, functionName }),
-            ),
-          );
-          return { token, name, symbol, tier: Number(tier) };
-        }),
+        tokens
+          .slice(-count)
+          .reverse()
+          .map(async ({ token, tier }) => {
+            const read = { address: token, abi: tokenAbi } as const;
+            const [name, symbol, creator] = await Promise.all([
+              client.readContract({ ...read, functionName: "name" }),
+              client.readContract({ ...read, functionName: "symbol" }),
+              client.readContract({ ...read, functionName: "creator" }),
+            ]);
+            return { token, name, symbol, tier, creator };
+          }),
       );
     },
 
@@ -134,17 +142,16 @@ export function createChain(deployment: Deployment) {
 
     /** Which of these keys own an unused record. */
     async held(secrets: readonly bigint[]): Promise<HeldRecord[]> {
-      const [added, spends] = await Promise.all([leaves(), events("Spent")]);
-      // Matched here, so the RPC never learns which spent records belong to this browser.
-      const spent = new Set(spends.map((log) => (log.args as { nullifier: bigint }).nullifier));
+      const { records: added, spent } = await history();
       const found: HeldRecord[] = [];
       for (const secret of secrets) {
         const inner = innerOf(secret);
         // One key can own several leaves but spend only one, so take the highest tier.
         const [match] = added
-          .filter((record) => record.leaf === leafOf(inner, record.tier))
-          .sort((a, b) => Number(b.tier - a.tier));
-        if (match && !spent.has(nullifierOf(secret))) found.push({ secret, tier: Number(match.tier) });
+          .filter((record) => record.leaf === leafOf(inner, BigInt(record.tier)).toString())
+          .sort((a, b) => b.tier - a.tier);
+        // Matched here, so the RPC never learns which spent records belong to this browser.
+        if (match && !spent.includes(nullifierOf(secret).toString())) found.push({ secret, tier: match.tier });
       }
       return found;
     },
@@ -165,7 +172,7 @@ export function createChain(deployment: Deployment) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ creator: wallet.address, createArgs }),
       });
-      if (!response.ok) throw new Error(`Create signature refused: ${await response.text()}`);
+      if (!response.ok) throw new Error(`The launch was not signed: ${await response.text()}.`);
       const { signature } = (await response.json()) as { signature: Hex };
       const call = {
         address: deployment.core,
@@ -201,17 +208,17 @@ export function createChain(deployment: Deployment) {
         client.readContract({ ...weth, functionName: "balanceOf", args: [wallet.address] }),
         client.readContract({ ...weth, functionName: "allowance", args: [wallet.address, deployment.core] }),
       ]);
-      if (balance < BUY_BUDGET) {
-        await send(wallet, { ...weth, functionName: "deposit", value: BUY_BUDGET - balance });
+      if (balance < budget) {
+        await send(wallet, { ...weth, functionName: "deposit", value: budget - balance });
       }
-      if (allowance < BUY_BUDGET) {
-        await send(wallet, { ...weth, functionName: "approve", args: [deployment.core, BUY_BUDGET] });
+      if (allowance < budget) {
+        await send(wallet, { ...weth, functionName: "approve", args: [deployment.core, budget] });
       }
       await send(wallet, {
         address: deployment.core,
         abi: coreAbi,
         functionName: "buyByBudget",
-        args: [token, BUY_BUDGET, 0n, 0n, "0x"],
+        args: [token, budget, 0n, 0n, "0x"],
       });
     },
   };

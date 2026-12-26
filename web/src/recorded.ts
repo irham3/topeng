@@ -3,19 +3,11 @@ import type { Address } from "viem";
 import type { Backend, Reading } from "./backend.ts";
 import { createChain } from "./chain.ts";
 import { calm } from "./env.ts";
-import { bscTestnet } from "./lib/chain-config.ts";
+import { publicDeployment } from "./lib/public.ts";
 import { run, sent, tokenUrl } from "./testnet-run.ts";
 import { lockText, number, short } from "./ui.ts";
 
-const chain = createChain({
-  ...run.contracts,
-  core: run.contracts.core as Address,
-  wbnb: run.contracts.wbnb as Address,
-  records: run.contracts.records as Address,
-  chainId: run.chainId,
-  rpcUrl: bscTestnet.rpcUrls.default.http[0],
-  minRaise: run.minRaise,
-});
+const chain = createChain(publicDeployment);
 
 /** The replay must not wait on a node that never answers. */
 const silence = () => new Promise<never>((_, reject) => setTimeout(() => reject(new Error("the network did not answer")), 8_000));
@@ -26,9 +18,10 @@ const stamp = (step: string) => {
 };
 
 export const recorded: Backend = {
+  name: "Replay, no wallet",
   source:
-    "Four tokens from our run on BSC testnet, read from the chain just now. We deployed the OpenFour set there ourselves. Open a token to see what its creator showed",
-  mode: "Name a token and replay the calls from our testnet run. Nothing is sent and no wallet is needed",
+    "Four tokens from our BSC testnet run, on OpenFour contracts we deployed ourselves. Open one to see what its creator showed",
+  mode: "Replay the calls of our testnet run under your own token name. Nothing is sent",
 
   shelf: async () => ({
     wallets: [

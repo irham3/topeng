@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { inView } from "motion";
-import { loadDeployment } from "./deployment.ts";
+import { isLocal, loadDeployment } from "./deployment.ts";
 import { calm, near } from "./env.ts";
 import { startFollow } from "./follow.ts";
 import { startHero } from "./hero.ts";
@@ -78,12 +78,12 @@ async function openApp() {
   const { startApp } = await import("./app.ts");
   try {
     const deployment = await loadDeployment();
-    if (!deployment) {
-      const { recorded } = await import("./recorded.ts");
-      return await startApp(recorded, message);
-    }
+    const { recorded } = await import("./recorded.ts");
+    if (!deployment) return await startApp([{ ...recorded, mode: `${recorded.mode}. Launching from your own wallet is not open yet` }], message);
     const { live, reason } = await import("./live.ts");
-    await startApp(live(deployment), reason).catch((error: unknown) => {
+    const mine = live(deployment);
+    const backends = isLocal(deployment) ? [mine] : window.ethereum ? [mine, recorded] : [recorded, mine];
+    await startApp(backends, reason).catch((error: unknown) => {
       throw new Error(reason(error));
     });
   } catch (error) {

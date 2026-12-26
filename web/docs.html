@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Topeng docs: launch with a record, or read one</title>
+    <meta name="description" content="Launch a token on BSC testnet from your own wallet, prove an earlier launch, and read a creator's tier from your app." />
+    <meta name="theme-color" content="#e4e1db" />
+    <link rel="canonical" href="https://topeng-app.pages.dev/docs" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://topeng-app.pages.dev/docs" />
+    <meta property="og:title" content="Topeng docs: launch with a record, or read one" />
+    <meta property="og:description" content="Launch on BSC testnet from your own wallet, prove an earlier launch, and read a creator's tier from your app." />
+    <meta property="og:image" content="https://topeng-app.pages.dev/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><svg viewBox="0 0 256 256" aria-hidden="true">
+            <path
+              fill="#a4160d"
+              fill-rule="evenodd"
+              d="M136 24C198 28 230 64 230 122C230 186 188 236 136 240ZM152 118C164 101 194 101 206 118C192 129 166 129 152 118Z"
+            />
+            <path
+              fill="#1c1a18"
+              fill-rule="evenodd"
+              d="M120 24C58 28 26 64 26 122C26 186 68 236 120 240ZM50 118C62 101 92 101 104 118C90 129 64 129 50 118Z"
+            /></svg
+          >Topeng</a
+        >
+        <nav aria-label="On this page">
+          <a href="#launch">Launch</a><a href="#read">Read a tier</a><a href="#public">What stays public</a><a href="#limits">Limits</a>
+        </nav>
+        <a class="btn" href="/#launch">Try a launch</a>
+      </div>
+    </header>
+
+    <main id="main" class="doc wrap">
+      <header>
+        <div>
+          <h1>Launch with a record, or read one</h1>
+          <p>Everything here runs on BSC testnet, where tokens have no value. You need a browser and a wallet, and nothing to install or clone</p>
+        </div>
+        <img src="./src/img/red.webp" alt="A bone mask with its right half under red lacquer" width="400" height="547" />
+      </header>
+
+      <section id="launch">
+        <h2>Launch from your own wallet</h2>
+        <div>
+          <p id="open">The page needs JavaScript to say whether launches are open</p>
+          <ol>
+            <li>
+              <b>Connect a new wallet</b>
+              <p>Open <a href="/#launch">Try a launch</a> and choose "My wallet". The page adds BSC testnet to your wallet for you</p>
+            </li>
+            <li>
+              <b>Get test BNB</b>
+              <p>
+                About 0.001 tBNB pays for a launch, its curve and settling. The <a href="https://www.bnbchain.org/en/testnet-faucet">official faucet</a> asks
+                for 0.002 BNB on mainnet, and <a href="https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/">BNB Chain lists others</a>
+              </p>
+            </li>
+            <li>
+              <b>Launch without a record</b>
+              <p>Your browser makes a key for the record this launch can earn. Copy it from "Your record keys", because nobody can restore it</p>
+            </li>
+            <li>
+              <b>Sell out the curve, then settle</b>
+              <p>
+                Open your token under <a href="/#check">Check a token</a>. You can buy the whole curve yourself for practice, which says nothing about demand.
+                Settling turns it into a tier 1 record
+              </p>
+            </li>
+            <li>
+              <b>Launch again from another wallet</b>
+              <p>
+                Switch accounts and pick "Tier 1". The proof is made in your browser in about 5 to 17 seconds on a laptop. Fund the second wallet from the faucet,
+                because a transfer from the first one links the two
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="read">
+        <h2>Read a creator's tier</h2>
+        <div>
+          <p>One call to the registry gives the tier shown on a token. Zero means that no record was shown, or that the token is not from Topeng</p>
+          <pre><button type="button" data-copy>Copy</button><code>import { createPublicClient, http, parseAbi } from "viem";
+import { bscTestnet } from "viem/chains";
+
+const client = createPublicClient({
+  chain: bscTestnet,
+  transport: http("https://bsc-testnet.publicnode.com"),
+});
+
+const [, , tier] = await client.readContract({
+  address: "0x460990aEDFA1d86C9caCecF152729573446e64Ce",
+  abi: parseAbi([
+    "function launches(address) view returns (uint256, uint64, uint32, bool)",
+  ]),
+  functionName: "launches",
+  args: ["0x62c3557CF403FAbB331283463eD558e1373c7044"],
+});
+
+console.log(tier); // 1</code></pre>
+          <p>In a contract, <code>isAttached(token)</code> on the same address says whether buying is open</p>
+        </div>
+      </section>
+
+      <section id="public">
+        <h2>What stays public</h2>
+        <div>
+          <dl>
+            <div><dt>Which of your launches earned the record</dt><dd>Hidden among the unused records of that tier</dd></div>
+            <div><dt>The new wallet and its launch</dt><dd>Public</dd></div>
+            <div><dt>Where the new wallet's money came from</dt><dd>Public</dd></div>
+            <div><dt>That a record was used, and when</dt><dd>Public</dd></div>
+            <div><dt>Your record key</dt><dd>Only in your browser</dd></div>
+            <div><dt>Your IP address next to your wallet</dt><dd>Seen by our host and the RPC, which could link two launches</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="limits">
+        <h2>Limits</h2>
+        <div>
+          <ul>
+            <li>A tier counts curves that sold out. It does not prove real buyers</li>
+            <li>A record needs at least 3 unused ones at its tier. On testnet some of them are ours</li>
+            <li>A curve that does not sell out in 7 days costs the shown record one tier</li>
+            <li>The page signs up to 6 launches an hour for a wallet and 20 for a network</li>
+            <li>OpenFour did not deploy or review these contracts, and nobody has audited them</li>
+          </ul>
+          <p>
+            The <a href="https://github.com/irham3/topeng/blob/main/THREAT-MODEL.md">threat model</a> has the full list, and the
+            <a href="https://github.com/irham3/topeng">source code</a> has the contracts, circuit and tests
+          </p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/docs.ts"></script>
+  </body>
+</html>
