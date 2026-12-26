@@ -14,7 +14,7 @@ remappings = [
 ]
 
 ffi = true
-fs_permissions = [{ access = "read-write", path = "web/public" }]
+fs_permissions = [{ access = "read-write", path = "web/public" }, { access = "read-write", path = "testnet" }]
 
 [lint]
 lint_on_build = true

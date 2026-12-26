@@ -5,7 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {PoseidonT3} from "poseidon-solidity/PoseidonT3.sol";
 
-import {TopengDeployer} from "../script/TopengDeployer.sol";
+import {IOpenFourRegistryAdmin, TopengDeployer} from "../script/TopengDeployer.sol";
 import {TopengRegistry} from "../contracts/TopengRegistry.sol";
 import {TopengToken} from "../contracts/TopengToken.sol";
 import {OpenFourTypes} from "../contracts/openfour/libraries/OpenFourTypes.sol";
@@ -52,7 +52,11 @@ contract TopengForkTest is Test, TopengDeployer {
 
         vm.startPrank(OPENFOUR_OWNER);
         IOpenFourCoreLive(CORE).setSigner(signer);
-        d = _deployTopeng(Settings(REGISTRY, CORE, WBNB, RAISE, 2, 7 days, LOCK), OPENFOUR_OWNER);
+        d = _deployTopeng(
+            Settings(REGISTRY, CORE, WBNB, RAISE, 2, 7 days, LOCK),
+            IOpenFourRegistryAdmin(REGISTRY).getPreset(BONDING_PRESET_ID),
+            OPENFOUR_OWNER
+        );
         vm.stopPrank();
         records = d.records;
 

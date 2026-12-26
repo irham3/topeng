@@ -2,7 +2,8 @@
 pragma solidity ^0.8.28;
 
 import {Script} from "forge-std/Script.sol";
-import {TopengDeployer} from "./TopengDeployer.sol";
+import {OpenFourTypes} from "../contracts/openfour/libraries/OpenFourTypes.sol";
+import {IOpenFourRegistryAdmin, TopengDeployer} from "./TopengDeployer.sol";
 
 /// @notice Adds the Topeng preset to an OpenFour set. The broadcaster must own its Registry.
 /// @dev Env: OPENFOUR_REGISTRY, OPENFOUR_CORE, WBNB, MIN_RAISE, MIN_SET, SETTLE_DEADLINE,
@@ -19,10 +20,11 @@ contract Deploy is Script, TopengDeployer {
             creatorLock: vm.envOr("CREATOR_LOCK", uint256(3 days))
         });
         uint256 startBlock = block.number;
+        OpenFourTypes.Preset memory bonding = IOpenFourRegistryAdmin(s.registry).getPreset(BONDING_PRESET_ID);
 
         vm.startBroadcast();
         (, address author,) = vm.readCallers();
-        Deployment memory d = _deployTopeng(s, author);
+        Deployment memory d = _deployTopeng(s, bonding, author);
         vm.stopBroadcast();
 
         string memory out = "deployment";
