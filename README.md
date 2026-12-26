@@ -152,13 +152,43 @@ npm run e2e
 
 `npm run circuit` rebuilds the circuit and verifier with nargo 1.0.0-beta.22 and bb 5.0.0-nightly.20260522.
 
+### One run on BSC testnet
+
+This has not been run on the public chain yet. Rehearse it first on a private fork:
+
+```bash
+npm run testnet:rehearse
+```
+
+The rehearsal impersonates nobody. Its one shortcut is a new wallet that starts with the budget the real run asks for, 0.00555 tBNB. Then put a funded `DEPLOYER_PRIVATE_KEY` in `.env` and run the same code on BSC testnet:
+
+```bash
+npm run testnet
+```
+
+It deploys our own OpenFour set and Topeng, sells out three launches to fill a tier, checks a proof on chain from a fourth wallet, sells that launch out too, and sends three wrong moves that end as failed transactions. Addresses, hashes and gas go to `testnet/run.json`. If it stops, run it again and it continues.
+
+The OpenFour set is ours. It has new proxies that point at the implementations OpenFour published on testnet, and our key owns it and signs its creates. OpenFour did not deploy, review or register it.
+
+| Measured on the fork | |
+|---|---|
+| Gas | 44.6 million, of which 12.6 million is one-time set-up of the OpenFour set and Topeng |
+| Leaves the deployer | 0.0046 tBNB at 0.1 gwei, 0.0023 at 0.05 (`GAS_PRICE_GWEI=0.05`) |
+| Raise per launch | 0.00001 tBNB |
+
+Three things this run does not show:
+
+- Privacy. One key funds every launch wallet and buys every curve, so anyone can link them. The run shows that the contracts accept a real proof and refuse bad ones.
+- A tier worth trusting. `MIN_RAISE` is 0.00001 tBNB here, so filling a tier is almost free. The deploy script's default is 1.
+- OpenFour's approval, or trading by anyone else.
+
 ### On your own OpenFour set
 
 Fork one with [openfour-docs `developer/fork-deploy`](https://github.com/four-meme-community/openfour-docs/tree/main/developer/fork-deploy), setting `SIGNER_ADDRESS` to the address that will sign creates. Then run `script/Deploy.s.sol` (its variables are listed at the top of the file), give the host `SIGNER_KEY`, `CHAIN_ID`, `PRESET_ID`, `WBNB` and `MIN_RAISE`, and publish `web/dist` with `api/sign.ts`. The hosted signer has not been run on a host.
 
 ## Addresses
 
-Topeng is not deployed to BSC testnet or mainnet, so it has no addresses or transaction hashes of its own yet. The simulation reads these OpenFour contracts from BSC testnet (chain 97):
+Topeng is not deployed to BSC testnet or mainnet, so it has no addresses or transaction hashes of its own yet. `npm run testnet` will record them in `testnet/run.json`. The simulation reads these OpenFour contracts from BSC testnet (chain 97):
 
 | Contract | Address |
 |---|---|
@@ -169,7 +199,7 @@ Using it on the real OpenFour also needs OpenFour to review and register the mod
 
 ## Next milestone
 
-Deploy to BSC testnet and ask OpenFour to review and register the trade module and token, then replace our stand-in signer with OpenFour's create API.
+Do the [BSC testnet run](#one-run-on-bsc-testnet) and ask OpenFour to review and register the trade module and token, then replace our stand-in signer with OpenFour's create API.
 
 ## Prior work
 
