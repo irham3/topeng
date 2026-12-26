@@ -95,6 +95,26 @@ const readJson = <T>(path: string) => JSON.parse(readFileSync(path, "utf8")) as 
 const writeJson = (path: string, value: unknown) => writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
+/** The data a call reverted with. Nodes differ in whether the message repeats it, so read the field. */
+function revertOf(error: unknown): string {
+  for (let cause = error; cause instanceof Error; cause = cause.cause) {
+    if ("data" in cause && isHex(cause.data)) return cause.data;
+  }
+  return String(error);
+}
+
+/** A full pool rejects a transaction before it is sent on, so sending it again is safe. */
+async function whilePoolFull(send: () => Promise<Hex>): Promise<Hex> {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await send();
+    } catch (error) {
+      if (tries === 10 || !String(error).includes("txpool is full")) throw error;
+      await sleep(15_000);
+    }
+  }
+}
+
 async function startFork(): Promise<() => void> {
   rmSync(dir, { recursive: true, force: true });
   const fork = spawn("anvil", ["--fork-url", PUBLIC_RPC, "--port", String(FORK_PORT), "--accounts", "1", "--silent"], {
@@ -151,7 +171,8 @@ async function play(key: Hex) {
     if (!hash) {
       const wallet = createWalletClient({ account, chain: bscTestnet, transport });
       const gas = call.gas ?? (await retried(() => client.estimateGas({ ...call, account })));
-      hash = await wallet.sendTransaction({ ...call, gas: call.gas ?? (gas * 105n) / 100n, gasPrice: GAS_PRICE });
+      const request = { ...call, gas: call.gas ?? (gas * 105n) / 100n, gasPrice: GAS_PRICE };
+      hash = await whilePoolFull(() => wallet.sendTransaction(request));
       progress.steps[name] = hash;
       writeJson(progressFile, progress);
     }
@@ -213,13 +234,10 @@ async function play(key: Hex) {
       const abi = [...coreAbi, ...recordsAbi];
       const selector = abi.flatMap((item) => (item.type === "error" && item.name === reason ? [item] : []))[0];
       if (!selector) throw new Error(`unknown error ${reason}`);
-      const message = await client.call({ account, to, data }).then(
-        () => "",
-        (error: unknown) => String(error),
-      );
+      const answer = await client.call({ account, to, data }).then(() => "it was accepted", revertOf);
       const signature = `${selector.name}(${selector.inputs.map((input) => input.type).join(",")})`;
-      if (!message.includes(keccak256(toHex(signature)).slice(0, 10))) {
-        throw new Error(`${what}: expected ${reason}\n${message || "it was accepted"}`);
+      if (!answer.startsWith(keccak256(toHex(signature)).slice(0, 10))) {
+        throw new Error(`${what}: expected ${reason}\n${answer}`);
       }
     }
     const { transactionHash } = await step(what, account, { to, data, gas: REFUSED_GAS }, "reverted");
@@ -236,11 +254,14 @@ async function play(key: Hex) {
     data: encodeFunctionData({ abi: wbnbAbi, functionName: "approve", args: [c.core, OFFER * 4n] }),
   });
 
+  const launches: { name: string; symbol: string; tier: number; token: Address }[] = [];
   const secrets = ["Barong", "Rangda", "Gecul"].map((name) => ({ name, secret: BigInt(derived(key, `secret ${name}`)) % FIELD }));
   for (const { name, secret } of secrets) {
     const creator = privateKeyToAccount(derived(key, `wallet ${name}`));
     await fund(name, creator, FRESH_GAS);
-    const token = await create(name, name.toUpperCase(), creator);
+    const symbol = name.toUpperCase();
+    const token = await create(name, symbol, creator);
+    launches.push({ name, symbol, tier: 0, token });
     const data = encodeFunctionData({ abi: recordsAbi, functionName: "attachFresh", args: [token, innerOf(secret)] });
     await step(`${name}: attach a new record`, creator, { to: c.records, data });
     await sellOut(name, token);
@@ -268,6 +289,7 @@ async function play(key: Hex) {
   const { proof, nextSecret } = await proveFor(shown, 1n, "Arjuna", arjuna);
   const attached = await step("Arjuna: attach the proof", newcomer, { to: c.records, data: provenData(arjuna, 1, proof) });
   await sellOut("Arjuna", arjuna);
+  launches.unshift({ name: "Arjuna", symbol: "ARJ", tier: 1, token: arjuna });
   await retried(async () => {
     const [won] = await chain.held([nextSecret]);
     if (won?.tier !== 2) throw new Error("Arjuna did not earn tier 2.");
@@ -290,6 +312,7 @@ async function play(key: Hex) {
     deployer: deployer.address,
     contracts: c,
     minRaise: formatEther(RAISE),
+    launches,
     provenLaunch: { token: arjuna, creator: newcomer.address, tier: 1, earnedTier: 2 },
     proof: {
       hash: attached.transactionHash,
