@@ -66,7 +66,7 @@ Take: the hero is one large coloured surface with the headline on its quiet side
 
 ## Workshop and stage redesign
 
-Opened on 2026-12-23. The page uses this design.
+Opened on 2026-12-23. The page used this design until 26 December 2026.
 
 | Reference | What we take | What we change |
 |---|---|---|
@@ -94,3 +94,16 @@ Opened on 2026-12-23. The page uses this design.
 Four readers without context (language model agents, not people) saw only desktop and phone screenshots. Two of them had the headline covered. All four named the product and its user correctly. After the first pair we removed a blank mask that looked like a clue, took down the wall sign when its mask is worn, and changed the funding tag to "Still visible to buyers".
 
 Still unclear to the last pair: the preview buttons are small, "sold out" is not explained, and phones do not show the paragraph under the headline.
+
+## Studio redesign
+
+Opened on 2026-12-26. The page uses this design. The workshop looked too colourful, so the page now has one neutral base of bone, stone and ink. Red lacquer appears only where a record is proven.
+
+| Reference | What we take | What we change |
+|---|---|---|
+| [T3 Code](https://t3.codes/) | A large, tight headline on the left and product windows layered around it | Light stone in place of near-black |
+| [Better Stack](https://betterstack.com/) | Thin frames around interface that can be used, and light sections next to dark ones | No purple and no gradients |
+| [Turnkey](https://www.turnkey.com/) | One 3D object with real material and light in the first screen | The object is the mask, and it changes with the visitor's choice |
+| [Persona](https://withpersona.com/) | A light ground and short text for an identity product | No illustrated people |
+
+The bare head is the creator. A bone mask is a new wallet. The lacquered half is a proven record, and the other half stays bare because the proof does not say which launch earned it.
