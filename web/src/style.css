@@ -35,6 +35,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .skip { position: fixed; left: 12px; top: -60px; z-index: 30; background: var(--ink); color: var(--bone); padding: 10px 16px; }
 .skip:focus { top: 12px; }
 .aside { font-size: 15px; }
+:is(.cue-note, .reading) a { color: inherit; text-underline-offset: 3px; }
 
 /* Header: no bar, it takes the ink of the ground under it. */
 .top { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--edge); height: 64px; transition: color 0.25s, background-color 0.25s; background: var(--chalk); }

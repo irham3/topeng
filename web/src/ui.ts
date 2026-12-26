@@ -14,6 +14,8 @@ export const short = (value: string | bigint) => {
 export const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const number = (n: number) => n.toLocaleString("en-US");
 
+export const lockText = (seconds: number) => (seconds > 0 ? `${Math.ceil(seconds / 3600)} more hours` : "Over");
+
 /** Text that changes slides up into place. Opacity stays at 1 so contrast never drops. */
 export function say(target: HTMLElement, html: string) {
   target.innerHTML = html;
