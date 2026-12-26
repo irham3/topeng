@@ -166,12 +166,16 @@ New here: the circuit, the registry, the OpenFour trade module and token, and th
 
 ## Contributing
 
-You need this only to change the code. It takes Node 24, [Foundry](https://getfoundry.sh) and an internet connection (the fork reads BSC testnet).
+You need this only to change the code. It takes Node 24, [Foundry](https://getfoundry.sh), [nargo](https://noir-lang.org/docs/getting_started/quick_start) 1.0.0-beta.22 for the circuit tests, and an internet connection (the fork reads BSC testnet).
 
 ```bash
+git clone https://github.com/irham3/topeng.git
+cd topeng
 npm run setup
 npm run chain
 ```
+
+`npm run setup` installs the npm packages and puts forge-std 1.11.0 and OpenZeppelin Contracts 4.9.6 in `lib/`, which git does not track.
 
 In a second terminal:
 
@@ -189,6 +193,8 @@ Tests for the host functions, the contracts (on a fork, with real proofs, about 
 ```bash
 npm test
 ```
+
+It fetches the two libraries first if `lib/` is empty.
 
 With the fork running and `npm run demo` done, this plays launch, proof, buy and settle through the page's own chain code, and checks that three wrong moves are refused:
 
@@ -230,7 +236,7 @@ Three things this run does not show:
 
 ### Hosting
 
-The page and its two functions (`/api/sign` and `/api/records`) run on Cloudflare Pages. `npm run signer:setup` prepares a deployment once: it creates the store for the rate limit, makes a signer key that holds no funds, hands it to Cloudflare as a secret, and has the contracts accept it. `npm run signer:setup -- --check` looks and changes nothing. Without the key the signer answers 503 and the page falls back to the replay.
+The page and its two functions (`/api/sign` and `/api/records`) run on Cloudflare Pages. `npm run signer:setup` prepares a deployment once: it creates the store for the rate limit, makes a signer key that holds no funds, hands it to Cloudflare as a secret, and has the contracts accept it. `npm run signer:setup -- --check` looks and changes nothing. Without the key the page says that launches are not open and replays our run.
 
 `npm run records` moves `testnet/records.json` forward and checks it against the registry's root.
 

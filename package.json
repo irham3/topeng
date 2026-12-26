@@ -22,7 +22,8 @@
     "vite": "^8.4.4"
   },
   "scripts": {
-    "setup": "forge install --no-git foundry-rs/forge-std@v1.11.0 OpenZeppelin/openzeppelin-contracts@v4.9.6 && npm ci",
+    "setup": "npm run libs && npm ci",
+    "libs": "forge install --no-git foundry-rs/forge-std@v1.11.0 OpenZeppelin/openzeppelin-contracts@v4.9.6",
     "chain": "anvil --fork-url ${BSC_TESTNET_RPC:-https://bsc-testnet.publicnode.com} --port 8545",
     "demo": "node script/demo.ts",
     "e2e": "node script/e2e.ts",
@@ -32,6 +33,7 @@
     "signer:setup": "node --env-file=.env script/signer-setup.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "pretest": "test -d lib/forge-std -a -d lib/openzeppelin-contracts || npm run libs",
     "test": "npm run test:host && forge test && npm run test:circuit",
     "test:host": "node --test test/host.test.ts",
     "test:circuit": "cd circuits && nargo test",
