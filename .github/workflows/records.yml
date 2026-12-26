@@ -8,4 +8,11 @@ jobs:
   ask:
     runs-on: ubuntu-latest
     steps:
-      - run: curl --silent --show-error --max-time 60 --output /dev/null --write-out "%{http_code}\n" https://topeng-app.pages.dev/api/records
+      - name: Ask for the list once launches are open
+        run: |
+          site=https://topeng-app.pages.dev
+          if ! curl --silent --max-time 60 "$site/api/sign" | grep --quiet '"ready":true'; then
+            echo "Launches are not open yet, so there is nothing new to keep."
+            exit 0
+          fi
+          curl --silent --show-error --fail --retry 2 --max-time 60 --output /dev/null "$site/api/records"
