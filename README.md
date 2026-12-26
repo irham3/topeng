@@ -1,4 +1,4 @@
-![A carved head labelled meme creator behind a painted mask. Tags show the new wallet, one proven launch, and the old wallet hidden from buyers](docs/banner.jpg)
+![A carved mask, half bare bone and half red lacquer, beside the page a buyer sees: one sold-out launch, proven](docs/banner.jpg)
 
 # Topeng
 
@@ -10,30 +10,33 @@ Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prov
   <a href="https://four.meme"><img src="web/public/brand/partners/fourmeme-square.svg" alt="" width="28" height="29" align="center"></a>&nbsp; Uses OpenFour by <a href="https://four.meme">Four.meme</a>
 </p>
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-d9a62e)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1c1a18)](LICENSE)
 
 Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-app.pages.dev) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
 
 ## Judge it in three steps
 
-1. Open [topeng-app.pages.dev](https://topeng-app.pages.dev) and press "New wallet, 1 launch proven". The tags show what a buyer sees before and after.
-2. Pick a mask on the rack and press "Prove it and turn the rack". Your browser makes a real zero-knowledge proof. No wallet needed.
+1. Open [topeng-app.pages.dev](https://topeng-app.pages.dev) and switch between "My old wallet", "A new wallet" and "A new wallet with Topeng". The window on the right shows what a buyer sees each time.
+2. Under "Make a real proof here", pick a mask and press "Prove it". Your browser makes a real zero-knowledge proof. No wallet needed.
 3. Open [the transaction that checked a proof on BSC testnet](https://testnet.bscscan.com/tx/0x33554eca2f44175f2c86dcb87e46c3258e46e1528b3c40a8f8c12ff73872af15), then the [sold-out curve and the three refusals](#addresses).
 
 ## The problem
 
 Four.meme counts [1.89 million tokens from 248 thousand creators](https://four-meme.gitbook.io/four.meme/) (September 2026), so a creator launches between seven and eight tokens on average. To be trusted, a creator has to launch from a wallet with history. That wallet shows every earlier token, what they sold, and where the money went. A new wallet hides all of it and throws the history away with it.
 
-![Eight identical masks after the proof: a buyer gets the tier, a tree root and a one-time marker, and not which record](docs/proof.jpg)
+![Eight identical masks after the proof: a buyer gets tier 1, a tree root and a one-time marker, and not which record](docs/proof.jpg)
 
 ## What is on the page
 
-- **The bench.** Compare a launch from the old wallet, from a new one with a proof, and one the contract refuses because too few people hold that record.
-- **The rack.** Eight example records made in your browser and a real proof that you hold one. It runs off chain.
-- **The stage.** Attach, buy and settle in any order. Gas and transaction links come from our run on public BSC testnet, and the refusals are the contracts' own.
-- **The order sheet.** With a deployment it launches, proves, buys and settles for real. The hosted copy has no signer, so it replays the launch from our testnet run and says so. "Check a launch" reads the four testnet tokens from the chain.
+- **First screen.** Choose which wallet launches the next token and see what a buyer can learn from it.
+- **Follow one record.** Three launches sell out, a new wallet proves one of them, and the record grows. Each row links to its transaction on BSC testnet.
+- **Make a real proof here.** Eight example records made in your browser and a real proof that you hold one. It runs off chain.
+- **Check a token.** The four testnet tokens, read from the chain when you open the page.
+- **Try to cheat it.** Three calls the contracts refused, with the error each one returned.
+- **How well would you be hidden?** The size of the crowd at your tier, and the habits that give you away whatever the proof says.
+- **Try a launch.** With a deployment it launches, proves, buys and settles for real. The hosted copy has no signer, so it replays the launch from our testnet run and says so.
 
-![The order sheet replaying the testnet launch: token created, record proven, proof attached, with gas and hashes](docs/launch.jpg)
+![The launch form replaying the testnet run: token created, record proven, proof attached, with the gas each call used](docs/launch.jpg)
 
 ## How it works
 
@@ -72,7 +75,7 @@ The creator wallet's own tokens are locked for 3 days after launch.
 | Generated UltraHonk verifier | `contracts/HonkVerifier.sol` |
 | In-browser prover | `web/src/lib/prove.ts` |
 
-On BSC testnet, `attachProven` used 966,525 gas and `settle` 544,136. In a desktop browser a proof took between 5 and 11 seconds on a busy laptop, with threads on.
+On BSC testnet, `attachProven` used 966,525 gas and `settle` 544,136. In a desktop browser a proof took between 5 and 17 seconds on a busy laptop, with threads on.
 
 ## What a buyer sees
 
@@ -109,13 +112,13 @@ What OpenFour would have to review is in [docs/openfour-submission.md](docs/open
 | Piece | State |
 |---|---|
 | Contracts, circuit, verifier, browser proof | Real |
-| The eight records on the rack | Example data, proved and verified in your browser, never on chain |
+| The eight records under "Make a real proof here" | Example data, proved and verified in your browser, never on chain |
 | The run on public BSC testnet | Real transactions, on an OpenFour set we deployed ourselves. One key funds every wallet in it |
 | OpenFour Core and Registry on the local fork | Real BSC testnet bytecode and state. The fork impersonates the OpenFour owner to register the preset |
 | OpenFour create signature | Signed by our own endpoint, standing in for OpenFour's API |
-| The order sheet on the hosted page | Replay of the launch from the testnet run |
-| "Check a launch" on the hosted page | Read from BSC testnet |
-| Wallets and token names on the bench | Made up for the drawing |
+| "Try a launch" on the hosted page | Replay of the launch from the testnet run |
+| "Check a token" on the hosted page | Read from BSC testnet |
+| "My old wallet" on the first screen | An example: three testnet tokens shown as if one wallet had made them |
 | Demo wallets and demo record key | Public anvil test accounts, local only |
 
 ## Run it
@@ -228,7 +231,7 @@ Ask OpenFour to review and register the trade module and token, then replace our
 - The note, Merkle tree and nullifier pattern is the one used by Semaphore and Tornado Cash. Carrying anonymous reputation forward follows [UniRep](https://developer.unirep.io).
 - The other Four.meme privacy entries we found (sealed-bid launches, buyer allowlists, membership proofs) protect the buyer. [Proof of Reputation](https://github.com/kox3ik/proof-of-reputation-openfour) scores creators on a public wallet, so a fresh wallet starts over. We found none that lets a creator carry a record to an unlinked wallet. That search was limited.
 
-- Page: [three.js](https://threejs.org), GSAP, Motion, Lenis, Shoelace and Phosphor icons, with Young Serif, Atkinson Hyperlegible Next and Commit Mono (SIL Open Font License). The masks and the workshop are drawn in code, after Indonesian mask carving. No scan or photo of a real mask is used.
+- Page: [three.js](https://threejs.org), GSAP, Motion, Lenis and Phosphor icons, with Familjen Grotesk and Commit Mono (SIL Open Font License). The mask is modelled in code, after Indonesian mask carving. No scan or photo of a real mask is used.
 
 New here: the circuit, the registry, the OpenFour trade module and token, and the browser flow.
 

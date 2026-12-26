@@ -10,15 +10,15 @@ export function webgl(): boolean {
   }
 }
 
-/** Runs once, shortly before the element scrolls into view. */
-export function near(element: Element, action: () => void) {
+/** Runs once, shortly before any of the elements scrolls into view. A jump can skip the first ones. */
+export function near(elements: Iterable<Element>, action: () => void) {
   const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting) return;
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       action();
     },
     { rootMargin: "700px" },
   );
-  observer.observe(element);
+  for (const element of elements) observer.observe(element);
 }

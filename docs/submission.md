@@ -16,14 +16,14 @@ Four.meme / OpenFour track, BNB Chain Privacy Hackathon. Rubric lines are quoted
 | "Explain the value to Four.meme and BNB Chain." | 25% | [README, the problem](../README.md#the-problem) and [why it belongs on OpenFour](../README.md#why-it-belongs-on-openfour). Built as an OpenFour preset (trade module and token). The path to a listing is in [openfour-submission.md](openfour-submission.md) |
 | "Show what is original about the mechanism." | 20% | [README, prior work](../README.md#prior-work): the record moves to an unlinked wallet and grows by one tier per sold-out curve |
 | "Demonstrate working code, tests and security reasoning." | 15% | [Transactions on BSC testnet](../README.md#addresses), `test/` (6 fork tests with real proofs), `circuits/` (2 tests), [THREAT-MODEL.md](../THREAT-MODEL.md), [SECURITY.md](../SECURITY.md) |
-| "Make participation accessible and practical." | 10% | The bench and the proof rack need no wallet. The page reads without JavaScript or WebGL and stays still for reduced motion. "Check a launch" reads testnet tokens without a wallet. The full flow runs locally with demo wallets |
+| "Make participation accessible and practical." | 10% | The first screen and the proof need no wallet. The page explains itself without JavaScript, works without WebGL and stays still for reduced motion. "Check a token" reads testnet tokens without a wallet. The full flow runs locally with demo wallets |
 
 ## Deliverables
 
 | Deliverable | State |
 |---|---|
 | Codebase | https://github.com/irham3/topeng |
-| App or site | https://topeng-app.pages.dev. The order sheet replays our run on public BSC testnet, and "Check a launch" reads those tokens from the chain |
+| App or site | https://topeng-app.pages.dev. "Try a launch" replays our run on public BSC testnet, and "Check a token" reads those tokens from the chain |
 | Deployment | [BSC testnet addresses and transactions](../README.md#addresses), on an OpenFour set we deployed ourselves |
 | X post | Not yet published |
 | Video pitch, 2 to 3 minutes | Recorded (2:04), not yet uploaded |

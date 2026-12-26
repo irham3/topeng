@@ -18,27 +18,27 @@ const chain = createChain({
 });
 
 /** The replay must not wait on a node that never answers. */
-const silence = () =>
-  new Promise<never>((_, reject) => setTimeout(() => reject(new Error("the network did not answer")), 8_000));
+const silence = () => new Promise<never>((_, reject) => setTimeout(() => reject(new Error("the network did not answer")), 8_000));
 
 const stamp = (step: string) => {
-  const { gas, hash } = sent(step);
-  return `${number(gas)} gas, ${short(hash)}`;
+  const { gas, url } = sent(step);
+  return `<a href="${url}" target="_blank" rel="noopener">${number(gas)} gas</a>`;
 };
 
 export const recorded: Backend = {
   source:
-    "The launch below replays our run on public BSC testnet and sends nothing. The tokens under it are read from the chain. We deployed the OpenFour set there ourselves.",
+    "Four tokens from our run on BSC testnet, read from the chain just now. We deployed the OpenFour set there ourselves. Open a token to see what its creator showed",
+  mode: "Name a token and replay the calls from our testnet run. Nothing is sent and no wallet is needed",
 
   shelf: async () => ({
     wallets: [
-      { value: "fresh", label: `New wallet ${short(run.provenLaunch.creator)}` },
-      { value: "old", label: "Example old wallet, 4 launches on it" },
+      { value: "fresh", label: "New wallet", note: short(run.provenLaunch.creator) },
+      { value: "old", label: "Old wallet", note: "Example, 3 launches on it" },
     ],
     records: [
-      { value: "0", label: "Tier 1, one curve sold out" },
-      { value: "none", label: "None, start a new record" },
-      { value: "1", label: "Tier 2, needs 3 records, has 1", disabled: true },
+      { value: "0", label: "Tier 1", note: "One launch sold out" },
+      { value: "none", label: "None", note: "Start a first record" },
+      { value: "1", label: "Tier 2", note: "Has 1 of 3 records needed", disabled: true },
     ],
     launches: run.launches.map(({ token, ...rest }) => ({ id: token, url: tokenUrl(token), ...rest })),
     keys: [],
@@ -50,11 +50,10 @@ export const recorded: Backend = {
   },
 
   async launch(order, report) {
-    const details = [
-      stamp("create"),
-      order.record === "none" ? "Stays in this browser. Keep a copy" : `${number(run.proof.bytes)} bytes`,
-      order.record === "none" ? "Buys open after this call" : stamp("attach the proof"),
-    ];
+    const details =
+      order.record === "none"
+        ? [stamp("Barong: create"), "Kept in your browser", stamp("Barong: attach a new record")]
+        : [stamp("Arjuna: create"), `${number(run.proof.bytes)} bytes`, stamp("Arjuna: attach the proof")];
     for (const [i, detail] of details.entries()) {
       report(i as 0 | 1 | 2, "now", "Working");
       await new Promise((resolve) => setTimeout(resolve, calm ? 0 : 750));
@@ -62,7 +61,7 @@ export const recorded: Backend = {
     }
     return {
       id: run.provenLaunch.token,
-      closing: `${order.name} would now be open for buyers. This replays our testnet run, nothing was sent.`,
+      closing: `${order.name} would now be open for buyers. This was a replay, so nothing was sent`,
     };
   },
 };

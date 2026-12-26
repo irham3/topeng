@@ -5,11 +5,12 @@ const EXPLORER = "https://testnet.bscscan.com";
 
 export { run };
 
-/** A transaction of the launch that carried a proof. */
+/** A transaction by the name the run gave it, such as "Arjuna: settle". */
 export function sent(step: string) {
-  const found = run.transactions.find((t) => t.name === `Arjuna: ${step}`);
+  const found = run.transactions.find((t) => t.name === step);
   if (!found) throw new Error(`The recorded run has no step "${step}"`);
   return { ...found, url: `${EXPLORER}/tx/${found.hash}` };
 }
 
+export const addressUrl = (address: string) => `${EXPLORER}/address/${address}`;
 export const tokenUrl = (token: string) => `${EXPLORER}/token/${token}`;
