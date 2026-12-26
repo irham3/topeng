@@ -12,7 +12,7 @@ Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prov
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c1a18)](LICENSE)
 
-Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-app.pages.dev) · [Docs](https://topeng-app.pages.dev/docs) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
+Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-app.pages.dev) · [Docs](https://topeng-app.pages.dev/docs) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · [Demo film, 2:07](https://youtu.be/Dp3fDfs0eoI)
 
 ## Use it
 
