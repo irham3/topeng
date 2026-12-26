@@ -22,6 +22,7 @@
   },
   "include": [
     "api",
+    "functions",
     "script/*.ts",
     "vite.config.ts",
     "web/src"
