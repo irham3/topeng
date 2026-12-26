@@ -6,4 +6,9 @@ export const bscTestnet = defineChain({
   name: "BSC Testnet",
   nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
   rpcUrls: { default: { http: ["https://bsc-testnet.publicnode.com"] } },
+  blockExplorers: { default: { name: "BscScan", url: "https://testnet.bscscan.com" } },
 });
+
+/** Keeps events the default RPC has dropped. It answers for few blocks at a time and limits requests. */
+export const ARCHIVE_RPC = "https://97.rpc.thirdweb.com";
+export const ARCHIVE_SPAN = 1_000;

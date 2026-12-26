@@ -21,9 +21,9 @@
     "skipLibCheck": true
   },
   "include": [
-    "api",
     "functions",
     "script/*.ts",
+    "test/*.ts",
     "vite.config.ts",
     "web/src"
   ]

@@ -1,0 +1,4 @@
+# The hosted page on Cloudflare Pages. `npm run signer:setup` adds the TOPENG store below.
+name = "topeng-app"
+pages_build_output_dir = "web/dist"
+compatibility_date = "2026-06-01"

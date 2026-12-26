@@ -25,6 +25,9 @@ export interface MerklePath {
   indexBits: boolean[];
 }
 
+/** What the registry's `root` should be for these leaves. */
+export const rootOf = (leaves: readonly bigint[]): bigint => pathOf(leaves.length ? leaves : [0n], 0).root;
+
 /** Path of `leaves[index]` in the depth-16 tree, empty leaves being zero. */
 export function pathOf(leaves: readonly bigint[], index: number): MerklePath {
   if (index < 0 || index >= leaves.length) throw new RangeError("leaf index out of range");

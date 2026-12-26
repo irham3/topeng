@@ -1,9 +1,13 @@
-/** POST /api/sign on Cloudflare Pages. */
+/** /api/sign on Cloudflare Pages. */
+import type { HostEnv } from "../../script/host.ts";
 import { answerSign } from "../../script/signer.ts";
 
 interface Context {
   request: Request;
-  env: Record<string, string | undefined>;
+  env: HostEnv;
 }
 
-export const onRequestPost = ({ request, env }: Context): Promise<Response> => answerSign(request, env);
+const answer = ({ request, env }: Context): Promise<Response> => answerSign(request, env);
+
+export const onRequestGet = answer;
+export const onRequestPost = answer;

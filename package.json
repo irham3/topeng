@@ -28,9 +28,12 @@
     "e2e": "node script/e2e.ts",
     "testnet:rehearse": "node script/testnet.ts --rehearse",
     "testnet": "node --env-file=.env script/testnet.ts",
+    "records": "node script/records.ts",
+    "signer:setup": "node --env-file=.env script/signer-setup.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "forge test && npm run test:circuit",
+    "test": "npm run test:host && forge test && npm run test:circuit",
+    "test:host": "node --test test/host.test.ts",
     "test:circuit": "cd circuits && nargo test",
     "circuit": "cd circuits && nargo compile && cd .. && node script/build-circuit.ts"
   }
