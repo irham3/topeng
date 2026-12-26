@@ -33,7 +33,8 @@ let last: { at: number; history: History } | undefined;
 
 export async function answerRecords(env: HostEnv): Promise<Response> {
   const store = env.TOPENG;
-  if (!store) return new Response("the record store is not configured", { status: 503 });
+  // Without a store nothing can be kept, and the list in this build is still correct up to its block.
+  if (!store) return Response.json(savedHistory, { headers: { "cache-control": "no-store" } });
   if (!last || Date.now() - last.at > FRESH_MS) {
     const stored = await readStored(store);
     // The browser checks the root and reads the newest blocks itself, so an older list is still useful.

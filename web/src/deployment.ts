@@ -24,7 +24,8 @@ export async function loadDeployment(): Promise<Deployment | null> {
   }
   const signer = await fetch("/api/sign").catch(() => undefined);
   if (!signer?.ok || !signer.headers.get("content-type")?.includes("json")) return null;
-  return (await import("./lib/public.ts")).publicDeployment;
+  const { ready } = (await signer.json()) as { ready: boolean };
+  return ready ? (await import("./lib/public.ts")).publicDeployment : null;
 }
 
 export const isLocal = (deployment: Deployment) => deployment.demoKey !== undefined;

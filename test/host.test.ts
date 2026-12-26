@@ -50,6 +50,11 @@ test("signs nothing without its key and its store, or with a key the contracts d
   assert.equal((await ask({ TOPENG: memory() }, createArgs())).status, 503);
   assert.equal((await ask({ SIGNER_KEY: KEY }, createArgs())).status, 503);
   assert.equal((await ask({ SIGNER_KEY: `0x${"22".repeat(32)}`, TOPENG: memory() }, createArgs())).status, 503);
+
+  // The page asks this on every visit, so it must not look like a failure.
+  const question = await answerSign(new Request("https://topeng.test/api/sign"), {});
+  assert.equal(question.status, 200);
+  assert.equal(((await question.json()) as { ready: boolean }).ready, false);
 });
 
 test("signs a plain launch, refuses another shape, and stops a wallet and a network that ask too often", async () => {

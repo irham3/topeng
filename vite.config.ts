@@ -28,6 +28,11 @@ function createSigner(): Plugin {
     name: "topeng-create-signer",
     configureServer(server) {
       server.middlewares.use("/api/sign", async (request, response) => {
+        if (request.method === "GET") {
+          response.setHeader("content-type", "application/json");
+          response.end(JSON.stringify({ ready: false }));
+          return;
+        }
         try {
           if (request.method !== "POST" || !request.headers["content-type"]?.startsWith("application/json")) {
             throw new Error("POST application/json only");

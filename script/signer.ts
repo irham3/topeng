@@ -88,7 +88,10 @@ async function limitUse(store: Store, creator: Address, ip: string, key: Hex): P
 }
 
 const isKey = (key: string | undefined): key is Hex => /^0x[0-9a-fA-F]{64}$/.test(key ?? "");
-const closed = (why: string) => new Response(why, { status: 503 });
+const NO_STORE = { headers: { "cache-control": "no-store" } };
+/** A visitor's page asks first, so "not set up yet" is an answer there. Asking for a signature anyway is an error. */
+const closed = ({ method }: Request, reason: string) =>
+  method === "GET" ? Response.json({ ready: false, reason }, NO_STORE) : new Response(reason, { status: 503 });
 
 /** Set once the contracts confirmed the key, so later requests skip that read. */
 let confirmed: string | undefined;
@@ -106,13 +109,13 @@ async function acceptedByCore(env: HostEnv, key: Hex): Promise<boolean> {
 /** GET /api/sign says whether launches are open. POST signs one create. */
 export async function answerSign(request: Request, env: HostEnv): Promise<Response> {
   const { SIGNER_KEY: key, TOPENG: store } = env;
-  if (!isKey(key) || !store) return closed("signer is not configured");
+  if (!isKey(key) || !store) return closed(request, "signer is not configured");
   try {
-    if (!(await acceptedByCore(env, key))) return closed("the contracts do not accept this signer yet");
+    if (!(await acceptedByCore(env, key))) return closed(request, "the contracts do not accept this signer yet");
   } catch {
-    return closed("the chain could not be read");
+    return new Response("the chain could not be read", { status: 503 });
   }
-  if (request.method === "GET") return Response.json({ ready: true }, { headers: { "cache-control": "no-store" } });
+  if (request.method === "GET") return Response.json({ ready: true }, NO_STORE);
   try {
     if (!request.headers.get("content-type")?.startsWith("application/json")) throw new Error("application/json only");
     const text = await request.text();
