@@ -56,7 +56,7 @@
           >Topeng</a
         >
         <nav aria-label="Main">
-          <a href="#follow">One launch</a><a href="#prove">Make a proof</a><a href="#check">Check a token</a><a href="#break">The rules</a
+          <a href="#follow">One launch</a><a href="#prove">Make a proof</a><a href="#check">Check a token</a
           ><a href="#hide">Stay hidden</a>
         </nav>
         <a class="btn" href="#launch">Try a launch</a>
@@ -65,13 +65,12 @@
 
     <main id="main">
       <section class="hero" id="top">
-        <canvas id="stage" aria-hidden="true"></canvas>
         <div class="wrap hero-in">
           <div class="pitch">
             <h1>Launch from a new wallet, keep your record</h1>
             <p>
-              Topeng proves how many of your token launches sold out, without telling buyers which ones they were. It plugs into OpenFour, the launch
-              engine of Four.meme
+              Topeng proves how many of your token launches sold out, without telling buyers which ones. It runs on OpenFour, the launch engine of
+              Four.meme.
             </p>
             <fieldset class="from">
               <legend>Launch the next token from</legend>
@@ -80,8 +79,42 @@
               <label><input type="radio" name="from" value="topeng" checked /><span>A new wallet with Topeng</span></label>
             </fieldset>
           </div>
-          <div class="spot" id="spot">
-            <img id="still" src="./src/img/bust-new.webp" width="700" height="1484" alt="A carved mask on a dark stone head" fetchpriority="high" />
+          <div class="spot">
+            <div class="shot" id="mask">
+              <img
+                id="bare"
+                src="./src/img/bare.webp"
+                srcset="./src/img/bare-1020.webp 1020w, ./src/img/bare.webp 2040w"
+                sizes="(max-width: 760px) 520px, 1080px"
+                width="2040"
+                height="1453"
+                alt="A carved bone mask on a dark stone head"
+                fetchpriority="low"
+                hidden
+              />
+              <img
+                id="proof"
+                src="./src/img/proof.webp"
+                srcset="./src/img/proof-1020.webp 1020w, ./src/img/proof.webp 2040w"
+                sizes="(max-width: 760px) 520px, 1080px"
+                width="2040"
+                height="1453"
+                alt="A carved bone mask on a dark stone head, its right half under red lacquer"
+                fetchpriority="high"
+              />
+              <img
+                id="off"
+                src="./src/img/off.webp"
+                srcset="./src/img/off-1020.webp 1020w, ./src/img/off.webp 2040w"
+                sizes="(max-width: 760px) 520px, 1080px"
+                width="2040"
+                height="1453"
+                alt="A bare stone head with the bone mask taken off in front of it"
+                fetchpriority="low"
+                hidden
+              />
+              <canvas id="lift" width="1020" height="726" aria-hidden="true" hidden></canvas>
+            </div>
           </div>
           <article class="win buyer" id="buyer" aria-live="polite">
             <header>
@@ -103,18 +136,13 @@
                 <dd>A new wallet</dd>
               </div>
             </dl>
+            <p class="source"><img src="/brand/partners/bnb-chain-symbol-black.svg" alt="" width="18" height="18" /><span id="source-note">From our run on BSC testnet</span></p>
           </article>
           <article class="win key" id="key">
             <header><b id="key-title">Three records at tier 1</b></header>
             <div class="pick" id="pick"></div>
             <p id="key-note" aria-live="polite">The key to yours stays in your browser</p>
           </article>
-        </div>
-        <div class="wrap base">
-          <span class="on">Built on <img src="/brand/partners/bnb-chain-logo-white.svg" alt="BNB Chain" width="114" height="20" /></span>
-          <span class="on">Uses OpenFour by <img class="four" src="/brand/partners/fourmeme-logo.svg" alt="Four.meme" width="74" height="24" /></span>
-          <p>Token data from our run on public BSC testnet, 46 transactions</p>
-          <button type="button" id="pause" class="text" hidden aria-pressed="false">Pause motion</button>
         </div>
       </section>
 
@@ -123,8 +151,8 @@
           <div class="split">
             <h2>OpenFour runs the launch. Topeng adds the record</h2>
             <p>
-              Buyers on OpenFour judge a creator by the wallet. A new wallet hides a public history, and with it everything good in that history.
-              Topeng adds three contract rules to a launch so the good part can come along
+              On OpenFour, buyers judge a creator by the wallet. A new wallet hides your history, the good part included. Topeng adds three contract
+              rules that bring the good part along.
             </p>
           </div>
           <div class="rail-head">
@@ -132,18 +160,19 @@
               <button type="button" data-rail="0">OpenFour alone</button><button type="button" data-rail="1" aria-pressed="true">With Topeng</button>
             </div>
             <p id="rail-note" aria-live="polite"></p>
+            <span class="by"><img src="/brand/partners/fourmeme-square.svg" alt="" width="28" height="28" />OpenFour by Four.meme</span>
           </div>
           <ol class="rail" id="rail" data-on="1">
             <li class="of">
               <div>
                 <svg class="curve" viewBox="0 0 160 70" aria-hidden="true"><path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#b9b3a8" /></svg
-                ><b>Create</b><span>The token exists, on a price curve</span>
+                ><b>Create</b><span>A token on a price curve</span>
               </div>
             </li>
             <li class="tp">
               <div>
                 <img src="./src/img/red.webp" alt="" width="400" height="547" loading="lazy" /><b>Show a record</b
-                ><span>Nobody can buy until the creator does this</span>
+                ><span>Until then, nobody can buy</span>
               </div>
             </li>
             <li class="of">
@@ -156,12 +185,7 @@
             </li>
             <li class="tp">
               <div>
-                <svg class="lock" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="#cfc9bf">
-                  <path d="M216,96V208a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H208A8,8,0,0,1,216,96Z" opacity="0.2" />
-                  <path
-                    d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"
-                  /></svg
-                ><b>Creator lock</b><span>Tokens in the creator's wallet cannot move for 3 days</span>
+                <strong class="days">3 days</strong><b>Creator lock</b><span>The creator's own tokens cannot move</span>
               </div>
             </li>
             <li class="of">

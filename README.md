@@ -231,7 +231,7 @@ Ask OpenFour to review and register the trade module and token, then replace our
 - The note, Merkle tree and nullifier pattern is the one used by Semaphore and Tornado Cash. Carrying anonymous reputation forward follows [UniRep](https://developer.unirep.io).
 - The other Four.meme privacy entries we found (sealed-bid launches, buyer allowlists, membership proofs) protect the buyer. [Proof of Reputation](https://github.com/kox3ik/proof-of-reputation-openfour) scores creators on a public wallet, so a fresh wallet starts over. We found none that lets a creator carry a record to an unlinked wallet. That search was limited.
 
-- Page: [three.js](https://threejs.org), GSAP, Motion, Lenis and Phosphor icons, with Familjen Grotesk and Commit Mono (SIL Open Font License). The mask is modelled in code, after Indonesian mask carving. No scan or photo of a real mask is used.
+- Page: GSAP, Motion, Lenis and Phosphor icons, with Familjen Grotesk and Commit Mono (SIL Open Font License). The mask is modelled in code, after Indonesian mask carving, and rendered in Blender with [CC0 material scans](web/src/img/SOURCES.md). No scan or photo of a real mask is used.
 
 New here: the circuit, the registry, the OpenFour trade module and token, and the browser flow.
 

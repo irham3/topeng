@@ -48,7 +48,7 @@ function startRail() {
   const rail = $("#rail");
   const note = $("#rail-note");
   const buttons = [...document.querySelectorAll<HTMLElement>("[data-rail]")];
-  const notes = ["Three steps. The wallet is the only thing buyers can judge", "The dark blocks are Topeng. Each one is enforced by a contract"];
+  const notes = ["Buyers have only the wallet to judge", "The dark steps are Topeng's, enforced by contracts"];
   note.textContent = notes[1]!;
   buttons.forEach((button, on) =>
     button.addEventListener("click", () => {

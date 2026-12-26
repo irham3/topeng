@@ -14,12 +14,10 @@
     "motion": "^15.0.3",
     "poseidon-lite": "^0.3.0",
     "poseidon-solidity": "^0.0.5",
-    "three": "^0.188.0",
     "viem": "^2.58.14"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"
   },
