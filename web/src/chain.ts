@@ -121,7 +121,10 @@ export function createChain(deployment: Deployment, saved?: () => Promise<Histor
 
     /** Everyone who launched here. All creators are read, so the RPC does not learn whose wallet is being checked. */
     async creators(): Promise<Set<Address>> {
-      const missing = (await history()).tokens.map(({ token }) => token).filter((token) => !creatorOf.has(token));
+      const { block, tokens } = await history();
+      // A list that stops early would clear a wallet it never looked at.
+      if (block < Number(await client.getBlockNumber({ cacheTime: 0 })) - UNSETTLED) throw new Error("The list of launches is behind the chain.");
+      const missing = tokens.map(({ token }) => token).filter((token) => !creatorOf.has(token));
       for (let i = 0; i < missing.length; i += CREATOR_BATCH) {
         await Promise.all(
           missing.slice(i, i + CREATOR_BATCH).map(async (token) => {
@@ -197,6 +200,8 @@ export function createChain(deployment: Deployment, saved?: () => Promise<Histor
       } as const;
       const { result } = await client.simulateContract({ ...call, account: wallet.signer });
       await send(wallet, call);
+      // Public from here on, even if attaching its record fails and no event names it.
+      creatorOf.set(result, wallet.address);
       return result;
     },
 
