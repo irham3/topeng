@@ -284,8 +284,11 @@ export function createChain(deployment: Deployment, { saved, savedWillDo = false
       return creatorOf;
     },
 
+    /** Counted here, because asking the RPC about one tier would tell it which one this browser holds. */
     async unused(tier: number): Promise<number> {
-      return Number(await client.readContract({ ...records, functionName: "unusedRecords", args: [BigInt(tier)] }));
+      const { records: added, tokens } = await history();
+      const shown = tokens.filter((token) => token.tier === tier).length;
+      return added.filter((record) => record.tier === tier).length - shown;
     },
 
     async launch(token: Address) {

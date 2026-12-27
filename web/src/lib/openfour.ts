@@ -15,7 +15,6 @@ export const recordsAbi = parseAbi([
   "function attachProven(address token, uint256 tier, uint256 root, uint256 nullifier, uint256 nextInner, bytes proof)",
   "function settle(address token)",
   "function launches(address token) view returns (uint256 nextInner, uint64 attachedAt, uint32 tier, bool settled)",
-  "function unusedRecords(uint256 tier) view returns (uint256)",
   "function SETTLE_DEADLINE() view returns (uint256)",
   "function root() view returns (uint256)",
   "function nullifierUsed(uint256 nullifier) view returns (bool)",
