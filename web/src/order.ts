@@ -26,6 +26,8 @@ function fill(group: HTMLElement, choices: Choice[], keep = true) {
 interface Desk {
   shelf: Shelf;
   gate?: Gate;
+  /** What launching costs, as an amount of test BNB. */
+  fee?: string;
 }
 
 interface Hooks {
@@ -33,7 +35,7 @@ interface Hooks {
   /** Reloads the page's data. After a launch it gets the new token. */
   reload: (token?: string) => Promise<void>;
   /** A launch ended, well or not. */
-  finished: () => void;
+  finished: (outcome: string) => void;
 }
 
 export function startOrder(backend: Backend, { reason, reload, finished }: Hooks) {
@@ -49,6 +51,7 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
   const advice = $("#advice");
   const go = $<HTMLButtonElement>("#go");
   const calls = $("#calls");
+  const cost = $("#cost");
 
   /** More than the choice to show none. */
   const offersRecords = () => (desk?.shelf.records.length ?? 0) > 1;
@@ -67,24 +70,32 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
     say($("#out-buy"), done ? "Buying is open" : "Buying is closed");
     gsap.to("#out .coat", { clipPath: `inset(0 0 ${done && proven() ? 0 : 100}% 0)`, duration: calm ? 0 : 0.9, ease: "power2.inOut" });
   };
+  const label = () => {
+    const typed = [name.value.trim(), symbol.value.trim()] as const;
+    go.textContent = `${backend.pending(picked(wallets), ...typed) ? "Finish launching" : "Launch"} ${typed[0] || "your token"}`;
+  };
   const refresh = () => {
     const gate = desk?.gate;
     const typed = { name: name.value.trim(), symbol: symbol.value.trim() };
     const before = backend.launchedBefore(picked(wallets));
-    const pending = backend.pending(picked(wallets));
-    const resumes = pending?.name === typed.name && pending.symbol === typed.symbol;
+    const resumes = backend.pending(picked(wallets), typed.name, typed.symbol);
     if (gate) advise("");
     else if (!typed.name || !typed.symbol) advise("Give your token a name and a symbol to go on");
-    else if (resumes) advise(`${pending.name} was created, but nobody can buy it before its record is attached. Finish that step`, true);
-    else if (proven() && before) advise("This wallet already launched a token here, so buyers can link the two. Switch to a new account in your wallet", true);
+    else if (resumes) advise(`${typed.name} is started, but nobody can buy it before its last step is done. Nothing is paid twice`, true);
+    else if (proven() && before) advise("This wallet launched here before, so buyers would link that launch to this one. Switch to a new account in your wallet, and the record comes with you", true);
     else if (proven() && before === undefined) advise("We could not check whether this wallet launched before. If it did, buyers can link the two", true);
     else if (proven()) advise(`Buyers will see ${tier().toLowerCase()}. They will not see which launches earned it`);
-    else advise("Buyers will see a creator with no record. Sell out the curve to earn tier 1");
-    go.textContent = `${resumes ? "Finish launching" : "Launch"} ${typed.name || "your token"}`;
+    else advise("Buyers will see a creator with no record. Sell out this launch to earn your first one");
+    label();
+    const fee = desk?.fee;
+    cost.hidden = Boolean(gate) || !fee;
+    cost.textContent = resumes
+      ? `Your wallet asks once more. The fee is about ${fee} tBNB, which is test money`
+      : `Your wallet asks twice. The fees are about ${fee} tBNB, which is test money. A token cannot be deleted once it exists`;
     go.disabled = !typed.name || !typed.symbol || !picked(wallets) || Boolean(gate);
     const steps = proven()
-      ? ["Create the token", "Prove the record", "Attach the proof"]
-      : ["Create the token", "Make a new key", "Start a first record"];
+      ? ["Prove the record", "Create the token", "Attach the proof"]
+      : ["Make a record key", "Create the token", "Open it for buyers"];
     calls.innerHTML = steps.map((title) => `<li><i>${tick}</i><span>${title}</span><span></span></li>`).join("");
     preview(false);
   };
@@ -92,8 +103,12 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
   /** What the wallet launched last. It comes from the chain, so it is still here after a reload. */
   const drawLast = (last?: LaunchCard) => {
     const box = $("#last");
-    box.hidden = !last;
-    if (!last) return;
+    const left = desk?.shelf.wallets.length ? backend.elsewhere(picked(wallets)) : undefined;
+    box.hidden = !last && !left;
+    if (!last || (left && opened === undefined)) {
+      const text = left && `${left.name} is not open for buyers yet. Switch your wallet to ${left.account}, which started it, to finish`;
+      return box.replaceChildren(Object.assign(document.createElement("p"), { textContent: text ?? "" }));
+    }
     const open = Object.assign(document.createElement("a"), { className: "btn", href: `?token=${last.id}#check`, textContent: `Open ${last.name}` });
     const text = document.createElement("p");
     box.replaceChildren(text, open, copyLink(last.id, "Copy link for buyers"));
@@ -116,8 +131,8 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
     form.dataset.step = ready ? "launch" : "wallet";
     drawGate($("#gate"), opened === undefined ? desk?.gate : undefined, () => reload(), reason);
     if (!desk) return;
-    drawLast(desk.shelf.launches.find(({ yours }) => yours));
     fill(wallets, desk.shelf.wallets);
+    drawLast(desk.shelf.launches.find(({ yours }) => yours));
     // A first record is what the visitor was working towards, so it is picked for them.
     if (opened !== undefined) return;
     fill(records, desk.shelf.records, hadRecords || desk.shelf.records.length < 2);
@@ -162,6 +177,9 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
     const order = { wallet: picked(wallets), record: picked(records), name: name.value.trim(), symbol: symbol.value.trim() };
     const inputs = form.querySelectorAll<HTMLInputElement>("input:not(:disabled)");
     inputs.forEach((field) => (field.disabled = true));
+    go.textContent = `Launching ${order.name}`;
+    advise("Keep this page open. If it closes, come back with the same wallet and go on from the same step");
+    let outcome = "";
     void once(
       go,
       async () => {
@@ -169,6 +187,7 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
         opened = key;
         saveDraft({ name: "", symbol: "" });
         preview(true);
+        outcome = closing;
         advise(closing);
         await reload(id);
         $("#last").focus({ preventScroll: true });
@@ -176,7 +195,15 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
       },
       (error) => {
         report(reached, "failed", "Stopped here");
-        advise(`${reason(error)}${reached > 0 ? " Press the button again to go on from here" : ""}`, true);
+        const exists = backend.pending(order.wallet, order.name, order.symbol);
+        const why = reason(error);
+        const untouched = reached || why.includes("Nothing was sent") ? "" : ", and nothing was sent";
+        const next = exists
+          ? `${order.name} is not lost. Press the button to go on from this step`
+          : `No token was created${untouched}. Press the button to try again`;
+        outcome = `${why}. ${next}`;
+        advise(outcome, true);
+        label();
       },
     ).finally(() => {
       inputs.forEach((field) => (field.disabled = false));
@@ -185,7 +212,7 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
         go.textContent = `${order.name} is open for buyers`;
         go.disabled = true;
       }
-      finished();
+      finished(outcome);
     });
   });
 

@@ -4,8 +4,10 @@ import { formatEther, getAddress, numberToHex, type Address, type EIP1193Provide
 import type { Gate, Standing } from "./backend.ts";
 import type { Wallet } from "./chain.ts";
 import { loadDeployment } from "./deployment.ts";
-import { loadUnfinished } from "./draft.ts";
+import { waitingFor } from "./draft.ts";
 import { bscTestnet } from "./lib/chain-config.ts";
+import { orStop, Plain } from "./plain.ts";
+import { read, write } from "./store.ts";
 
 declare global {
   interface Window {
@@ -17,11 +19,16 @@ const FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
 const MORE_FAUCETS = "https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/";
 /** Gas of a launch, buying its curve and settling, from our testnet run. */
 const LAUNCH_GAS = 7_500_000n;
+/** Creating the token and attaching its record. */
+const CREATE_GAS = 4_100_000n;
 /** Attaching the record is all that is left of a launch that stopped halfway. */
 const FINISH_GAS = 1_300_000n;
 const UNKNOWN_CHAIN = 4902;
 /** Set by Disconnect. Not every wallet can take its permission back, so the page remembers to look away. */
 const LEFT = "topeng.disconnected";
+
+/** Questions a wallet answers by itself. One that stays silent must not hold up the page. */
+const quick = <T>(answer: Promise<T>): Promise<T> => orStop(AbortSignal.timeout(8_000), answer);
 
 const codeOf = (error: unknown): unknown => {
   const { code, data } = (error ?? {}) as { code?: unknown; data?: { originalError?: { code?: unknown } } };
@@ -68,7 +75,7 @@ export interface Costs {
 
 /** The host is asked again, so the page does not have to be reloaded by hand. */
 async function lookForOpening(): Promise<void> {
-  if (!(await loadDeployment())) throw new Error("Still not open. Your wallet and the name you typed stay here for next time");
+  if (!(await loadDeployment())) throw new Plain("Still not open. Your wallet and the name you typed stay here for next time");
   location.reload();
 }
 
@@ -76,15 +83,23 @@ async function lookForOpening(): Promise<void> {
 export async function checkWallet(costs: Costs, open: boolean): Promise<Standing & { wallet?: Wallet }> {
   const provider = window.ethereum;
   if (!provider) return { gate: walletLink() };
-  const [connected] = localStorage.getItem(LEFT) ? [] : await provider.request({ method: "eth_accounts" });
+  let connected: Address | undefined;
+  let chainId: string;
+  try {
+    [connected] = read(LEFT) ? [] : await quick(provider.request({ method: "eth_accounts" }));
+    chainId = await quick(provider.request({ method: "eth_chainId" }));
+  } catch (error) {
+    console.error(error);
+    return { gate: { text: "Your wallet did not answer. Unlock it, then try again", label: "Try again", act: async () => {} } };
+  }
   if (!connected) {
     const act = async () => {
       await provider.request({ method: "eth_requestAccounts" });
-      localStorage.removeItem(LEFT);
+      write(LEFT, null);
     };
     return {
       gate: {
-        text: "Connect a wallet that has never launched a token",
+        text: "Connect the wallet you want to launch from. If you will show a record, use a new account, because buyers can see what this one launched before",
         textForKeys: "Connect a wallet to see which keys are ready, or to add a saved one",
         label: "Connect wallet",
         act,
@@ -93,23 +108,24 @@ export async function checkWallet(costs: Costs, open: boolean): Promise<Standing
   }
   const address = getAddress(connected);
   const label = `${address.slice(0, 6)}…${address.slice(-4)}`;
-  if (Number(await provider.request({ method: "eth_chainId" })) !== bscTestnet.id) {
+  if (Number(chainId) !== bscTestnet.id) {
     return {
       account: { label, network: "Another network" },
-      gate: { text: "Your wallet is on another network", label: "Switch to BSC testnet", act: () => useTestnet(provider) },
+      gate: { text: "Your wallet is on another network. Topeng runs on BSC testnet", label: "Switch to BSC testnet", act: () => useTestnet(provider) },
     };
   }
   const wallet = { label, address, signer: address, provider };
   const [balance, gasPrice] = await Promise.all([costs.balance(address), costs.gasPrice()]);
   const account = { label, network: "BSC testnet", funds: `${Number(Number(formatEther(balance)).toFixed(4))} tBNB` };
-  const unfinished = loadUnfinished()?.wallet === address;
+  const unfinished = waitingFor(address).length > 0;
   const needed = unfinished ? FINISH_GAS * gasPrice : LAUNCH_GAS * gasPrice + costs.budget;
   const amount = Number(formatEther(needed)).toPrecision(1);
+  const fee = Number(formatEther((unfinished ? FINISH_GAS : CREATE_GAS) * gasPrice)).toPrecision(1);
   if (!open) {
     const funds = balance >= needed ? "Your wallet is ready" : `Your wallet is connected. A launch will need about ${amount} tBNB`;
-    return { account, wallet, gate: { text: `${funds}. Launches are not open yet`, label: "Check again", act: lookForOpening, waiting: true } };
+    return { account, wallet, gate: { text: `${funds}. Launches are not open right now`, label: "Check again", act: lookForOpening, waiting: true } };
   }
-  if (balance >= needed) return { account, wallet };
+  if (balance >= needed) return { account, wallet, fee };
   return {
     account,
     wallet,
@@ -124,8 +140,10 @@ export async function checkWallet(costs: Costs, open: boolean): Promise<Standing
 }
 
 export async function leaveWallet(): Promise<void> {
-  localStorage.setItem(LEFT, "1");
-  await window.ethereum?.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] }).catch(() => undefined);
+  write(LEFT, 1);
+  await window.ethereum
+    ?.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] })
+    .catch((error: unknown) => console.info("This wallet keeps its permission, so the page looks away instead", error));
 }
 
 /** Calls back when the visitor changes account or network in the wallet. */

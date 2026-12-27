@@ -6,6 +6,7 @@ import circuit from "./circuit.json" with { type: "json" };
 
 // JSON imports widen string literals such as visibility, so the type has to be restated.
 const compiled = circuit as CompiledCircuit;
+import { orStop } from "../plain.ts";
 import { innerOf, leafOf, nullifierOf, pathOf } from "./record.ts";
 
 export interface ProveRequest {
@@ -27,7 +28,7 @@ export interface RecordProof {
   verified: boolean;
 }
 
-export async function proveRecord(request: ProveRequest): Promise<RecordProof> {
+export async function proveRecord(request: ProveRequest, signal = new AbortController().signal): Promise<RecordProof> {
   const { secret, tier, leaves, nextSecret, token } = request;
   const index = leaves.indexOf(leafOf(innerOf(secret), tier));
   if (index < 0) throw new Error("No record with this key and tier in the tree.");
@@ -52,12 +53,13 @@ export async function proveRecord(request: ProveRequest): Promise<RecordProof> {
   const api = await Barretenberg.new();
   try {
     const backend = new UltraHonkBackend(compiled.bytecode, api);
-    const proofData = await backend.generateProof(witness, { verifierTarget: "evm" });
-    const verified = await backend.verifyProof(proofData, { verifierTarget: "evm" });
+    const proofData = await orStop(signal, backend.generateProof(witness, { verifierTarget: "evm" }));
+    const verified = await orStop(signal, backend.verifyProof(proofData, { verifierTarget: "evm" }));
     const { proof } = proofData;
     const bytes = Array.from(proof, (b) => b.toString(16).padStart(2, "0")).join("");
     return { proof: `0x${bytes}`, root, nullifier, nextInner, verified };
   } finally {
+    // Also what stops the workers when the time is up.
     await api.destroy();
   }
 }

@@ -38,3 +38,16 @@ export function arrive(targets: Iterable<Element>, from: { x?: number; y?: numbe
 export const choose = (buttons: Iterable<Element>, chosen: Element) => {
   for (const button of buttons) button.setAttribute("aria-pressed", String(button === chosen));
 };
+
+/** Copies on a press. Where the browser refuses, the text is shown to copy by hand. */
+export function copies(button: HTMLElement, text: () => string, done = "Copied") {
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text());
+      button.textContent = done;
+    } catch (error) {
+      console.warn("The browser refused to copy", error);
+      prompt("Your browser did not allow copying. Copy it from here", text());
+    }
+  });
+}

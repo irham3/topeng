@@ -33,6 +33,8 @@ export interface Reading {
   expired: boolean;
   /** How long the creator's own tokens stay locked, in words. */
   lock: string;
+  /** The network fees of buying the curve, at most, as an amount of test BNB. */
+  buyFee: string;
 }
 
 export interface KeyRow {
@@ -92,6 +94,8 @@ export interface Account {
 export interface Standing {
   account?: Account;
   gate?: Gate;
+  /** What launching costs, as an amount of test BNB. */
+  fee?: string;
 }
 
 /** Turns an error into a sentence for the person reading it. */
@@ -112,16 +116,21 @@ export interface Backend {
   read: (launch: string) => Promise<Reading>;
   /** Any address a visitor brings. Rejects when it is not an address, or when the chain does not answer. */
   find: (address: string) => Promise<LaunchCard | NoRecord>;
-  pending: (wallet: string) => Pending | undefined;
+  /** The newest token of this wallet that nobody can buy yet, or the one with that name. */
+  pending: (wallet: string, name?: string, symbol?: string) => Pending | undefined;
+  /** A token that another account of this browser started and did not finish. */
+  elsewhere: (wallet: string) => (Pending & { account: string }) | undefined;
   /** Resolves with a closing sentence. */
   launch: (order: Order, report: Report) => Promise<{ id: string; closing: string; key: bigint }>;
   /** Absent on a local fork, which brings its own demo wallets. */
   browser?: BrowserWallet;
   /** The button that buys a whole curve, with its price. */
   buyLabel: string;
-  buy: (launch: string, wallet: string) => Promise<void>;
-  settle: (launch: string, wallet: string) => Promise<void>;
-  importKey: (text: string) => void;
+  /** `tell` gets a sentence each time the wallet or the network takes over. */
+  buy: (launch: string, wallet: string, tell: (text: string) => void) => Promise<void>;
+  settle: (launch: string, wallet: string, tell: (text: string) => void) => Promise<void>;
+  /** Returns the key it added. */
+  importKey: (text: string) => bigint;
   /** An earlier launch from this wallet gives a hidden record away. Undefined when that could not be read. */
   launchedBefore: (wallet: string) => boolean | undefined;
 }

@@ -35,7 +35,7 @@
     "build": "tsc --noEmit && vite build",
     "pretest": "test -d lib/forge-std -a -d lib/openzeppelin-contracts || npm run libs",
     "test": "npm run test:host && forge test && npm run test:circuit",
-    "test:host": "node --test test/host.test.ts test/old-links.test.ts",
+    "test:host": "node --test test/host.test.ts test/old-links.test.ts test/unfinished.test.ts",
     "test:circuit": "cd circuits && nargo test",
     "circuit": "cd circuits && nargo compile && cd .. && node script/build-circuit.ts"
   }
