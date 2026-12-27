@@ -22,7 +22,7 @@ Open [topeng-app.pages.dev/app](https://topeng-app.pages.dev/app). There is noth
 2. **Launch from your own wallet.** Under "Launch", press "Connect wallet". The app switches your wallet to BSC testnet, says how much test BNB is missing and links to a faucet. Then you launch, send buyers the link, buy your curve, settle it into a record, and show that record from a second wallet.
 3. **Make a sample proof.** Under "Sample proof", pick a mask and press "Prove it". The records are examples, and the zero-knowledge proof is a real one, made and checked in your browser.
 
-Step 2 needs our create signer. Until it is switched on, the app says that launches are not open. You can connect a wallet and prepare one, and "Check again" opens the form as soon as the signer is on. The [docs page](https://topeng-app.pages.dev/docs) says which one applies today and has every step.
+Step 2 needs our create signer. Until it is switched on, the app says that launches are not open. You can connect a wallet and prepare one, and "Check again" opens the form as soon as the signer is on. A launch that is interrupted goes on from the same step, and nothing is sent twice. The [docs page](https://topeng-app.pages.dev/docs) says which one applies today and has every step.
 
 To read a creator's tier in your own app, one contract call is enough: [copy it from the docs](https://topeng-app.pages.dev/docs#read).
 
@@ -48,9 +48,9 @@ sequenceDiagram
   participant W as New wallet (browser)
   participant O as OpenFour
   participant R as TopengRegistry
-  W->>O: createToken with the Topeng preset
   W->>R: read RecordAdded leaves
-  W->>W: prove one unused record of tier N
+  W->>W: prove one unused record of tier N, bound to the next token's address
+  W->>O: createToken with the Topeng preset
   W->>R: attachProven(token, tier, nullifier, next hash, proof)
   R->>R: verify proof, store nullifier
   Note over R: buyers see tier N, not which record
@@ -58,7 +58,7 @@ sequenceDiagram
 
 1. A creator launches with the Topeng preset and attaches the hash of a new secret key. Nobody can buy before that.
 2. When the bonding curve sells out and migrates, `settle` adds a record one tier higher to a Merkle tree. If it does not sell out in 7 days, the creator gets the record back one tier lower.
-3. On the next launch, from any wallet, the browser proves it holds one unused record of a given tier. The chain sees the tier and a one-time nullifier, not which record.
+3. On the next launch, from any wallet, the browser proves it holds one unused record of a given tier. It does so before the token is created, so a proof that fails costs nothing. The chain sees the tier and a one-time nullifier, not which record.
 
 The creator wallet's own tokens are locked for 3 days after launch.
 
@@ -91,7 +91,6 @@ On BSC testnet, `attachProven` used 966,525 gas and `settle` 544,136. In a deskt
 - **Demand.** A creator can buy their own curve from other wallets, so a tier costs fees and slippage and proves no real buyers.
 - **Other wallets.** The lock covers the declared creator wallet only.
 - **Misuse.** A creator with a bad past can leave it behind, as they can today with any new wallet. A launch without a record says "None shown", and a record that is shown is at stake: it loses a tier if the curve does not sell out. [What that stops and what it does not](THREAT-MODEL.md#misuse-hiding-a-bad-history).
-- **Unaudited.**
 
 The full list is in [THREAT-MODEL.md](THREAT-MODEL.md).
 

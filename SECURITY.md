@@ -1,6 +1,6 @@
 # Security
 
-Topeng is a hackathon prototype. The circuit, contracts and generated verifier have not been audited. Do not use it with real funds.
+Topeng runs on BSC testnet. The contracts have fork tests with real proofs, and the circuit has its own tests. No outside firm has audited the circuit, the contracts or the generated verifier, so do not use them with real funds.
 
 ## Reporting a problem
 

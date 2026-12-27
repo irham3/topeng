@@ -6,7 +6,7 @@ import { poseidon1, poseidon2 } from "poseidon-lite";
 
 export const DEPTH = 16;
 const NULLIFIER_DOMAIN = 0x746f70656e672e6e756c6c6966696572n;
-const FIELD = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+export const FIELD = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 
 export const innerOf = (secret: bigint): bigint => poseidon1([secret]);
 export const leafOf = (inner: bigint, tier: bigint): bigint => poseidon2([inner, tier]);

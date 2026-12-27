@@ -11,6 +11,7 @@ import { calm } from "./env.ts";
 import { startFollow } from "./follow.ts";
 import { startHero } from "./hero.ts";
 import { movedTo } from "./old-links.ts";
+import { watchForTrouble } from "./recover.ts";
 import { startHiding } from "./rules.ts";
 import { $, arrive, choose, say } from "./ui.ts";
 
@@ -60,7 +61,7 @@ function startRail() {
 }
 
 async function noteLaunches() {
-  if (!(await loadDeployment().catch(() => null))) return;
+  if (!(await loadDeployment().catch((error: unknown) => void console.warn("The host did not answer", error)))) return;
   $("#open-note").textContent = "On BSC testnet, from your own wallet";
 }
 
@@ -70,6 +71,7 @@ function followOldLinks() {
   if (target) location.replace(target);
 }
 
+watchForTrouble();
 followOldLinks();
 addEventListener("hashchange", followOldLinks);
 const lenis = calm ? undefined : startScroll();

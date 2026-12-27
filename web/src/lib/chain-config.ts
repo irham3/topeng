@@ -5,10 +5,9 @@ export const bscTestnet = defineChain({
   id: 97,
   name: "BSC Testnet",
   nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
-  rpcUrls: { default: { http: ["https://bsc-testnet.publicnode.com", "https://bsc-testnet.drpc.org", "https://data-seed-prebsc-1-s1.bnbchain.org:8545"] } },
+  rpcUrls: { default: { http: ["https://bsc-testnet.publicnode.com", "https://bsc-prebsc-dataseed.bnbchain.org", "https://bsc-testnet.drpc.org"] } },
   blockExplorers: { default: { name: "BscScan", url: "https://testnet.bscscan.com" } },
 });
 
-/** Keeps events the default RPC has dropped. It answers for few blocks at a time and limits requests. */
-export const ARCHIVE_RPC = "https://97.rpc.thirdweb.com";
-export const ARCHIVE_SPAN = 1_000;
+/** Keeps events that the default RPC drops after about an hour, and answers for 5,000 blocks at a time. */
+export const ARCHIVE_RPC = "https://bsc-prebsc-dataseed.bnbchain.org";

@@ -5,6 +5,7 @@ import bone from "./img/bone.webp";
 import red from "./img/red.webp";
 import type { RecordProof } from "./lib/prove.ts";
 import { innerOf, leafOf, newSecret } from "./lib/record.ts";
+import { makeProof } from "./prover.ts";
 import { $, number, say, short } from "./ui.ts";
 
 const CROWD = 8;
@@ -85,13 +86,11 @@ export function startProof() {
     side = "proving";
     label();
     button.textContent = "Proving in your browser";
-    say(text, "Making a zero-knowledge proof on this device. The first one also downloads the prover, so it takes a few seconds");
+    say(text, "Making the proof on this device. The first one also downloads the prover, so it can take a minute. Nothing is sent, and closing the page only stops it");
     try {
-      const { proveRecord } = await import("./lib/prove.ts");
       const started = performance.now();
-      const proof = await proveRecord({ secret: secrets[mine]!, tier: 1n, leaves, nextSecret: newSecret(), token: EXAMPLE_TOKEN });
+      const proof = await makeProof({ secret: secrets[mine]!, tier: 1n, leaves, nextSecret: newSecret(), token: EXAMPLE_TOKEN });
       const seconds = ((performance.now() - started) / 1000).toFixed(1);
-      if (!proof.verified) throw new Error("the proof did not verify");
       order = shuffled(CROWD);
       side = "buyers";
       await turn(true);
@@ -104,7 +103,7 @@ export function startProof() {
     } catch (error) {
       side = "yours";
       button.textContent = "Try the proof again";
-      text.textContent = `The proof could not be made: ${error instanceof Error ? error.message : String(error)}. Check the connection, or use a desktop browser`;
+      text.textContent = error instanceof Error ? error.message : "The proof could not be made";
     }
     label();
   };

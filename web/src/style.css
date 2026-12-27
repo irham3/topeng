@@ -134,11 +134,12 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   background: var(--ink);
   color: var(--white);
   text-decoration: none;
-  padding: 0 16px;
-  height: 38px;
+  padding: 4px 16px;
+  min-height: 38px;
   border-radius: 7px;
   font-weight: 500;
   font-size: 16px;
@@ -282,7 +283,7 @@ h1 {
   margin-top: 22px;
 }
 .go .btn {
-  height: 50px;
+  min-height: 50px;
   padding-inline: 22px;
   font-size: 18px;
   white-space: nowrap;
@@ -1394,7 +1395,7 @@ footer :focus-visible {
 }
 .gets .btn {
   margin: 0 18px 18px;
-  height: 46px;
+  min-height: 46px;
 }
 .eight {
   display: grid;
@@ -1561,7 +1562,7 @@ footer :focus-visible {
   padding: 0 13px;
 }
 .keybox .btn {
-  height: 46px;
+  min-height: 46px;
 }
 .offline {
   padding: 20px 0;
@@ -1776,7 +1777,7 @@ footer :focus-visible {
     --nav: 46px;
   }
   .nav .btn {
-    height: 32px;
+    min-height: 32px;
   }
   .hero {
     min-height: 0;
@@ -1801,7 +1802,7 @@ footer :focus-visible {
     font-size: 13px;
   }
   .go .btn {
-    height: 38px;
+    min-height: 38px;
     padding-inline: 10px;
     font-size: 15px;
   }
@@ -2199,4 +2200,85 @@ footer :focus-visible {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* One line above the page, for what went wrong */
+.notice {
+  margin-block: 14px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--white);
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.notice[hidden] {
+  display: none;
+}
+.notice button,
+.link {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+/* Before the first press */
+.enter .before {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 0;
+  max-width: 52ch;
+}
+.enter .before div {
+  display: block;
+  padding: 0;
+}
+.enter .before dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+.enter .before dd {
+  text-wrap: pretty;
+  text-align: left;
+  font-weight: 400;
+  color: var(--mid);
+}
+
+/* Fingers need room */
+@media (max-width: 760px) {
+  .nav a,
+  .nav .btn,
+  .pick button,
+  .seg button,
+  #rows a,
+  footer .links a,
+  [data-copy],
+  .leave,
+  .notice button,
+  .link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .pick button,
+  .seg button {
+    justify-content: center;
+  }
+  #crowd {
+    height: 44px;
+  }
+  footer .links {
+    margin-top: 10px;
+    row-gap: 0;
+  }
+}
+
+a,
+button,
+label,
+input {
+  touch-action: manipulation;
 }

@@ -28,7 +28,7 @@ Four.meme / OpenFour track, BNB Chain Privacy Hackathon. Rubric lines are quoted
 | X post | Not yet published |
 | Video pitch, 2 to 3 minutes | [Published, 2:07](https://youtu.be/Dp3fDfs0eoI) |
 | Licensed repository with attribution | [LICENSE](../LICENSE) (MIT), [prior work](../README.md#prior-work) |
-| Reproducible prototype | [Run it](../README.md#run-it): a local fork of BSC testnet, or `npm run testnet` with a funded key |
+| Reproducible run | [Run it](../README.md#run-it): a local fork of BSC testnet, or `npm run testnet` with a funded key |
 | Architecture and privacy model | [How it works](../README.md#how-it-works), [THREAT-MODEL.md](../THREAT-MODEL.md) |
 | Tests | `npm test`, and `npm run e2e` for the whole flow on the local fork |
 | Limitations and misuse risks | [Privacy limits](../README.md#privacy-limits), [misuse](../THREAT-MODEL.md#misuse-hiding-a-bad-history) |

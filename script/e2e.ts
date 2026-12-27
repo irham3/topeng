@@ -61,7 +61,13 @@ async function prove(secret: bigint, tier: number, nextSecret: bigint, token: He
 const secret = BigInt(deployment.demoKey);
 const nextSecret = newSecret();
 const unusedBefore = await chain.unused(1);
-const token = await chain.createToken(creator, "Arjuna", "ARJ");
+async function create(wallet: typeof creator, name: string, symbol: string) {
+  const prepared = await chain.prepareToken(wallet, name, symbol);
+  await chain.createToken(wallet, prepared);
+  return prepared.token;
+}
+
+const token = await create(creator, "Arjuna", "ARJ");
 // OpenFour reports the module's refusal as a budget that cannot be spent. The same buy passes after attach.
 const refusals = [await refused("buy before attach", chain.buy(second, token), "CoreErrBudgetNotExecutable")];
 
@@ -75,7 +81,7 @@ const [won] = await chain.held([nextSecret]);
 if (!sold.graduated || !settled.settled || won?.tier !== 2) throw new Error("The launch did not earn tier 2.");
 if ((await chain.held([secret])).length) throw new Error("The used record is still unused.");
 
-const later = await chain.createToken(third, "Srikandi", "SRI");
+const later = await create(third, "Srikandi", "SRI");
 const reuse = await prove(secret, 1, newSecret(), later);
 refusals.push(await refused("use the same record twice", chain.attachProven(third, later, 1, reuse.proof), "NullifierSpent"));
 const alone = await prove(nextSecret, 2, newSecret(), later);

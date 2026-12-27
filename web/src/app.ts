@@ -9,6 +9,8 @@ import { drawExample } from "./example.ts";
 import { loadKeys } from "./keys.ts";
 import { startKeys } from "./keys-view.ts";
 import { once } from "./once.ts";
+import { Plain } from "./plain.ts";
+import { watchForTrouble } from "./recover.ts";
 import { startOrder } from "./order.ts";
 import { copyLink, short, startTable } from "./table.ts";
 import { $ } from "./ui.ts";
@@ -19,8 +21,6 @@ import { drawBar } from "./wallet-view.ts";
 const LOOK_AGAIN = 8_000;
 /** How often the token table is read again. */
 const READ_AGAIN = 30_000;
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const NOTHING: Shelf = { wallets: [], records: [], launches: [], keys: [] };
 const savedKeys = () => loadKeys().map((secret) => ({ secret }));
@@ -41,7 +41,7 @@ async function openDesk() {
   let asked: LaunchCard | undefined;
 
   const table = startTable(mine, { reason, changed: reload });
-  const order = startOrder(mine, { reason, reload, finished: () => void catchUp() });
+  const order = startOrder(mine, { reason, reload, finished: (outcome) => void catchUp(outcome) });
   const drawKeys = startKeys({ reason, importKey, reload });
   const drawTable = ({ launches, wallets }: Shelf, open?: string) => {
     const others = launches.filter(({ id }) => id !== asked?.id);
@@ -60,7 +60,7 @@ async function openDesk() {
           done: () => reload(),
           failed: (error) => notice(reason(error)),
           disconnect: async () => {
-            if (order.busy()) throw new Error("Wait until this launch is finished, then disconnect");
+            if (order.busy()) throw new Plain("Wait until this launch is finished, then disconnect");
             await browser.disconnect();
             forget();
             await reload();
@@ -77,11 +77,13 @@ async function openDesk() {
     drawKeys(savedKeys(), local);
     table.clear();
   };
-  async function catchUp() {
+  /** The account changed while a launch ran, so how it ended is said above the new account's page. */
+  async function catchUp(outcome: string) {
     if (!late) return;
     late = false;
     forget();
     await reload();
+    notice(outcome);
   }
 
   /** Only the balance is read again, so nothing the visitor typed or opened moves. */
@@ -109,7 +111,8 @@ async function openDesk() {
     try {
       await table.look();
       if (turn === round) fresh.textContent = `Read from the chain at ${new Date().toLocaleTimeString("en-GB")}`;
-    } catch {
+    } catch (error) {
+      console.warn(error);
       if (turn === round) fresh.textContent = "The chain did not answer everything. The page keeps trying";
     }
   }
@@ -122,7 +125,7 @@ async function openDesk() {
       if (turn !== round) return;
       notice("");
       bar(standing);
-      const { account, gate } = standing;
+      const { account, gate, fee } = standing;
       // A wallet that only lacks test BNB can still show its records.
       const ready = local || (Boolean(account) && (!gate || Boolean(gate.waiting)));
       if (!ready) {
@@ -133,14 +136,14 @@ async function openDesk() {
       const shelf = await mine.shelf();
       if (turn !== round) return;
       if (ready) {
-        order.update({ shelf, gate });
+        order.update({ shelf, gate, fee });
         drawKeys(shelf.keys, true);
       }
       drawTable(shelf, token);
       lookAgain(standing);
       await readTable();
     } catch (error) {
-      if (turn === round) notice(`The chain could not be read: ${reason(error)}`);
+      if (turn === round) notice(reason(error));
     }
   }
 
@@ -217,6 +220,7 @@ function startSearch(find: (address: string) => Promise<LaunchCard | NoRecord>, 
   }
 }
 
+watchForTrouble();
 drawExample();
 let proofStarted = false;
 startViews((view) => {
@@ -224,6 +228,12 @@ startViews((view) => {
   proofStarted = true;
   import("./prove-demo.ts")
     .then(({ startProof }) => startProof())
-    .catch((error: unknown) => ($("#prove-text").textContent = `The proof could not be set up: ${message(error)}. Reload the page to try again`));
+    .catch((error: unknown) => {
+      console.error(error);
+      $("#prove-text").textContent = "The proof could not be set up. Check your connection, then reload the page";
+    });
 });
-openDesk().catch((error: unknown) => ($("#source").textContent = `The chain could not be read: ${message(error)}. Reload the page to try again`));
+openDesk().catch((error: unknown) => {
+  console.error(error);
+  $("#source").textContent = "The app could not start. Check your connection, then reload the page";
+});

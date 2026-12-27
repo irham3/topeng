@@ -17,4 +17,5 @@ export interface HostEnv {
   RPC_URL?: string;
 }
 
-export const chainClient = (env: HostEnv) => createPublicClient({ chain: bscTestnet, transport: http(env.RPC_URL) });
+export const chainClient = (env: HostEnv, retryCount = 3) =>
+  createPublicClient({ chain: bscTestnet, transport: http(env.RPC_URL, { retryCount }) });

@@ -51,7 +51,7 @@ const VIEWS: Record<Origin, View> = {
       ["Creator", CREATOR],
     ],
     source: RUN,
-    keyTitle: "Pick yours. Buyers see no change",
+    keyTitle: "Say which launch was yours. Buyers see no change",
     keyNote: "This stays in your browser",
   },
 };

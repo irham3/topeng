@@ -2,8 +2,9 @@
  * What the registry's events say: the record leaves, the launches and the spent markers.
  * Public RPCs drop old events, so a saved history is carried forward instead of read from the start each time.
  */
-import { parseEventLogs, type Address, type PublicClient } from "viem";
+import { isAddress, parseEventLogs, type Address, type PublicClient } from "viem";
 
+import { isObject } from "../store.ts";
 import { recordsAbi } from "./openfour.ts";
 
 /** Plain JSON, because it is a file in the repo and the body of `/api/records`. */
@@ -52,3 +53,17 @@ export async function extendHistory(client: PublicClient, registry: Address, fro
   }
   return next;
 }
+
+const isCount = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
+const isDigits = (value: unknown) => typeof value === "string" && /^\d{1,80}$/.test(value);
+const listOf = (value: unknown, fits: (item: Record<string, unknown>) => boolean) =>
+  Array.isArray(value) && value.every((item: unknown) => isObject(item) && fits(item));
+
+/** It arrives over the network, and its tiers are written into the page. */
+export const isHistory = (value: unknown): value is History =>
+  isObject(value) &&
+  isCount(value["block"]) &&
+  listOf(value["records"], ({ leaf, tier }) => isDigits(leaf) && isCount(tier)) &&
+  listOf(value["tokens"], ({ token, tier }) => typeof token === "string" && isAddress(token, { strict: false }) && isCount(tier)) &&
+  Array.isArray(value["spent"]) &&
+  value["spent"].every(isDigits);
