@@ -56,7 +56,7 @@
           >Topeng</a
         >
         <nav aria-label="Main">
-          <a href="#follow">One launch</a><a href="#hide">What stays hidden</a><a href="#break">Try to cheat it</a><a href="/docs">Docs</a>
+          <a href="#follow">How it works</a><a href="#hide">What stays hidden</a><a href="/docs">Docs</a>
         </nav>
         <a class="btn" href="/app">Open the app</a>
       </div>
@@ -68,12 +68,13 @@
           <div class="pitch">
             <h1>Launch from a new wallet, keep your record</h1>
             <p>
-              Topeng proves how many of your token launches sold out, without telling buyers which ones. It runs on OpenFour, the launch engine of
-              Four.meme.
+              Prove how many of your token launches sold out, without showing buyers which ones
             </p>
+            <p class="go"><a class="btn" href="/app#launch">Launch with your record</a><a class="btn quiet" href="/app#check">Check a token</a></p>
+            <p class="open-note" id="open-note">Launching is not open yet. You can prepare one today</p>
             <fieldset class="from">
-              <legend>Launch the next token from</legend>
-              <label><input type="radio" name="from" value="old" /><span>My old wallet</span></label>
+              <legend>See what buyers learn from</legend>
+              <label><input type="radio" name="from" value="old" /><span>Your old wallet</span></label>
               <label><input type="radio" name="from" value="new" /><span>A new wallet</span></label>
               <label><input type="radio" name="from" value="topeng" checked /><span>A new wallet with Topeng</span></label>
             </fieldset>
@@ -120,7 +121,7 @@
               <b>What buyers see</b><span class="tok">Arjuna <i>ARJ</i></span>
             </header>
             <h2 id="verdict">One sold-out launch, proven</h2>
-            <p id="because">Which one stays hidden. It could be any of three</p>
+            <p id="because">It could be any of three</p>
             <dl id="facts">
               <div>
                 <dt>Track record</dt>
@@ -149,10 +150,6 @@
         <div class="wrap">
           <div class="split">
             <h2>OpenFour runs the launch. Topeng adds the record</h2>
-            <p>
-              On OpenFour, buyers judge a creator by the wallet. A new wallet hides your history, the good part included. Topeng adds three contract
-              rules that bring the good part along.
-            </p>
           </div>
           <div class="rail-head">
             <div class="seg" role="group" aria-label="Launch type">
@@ -165,13 +162,13 @@
             <li class="of">
               <div>
                 <svg class="curve" viewBox="0 0 160 70" aria-hidden="true"><path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#b9b3a8" /></svg
-                ><b>Create</b><span>A token on a price curve</span>
+                ><b>Create</b><span>A token for sale</span>
               </div>
             </li>
             <li class="tp">
               <div>
                 <img src="./src/img/red.webp" alt="" width="400" height="547" loading="lazy" /><b>Show a record</b
-                ><span>Until then, nobody can buy</span>
+                ><span>Buying stays shut until then</span>
               </div>
             </li>
             <li class="of">
@@ -179,12 +176,12 @@
                 <svg class="curve" viewBox="0 0 160 70" aria-hidden="true">
                   <path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#b9b3a8" />
                   <path d="M4 64C50 62.5 84 55 111 41V66H4Z" fill="#2a2724" /></svg
-                ><b>Buyers fill the curve</b><span>The price rises with every buy</span>
+                ><b>Buyers fill the curve</b><span>Each buy raises the price</span>
               </div>
             </li>
             <li class="tp">
               <div>
-                <strong class="days">3 days</strong><b>Creator lock</b><span>The creator's own tokens cannot move</span>
+                <strong class="days">3 days</strong><b>Creator lock</b><span>Their tokens cannot move</span>
               </div>
             </li>
             <li class="of">
@@ -192,13 +189,13 @@
                 <svg class="curve" viewBox="0 0 160 70" aria-hidden="true">
                   <path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#b9b3a8" />
                   <path d="M4 64C70 62 118 46 156 6V66H4Z" fill="#2a2724" /></svg
-                ><b>Sold out</b><span>The token moves to a trading pool</span>
+                ><b>Sold out</b><span>Trading moves to a pool</span>
               </div>
             </li>
             <li class="tp">
               <div>
                 <img src="./src/img/bone.webp" alt="" width="400" height="547" loading="lazy" /><b>New record</b
-                ><span>One tier higher, ready for the next launch</span>
+                ><span>One tier higher, for the next launch</span>
               </div>
             </li>
           </ol>
@@ -243,7 +240,7 @@
               <div class="ledger">
                 <header><b>What BNB Chain records</b><img src="/brand/partners/bnb-chain-symbol.svg" alt="" width="18" height="18" /></header>
                 <ol id="rows"></ol>
-                <p class="never">Never recorded: which of the three was used</p>
+                <p class="never">Never recorded: which one was used</p>
               </div>
             </div>
             <noscript
@@ -261,7 +258,7 @@
         <div class="wrap hide-in">
           <div class="hide-l">
             <h2>How well would you be hidden?</h2>
-            <p>The proof hides which record is yours among the others at its tier. What you do around it can still give you away</p>
+            <p>Try the size of the crowd, and the habits that give you away</p>
             <label class="lab" for="crowd">Unused records at your tier <output id="crowd-n">3</output></label>
             <input type="range" id="crowd" min="1" max="24" value="3" />
             <div class="habits" id="habits"></div>
@@ -270,17 +267,6 @@
             <p class="guess" id="guess" aria-live="polite"></p>
             <p id="guess-why"></p>
             <div class="crowd" id="crowd-view" aria-hidden="true"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="break" id="break">
-        <div class="wrap">
-          <h2>Try to cheat it</h2>
-          <p class="lead">We sent these three to the contracts on BSC testnet. Each one was refused</p>
-          <div class="cheat">
-            <div class="tries" id="tries" role="group" aria-label="Attempts"></div>
-            <div class="term" id="term" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -298,17 +284,16 @@
             />
           </div>
           <div class="enter-r">
-            <h2>Now try it on testnet</h2>
-            <p>The first two need no wallet. Everything runs on BSC testnet, where tokens have no value</p>
+            <h2>Bring your record along</h2>
             <ul class="doors">
               <li>
-                <a href="/app#prove"><b>Make a real proof</b><span>With sample records, in your browser</span></a>
+                <a href="/app#launch"><b>Launch a token</b></a>
               </li>
               <li>
-                <a href="/app#check"><b>Check a token</b><span>See what its creator proved before you buy</span></a>
+                <a href="/app#check"><b>Check a token</b></a>
               </li>
               <li>
-                <a href="/app#launch"><b>Launch a token</b><span>Replay our run, or use your own wallet once launches open</span></a>
+                <a href="/app#prove"><b>Make a sample proof</b></a>
               </li>
             </ul>
           </div>
@@ -319,22 +304,15 @@
     <footer>
       <div class="wrap">
         <div>
-          <p class="big-foot">A hackathon prototype</p>
-          <p>
-            It has tests and no outside audit, and runs on testnet only. The BNB Chain and Four.meme logos belong to their owners, who do not endorse
-            this project
-          </p>
+          <p class="big-foot">A hackathon prototype on BSC testnet</p>
+          <p>No outside audit, and tokens have no value. BNB Chain and Four.meme do not endorse this project</p>
           <p class="links">
             <a href="/docs">Docs</a
+            ><a href="/docs#contracts">Contracts</a
             ><a href="https://github.com/irham3/topeng">Source code</a
             ><a href="https://github.com/irham3/topeng/blob/main/THREAT-MODEL.md">Threat model</a
             ><a href="https://github.com/irham3/topeng/blob/main/docs/submission.md">Judging map</a>
           </p>
-        </div>
-        <div>
-          <h2>Contracts on BSC testnet</h2>
-          <ul id="contracts"></ul>
-          <p>We deployed the OpenFour set there ourselves, from the implementations OpenFour published</p>
         </div>
       </div>
     </footer>

@@ -3,6 +3,8 @@ import { formatEther, getAddress, numberToHex, type Address, type EIP1193Provide
 
 import type { Gate, Standing } from "./backend.ts";
 import type { Wallet } from "./chain.ts";
+import { loadDeployment } from "./deployment.ts";
+import { loadUnfinished } from "./draft.ts";
 import { bscTestnet } from "./lib/chain-config.ts";
 
 declare global {
@@ -15,6 +17,8 @@ const FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
 const MORE_FAUCETS = "https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/";
 /** Gas of a launch, buying its curve and settling, from our testnet run. */
 const LAUNCH_GAS = 7_500_000n;
+/** Attaching the record is all that is left of a launch that stopped halfway. */
+const FINISH_GAS = 1_300_000n;
 const UNKNOWN_CHAIN = 4902;
 /** Set by Disconnect. Not every wallet can take its permission back, so the page remembers to look away. */
 const LEFT = "topeng.disconnected";
@@ -62,8 +66,14 @@ export interface Costs {
   budget: bigint;
 }
 
+/** The host is asked again, so the page does not have to be reloaded by hand. */
+async function lookForOpening(): Promise<void> {
+  if (!(await loadDeployment())) throw new Error("Still not open. Your wallet and the name you typed stay here for next time");
+  location.reload();
+}
+
 /** The account in use, and the one thing that stops it from launching, if any. */
-export async function checkWallet(costs: Costs): Promise<Standing & { wallet?: Wallet }> {
+export async function checkWallet(costs: Costs, open: boolean): Promise<Standing & { wallet?: Wallet }> {
   const provider = window.ethereum;
   if (!provider) return { gate: walletLink() };
   const [connected] = localStorage.getItem(LEFT) ? [] : await provider.request({ method: "eth_accounts" });
@@ -92,9 +102,14 @@ export async function checkWallet(costs: Costs): Promise<Standing & { wallet?: W
   const wallet = { label, address, signer: address, provider };
   const [balance, gasPrice] = await Promise.all([costs.balance(address), costs.gasPrice()]);
   const account = { label, network: "BSC testnet", funds: `${Number(Number(formatEther(balance)).toFixed(4))} tBNB` };
-  const needed = LAUNCH_GAS * gasPrice + costs.budget;
-  if (balance >= needed) return { account, wallet };
+  const unfinished = loadUnfinished()?.wallet === address;
+  const needed = unfinished ? FINISH_GAS * gasPrice : LAUNCH_GAS * gasPrice + costs.budget;
   const amount = Number(formatEther(needed)).toPrecision(1);
+  if (!open) {
+    const funds = balance >= needed ? "Your wallet is ready" : `Your wallet is connected. A launch will need about ${amount} tBNB`;
+    return { account, wallet, gate: { text: `${funds}. Launches are not open yet`, label: "Check again", act: lookForOpening, waiting: true } };
+  }
+  if (balance >= needed) return { account, wallet };
   return {
     account,
     wallet,

@@ -6,13 +6,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { inView } from "motion";
+import { loadDeployment } from "./deployment.ts";
 import { calm } from "./env.ts";
 import { startFollow } from "./follow.ts";
 import { startHero } from "./hero.ts";
 import { movedTo } from "./old-links.ts";
-import { startCheats, startHiding } from "./rules.ts";
-import { addressUrl, run } from "./testnet-run.ts";
-import { $, arrive, choose, say, short } from "./ui.ts";
+import { startHiding } from "./rules.ts";
+import { $, arrive, choose, say } from "./ui.ts";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -46,7 +46,7 @@ function startRail() {
   const rail = $("#rail");
   const note = $("#rail-note");
   const buttons = [...document.querySelectorAll<HTMLElement>("[data-rail]")];
-  const notes = ["Buyers have only the wallet to judge", "The dark steps are Topeng's, enforced by contracts"];
+  const notes = ["Buyers can only judge the wallet", "The dark steps are Topeng's"];
   note.textContent = notes[1]!;
   buttons.forEach((button, on) =>
     button.addEventListener("click", () => {
@@ -59,16 +59,9 @@ function startRail() {
   if (!calm) inView(rail, () => arrive(rail.querySelectorAll("li div"), { y: 40 }, 0.07), { amount: 0.3 });
 }
 
-function listContracts() {
-  const parts = [
-    ["Records and proofs", run.contracts.records],
-    ["Trade module", run.contracts.tradeModule],
-    ["Token", run.contracts.tokenImplementation],
-    ["Proof verifier", run.contracts.verifier],
-  ] as const;
-  $("#contracts").innerHTML = parts
-    .map(([name, address]) => `<li><span>${name}</span><a href="${addressUrl(address)}" target="_blank" rel="noopener">${short(address)}</a></li>`)
-    .join("");
+async function noteLaunches() {
+  if (!(await loadDeployment().catch(() => null))) return;
+  $("#open-note").textContent = "On BSC testnet, from your own wallet";
 }
 
 /** Links to the tools that used to be sections here. */
@@ -83,8 +76,7 @@ const lenis = calm ? undefined : startScroll();
 startHero();
 startRail();
 startFollow(lenis);
-startCheats();
 startHiding();
-listContracts();
+void noteLaunches();
 if (!calm) gsap.from(".bust", { y: 90, ease: "none", scrollTrigger: { trigger: ".enter", start: "top bottom", end: "top top", scrub: true } });
 void document.fonts.ready.then(() => ScrollTrigger.refresh());

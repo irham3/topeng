@@ -100,6 +100,10 @@ interface Deployment {
   minRaise: number | string;
 }
 
+await client.getChainId().catch(() => {
+  console.error(`No fork answers at ${RPC}. Start it with \`npm run chain\` in another terminal.`);
+  process.exit(1);
+});
 console.log("Adding the Topeng preset to the forked OpenFour set…");
 await addPreset();
 const deployment = JSON.parse(readFileSync(OUT, "utf8")) as Deployment;

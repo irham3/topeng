@@ -1,10 +1,13 @@
-/** The launch form. One face for the visitor's own wallet and for the replay of our run. */
+/** The launch form, and what is left of a launch afterwards. */
 import { animate } from "motion";
 import gsap from "gsap";
-import type { Backend, Choice, Gate, Reason, Shelf } from "./backend.ts";
+import type { Backend, Choice, Gate, LaunchCard, Reason, Shelf } from "./backend.ts";
+import { loadDraft, saveDraft } from "./draft.ts";
 import { calm } from "./env.ts";
 import { once } from "./once.ts";
-import { $, choose, escape, say, tick } from "./ui.ts";
+import { $, escape, say, tick } from "./ui.ts";
+import { copyKey } from "./keys-view.ts";
+import { copyLink } from "./table.ts";
 import { drawGate } from "./wallet-view.ts";
 
 const picked = (group: HTMLElement) => group.querySelector<HTMLInputElement>("input:checked")?.value ?? "";
@@ -33,10 +36,10 @@ interface Hooks {
   finished: () => void;
 }
 
-/** With two ways to launch the visitor can switch between them. The first one opens. */
-export function startOrder(ways: Backend[], { reason, reload, finished }: Hooks) {
-  const desks = new Map<Backend, Desk>();
-  let way = ways[0]!;
+export function startOrder(backend: Backend, { reason, reload, finished }: Hooks) {
+  let desk: Desk | undefined;
+  /** The record key of a launch that just succeeded. The form stays as it was until the visitor starts another. */
+  let opened: bigint | undefined;
   const form = $<HTMLFormElement>("#order");
   const fields = $("#fields");
   const wallets = $("#wallets");
@@ -48,14 +51,14 @@ export function startOrder(ways: Backend[], { reason, reload, finished }: Hooks)
   const calls = $("#calls");
 
   /** More than the choice to show none. */
-  const offersRecords = (backend: Backend) => (desks.get(backend)?.shelf.records.length ?? 0) > 1;
+  const offersRecords = () => (desk?.shelf.records.length ?? 0) > 1;
   const busy = () => go.ariaDisabled === "true";
   const advise = (text: string, warn = false) => {
     say(advice, escape(text));
     advice.dataset.warn = String(warn);
   };
   const proven = () => picked(records) !== "none";
-  const tier = () => desks.get(way)?.shelf.records.find((r) => r.value === picked(records))?.label ?? "";
+  const tier = () => desk?.shelf.records.find((r) => r.value === picked(records))?.label ?? "";
 
   /** The buyer's side of the token in the form. */
   const preview = (done: boolean) => {
@@ -65,17 +68,20 @@ export function startOrder(ways: Backend[], { reason, reload, finished }: Hooks)
     gsap.to("#out .coat", { clipPath: `inset(0 0 ${done && proven() ? 0 : 100}% 0)`, duration: calm ? 0 : 0.9, ease: "power2.inOut" });
   };
   const refresh = () => {
-    const { chain } = way;
-    const gate = desks.get(way)?.gate;
-    const before = chain?.launchedBefore(picked(wallets));
-    if (picked(wallets) === "old") advise("This wallet already shows its launches. A proof on top of it hides nothing, so use a new one", true);
-    else if (gate) advise("");
+    const gate = desk?.gate;
+    const typed = { name: name.value.trim(), symbol: symbol.value.trim() };
+    const before = backend.launchedBefore(picked(wallets));
+    const pending = backend.pending(picked(wallets));
+    const resumes = pending?.name === typed.name && pending.symbol === typed.symbol;
+    if (gate) advise("");
+    else if (!typed.name || !typed.symbol) advise("Give your token a name and a symbol to go on");
+    else if (resumes) advise(`${pending.name} was created, but nobody can buy it before its record is attached. Finish that step`, true);
     else if (proven() && before) advise("This wallet already launched a token here, so buyers can link the two. Switch to a new account in your wallet", true);
-    else if (proven() && chain && before === undefined) advise("We could not check whether this wallet launched before. If it did, buyers can link the two", true);
+    else if (proven() && before === undefined) advise("We could not check whether this wallet launched before. If it did, buyers can link the two", true);
     else if (proven()) advise(`Buyers will see ${tier().toLowerCase()}. They will not see which launches earned it`);
     else advise("Buyers will see a creator with no record. Sell out the curve to earn tier 1");
-    go.textContent = `${chain ? "Launch" : "Replay the launch of"} ${name.value.trim() || "the token"}`;
-    go.disabled = !name.value.trim() || !symbol.value.trim() || !picked(wallets) || Boolean(gate);
+    go.textContent = `${resumes ? "Finish launching" : "Launch"} ${typed.name || "your token"}`;
+    go.disabled = !typed.name || !typed.symbol || !picked(wallets) || Boolean(gate);
     const steps = proven()
       ? ["Create the token", "Prove the record", "Attach the proof"]
       : ["Create the token", "Make a new key", "Start a first record"];
@@ -83,40 +89,61 @@ export function startOrder(ways: Backend[], { reason, reload, finished }: Hooks)
     preview(false);
   };
 
+  /** What the wallet launched last. It comes from the chain, so it is still here after a reload. */
+  const drawLast = (last?: LaunchCard) => {
+    const box = $("#last");
+    box.hidden = !last;
+    if (!last) return;
+    const open = Object.assign(document.createElement("a"), { className: "btn", href: `?token=${last.id}#check`, textContent: `Open ${last.name}` });
+    const text = document.createElement("p");
+    box.replaceChildren(text, open, copyLink(last.id, "Copy link for buyers"));
+    if (opened === undefined) {
+      text.textContent = `Your last launch: ${last.name} ${last.symbol}. Once it sells out, open it and settle it to earn your next record`;
+      return;
+    }
+    text.textContent = `${last.name} is open for buyers. Send them the link, and save the new record key, because nobody can restore it`;
+    const save = copyKey(opened, "Copy record key");
+    save.className = "link";
+    box.append(save);
+  };
+
   const draw = (hadRecords: boolean) => {
-    const desk = desks.get(way);
     const ready = Boolean(desk?.shelf.wallets.length);
-    $("#mode").textContent = way.mode;
+    $("#mode").textContent = backend.mode;
     // Nothing to fill in before there is a wallet to launch from.
     fields.hidden = $("#out").hidden = !ready;
+    $("#example").hidden = ready;
     form.dataset.step = ready ? "launch" : "wallet";
-    drawGate($("#gate"), desk ? desk.gate : undefined, () => reload(), reason);
+    drawGate($("#gate"), opened === undefined ? desk?.gate : undefined, () => reload(), reason);
     if (!desk) return;
+    drawLast(desk.shelf.launches.find(({ yours }) => yours));
     fill(wallets, desk.shelf.wallets);
     // A first record is what the visitor was working towards, so it is picked for them.
+    if (opened !== undefined) return;
     fill(records, desk.shelf.records, hadRecords || desk.shelf.records.length < 2);
+    const pending = ready && !busy() ? backend.pending(picked(wallets)) : undefined;
+    if (pending) [name.value, symbol.value] = [pending.name, pending.symbol];
     // A running launch keeps its steps and its preview.
     if (!busy()) refresh();
   };
 
-  const switcher = $("#ways");
-  switcher.hidden = ways.length < 2;
-  switcher.replaceChildren(
-    ...ways.map((choice) => {
-      const button = Object.assign(document.createElement("button"), { type: "button", textContent: choice.name });
-      button.setAttribute("aria-pressed", String(choice === way));
-      button.addEventListener("click", () => {
-        if (choice === way || busy()) return;
-        const hadRecords = offersRecords(way);
-        way = choice;
-        choose(switcher.children, button);
-        draw(hadRecords);
-      });
-      return button;
-    }),
-  );
-  for (const group of [wallets, records]) group.addEventListener("change", refresh);
-  for (const field of [name, symbol]) field.addEventListener("input", refresh);
+  const restart = () => {
+    if (opened !== undefined) {
+      opened = undefined;
+      draw(false);
+    }
+    refresh();
+  };
+
+  const draft = loadDraft();
+  if (draft) [name.value, symbol.value] = [draft.name, draft.symbol];
+  for (const group of [wallets, records]) group.addEventListener("change", restart);
+  for (const field of [name, symbol]) {
+    field.addEventListener("input", () => {
+      saveDraft({ name: name.value, symbol: symbol.value });
+      restart();
+    });
+  }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -138,10 +165,14 @@ export function startOrder(ways: Backend[], { reason, reload, finished }: Hooks)
     void once(
       go,
       async () => {
-        const { id, closing } = await way.launch(order, report);
+        const { id, closing, key } = await backend.launch(order, report);
+        opened = key;
+        saveDraft({ name: "", symbol: "" });
         preview(true);
         advise(closing);
-        if (way.chain) await reload(id);
+        await reload(id);
+        $("#last").focus({ preventScroll: true });
+        $("#order").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
       },
       (error) => {
         report(reached, "failed", "Stopped here");
@@ -149,18 +180,23 @@ export function startOrder(ways: Backend[], { reason, reload, finished }: Hooks)
       },
     ).finally(() => {
       inputs.forEach((field) => (field.disabled = false));
+      if (opened !== undefined) {
+        // The same press must not launch the same token twice. Another name brings the button back.
+        go.textContent = `${order.name} is open for buyers`;
+        go.disabled = true;
+      }
       finished();
     });
   });
 
   return {
     busy,
-    /** New data for one way to launch. Without a desk its old data leaves the screen. */
-    update(changed: Backend, desk?: Desk) {
-      const hadRecords = offersRecords(changed);
-      if (desk) desks.set(changed, desk);
-      else desks.delete(changed);
-      if (changed === way) draw(hadRecords);
+    /** New data. Without it the old data leaves the screen. */
+    update(next?: Desk) {
+      const hadRecords = offersRecords();
+      if (!next) opened = undefined;
+      desk = next;
+      draw(hadRecords);
     },
   };
 }

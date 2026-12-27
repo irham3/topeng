@@ -1,4 +1,4 @@
-/** What the token table and the launch form need, whether the answers come from a chain or from the recorded run. */
+/** What the token table, the launch form and the keys need from a chain. */
 export interface Choice {
   value: string;
   label: string;
@@ -22,11 +22,11 @@ export interface LaunchCard {
   tier: number;
   /** The token on a block explorer, when it is on a public chain. */
   url?: string;
+  /** The connected wallet launched it. */
+  yours?: boolean;
 }
 
 export interface Reading {
-  /** Unused records at the shown tier: the crowd this creator hides in. */
-  unused: number;
   graduated: boolean;
   settled: boolean;
   /** Not sold out after the deadline, so its creator may give up on it. */
@@ -37,8 +37,9 @@ export interface Reading {
 
 export interface KeyRow {
   secret: bigint;
-  /** Undefined while it waits to settle, or once it is spent. */
+  /** Undefined while it waits to settle, or once it is used. */
   tier?: number;
+  used?: boolean;
 }
 
 export interface Shelf {
@@ -51,6 +52,20 @@ export interface Shelf {
 export type StepState = "now" | "done" | "failed";
 /** `detail` is markup written by a backend, never text from a chain or a form. */
 export type Report = (step: 0 | 1 | 2, state: StepState, detail: string) => void;
+
+/** An address that Topeng knows nothing about. That is an answer too. */
+export interface NoRecord {
+  id: string;
+  why: string;
+  /** The address on a block explorer, when it is on a public chain. */
+  url?: string;
+}
+
+/** A token that this wallet created and that still waits for its record. */
+export interface Pending {
+  name: string;
+  symbol: string;
+}
 
 /** One thing to do before a launch, and the button that does it. */
 export interface Gate {
@@ -88,8 +103,18 @@ export interface BrowserWallet {
   watch: (changed: () => void) => void;
 }
 
-/** The parts that send transactions. Absent when the page replays the recorded run. */
-export interface ChainActions {
+export interface Backend {
+  /** Where the token table gets its answers. */
+  source: string;
+  /** What the launch form will do when it is sent. */
+  mode: string;
+  shelf: () => Promise<Shelf>;
+  read: (launch: string) => Promise<Reading>;
+  /** Any address a visitor brings. Rejects when it is not an address, or when the chain does not answer. */
+  find: (address: string) => Promise<LaunchCard | NoRecord>;
+  pending: (wallet: string) => Pending | undefined;
+  /** Resolves with a closing sentence. */
+  launch: (order: Order, report: Report) => Promise<{ id: string; closing: string; key: bigint }>;
   /** Absent on a local fork, which brings its own demo wallets. */
   browser?: BrowserWallet;
   /** The button that buys a whole curve, with its price. */
@@ -99,18 +124,4 @@ export interface ChainActions {
   importKey: (text: string) => void;
   /** An earlier launch from this wallet gives a hidden record away. Undefined when that could not be read. */
   launchedBefore: (wallet: string) => boolean | undefined;
-}
-
-export interface Backend {
-  /** What the switch above the form calls it. */
-  name: string;
-  /** Where the token table gets its answers. */
-  source: string;
-  /** What the launch form will do when it is sent. */
-  mode: string;
-  shelf: () => Promise<Shelf>;
-  read: (launch: string) => Promise<Reading>;
-  /** Resolves with a closing sentence. */
-  launch: (order: Order, report: Report) => Promise<{ id: string; closing: string }>;
-  chain?: ChainActions;
 }

@@ -5,23 +5,30 @@ import { once } from "./once.ts";
 import { $ } from "./ui.ts";
 import { drawGate } from "./wallet-view.ts";
 
-function stateOf({ tier }: KeyRow, ready: boolean) {
+/** `what` is the word on the button until it worked. */
+export function copyKey(secret: bigint, what: string) {
+  const button = Object.assign(document.createElement("button"), { type: "button", textContent: what });
+  button.addEventListener("click", () => {
+    navigator.clipboard.writeText(String(secret)).then(
+      () => (button.textContent = "Copied"),
+      () => (button.textContent = "Copy failed"),
+    );
+  });
+  return button;
+}
+
+function stateOf({ tier, used }: KeyRow, ready: boolean) {
   if (!ready) return { label: "Saved key", copy: "Copy a saved key" };
   if (tier) return { label: `Tier ${tier}, ready`, copy: `Copy the tier ${tier} key` };
-  return { label: "Waiting to settle, or used", copy: "Copy the waiting or used key" };
+  if (used) return { label: "Used", copy: "Copy the used key" };
+  return { label: "Ready once its launch sells out and is settled", copy: "Copy the waiting key" };
 }
 
 function drawKey(key: KeyRow, ready: boolean) {
   const item = document.createElement("li");
   const { label, copy } = stateOf(key, ready);
-  const button = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy key" });
+  const button = copyKey(key.secret, "Copy key");
   button.setAttribute("aria-label", copy);
-  button.addEventListener("click", () => {
-    navigator.clipboard.writeText(String(key.secret)).then(
-      () => (button.textContent = "Copied"),
-      () => (button.textContent = "Copy failed"),
-    );
-  });
   const mask = Object.assign(document.createElement("img"), { src: bone, alt: "", width: 34, height: 46 });
   item.append(mask, Object.assign(document.createElement("span"), { textContent: label }), button);
   return item;
@@ -46,8 +53,9 @@ export function startKeys({ reason, importKey, reload }: Hooks) {
         importKey(saved.value.trim());
         saved.value = "";
         saved.ariaInvalid = "false";
-        note.textContent = "Added";
+        note.textContent = "Reading your records";
         await reload();
+        note.innerHTML = 'Added. Now <a href="#launch">launch a token</a> with it';
       },
       (error) => {
         note.textContent = reason(error);

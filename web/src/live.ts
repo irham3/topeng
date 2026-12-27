@@ -1,13 +1,14 @@
 /** The token table and launch form against real contracts: a local fork, or BSC testnet once deployed. */
-import { BaseError, ContractFunctionRevertedError, formatEther, InsufficientFundsError, UserRejectedRequestError, type Address } from "viem";
-import type { Backend, Order, Report } from "./backend.ts";
+import { BaseError, ContractFunctionRevertedError, formatEther, getAddress, InsufficientFundsError, isAddress, UserRejectedRequestError, type Address } from "viem";
+import type { Backend, LaunchCard, Order, Report } from "./backend.ts";
 import { createChain, localWallets, type HeldRecord, type Wallet } from "./chain.ts";
 import { isLocal, type Deployment } from "./deployment.ts";
+import { dropUnfinished, loadUnfinished, saveUnfinished } from "./draft.ts";
 import { loadKeys, saveKey } from "./keys.ts";
 import type { History } from "./lib/history.ts";
 import { savedHistory } from "./lib/public.ts";
 import { innerOf, newSecret } from "./lib/record.ts";
-import { tokenUrl } from "./testnet-run.ts";
+import { addressUrl, tokenUrl } from "./testnet-run.ts";
 import { lockText, short } from "./ui.ts";
 import { checkWallet, leaveWallet, watchWallet } from "./wallet.ts";
 
@@ -56,9 +57,9 @@ export function live(deployment: Deployment, open: boolean): Backend {
   const chain = createChain(deployment, local ? {} : { saved: collected, complete: !open });
   let wallets: Wallet[] = local ? localWallets() : [];
   let held: HeldRecord[] = [];
-  let creators: Set<string> | undefined;
-  /** A token whose record was never attached. The next try finishes it instead of creating another. */
-  let unfinished: { order: string; token: Address; next: bigint } | undefined;
+  /** Saved for a launch that was refused before its token existed. The next try takes it. */
+  let spare: bigint | undefined;
+  let creators: ReadonlyMap<Address, Address> | undefined;
   if (local && deployment.demoKey) saveKey(BigInt(deployment.demoKey));
 
   const walletAt = (address: string): Wallet => {
@@ -66,6 +67,13 @@ export function live(deployment: Deployment, open: boolean): Backend {
     if (!wallet) throw new Error("Connect a wallet first.");
     return wallet;
   };
+
+  const card = async ({ token, tier }: { token: Address; tier: number }): Promise<LaunchCard> => ({
+    id: token,
+    ...(await chain.nameOf(token)),
+    tier,
+    url: local ? undefined : tokenUrl(token),
+  });
 
   async function launch(order: Order, report: Report) {
     const creator = walletAt(order.wallet);
@@ -78,15 +86,20 @@ export function live(deployment: Deployment, open: boolean): Backend {
     // Checked before anything is created, so a list that is behind cannot strand a token.
     if (record) await chain.leaves();
 
-    const same = JSON.stringify([order.wallet, order.name, order.symbol]);
-    if (unfinished?.order !== same) {
+    let unfinished = loadUnfinished();
+    const same = unfinished?.wallet === order.wallet && unfinished.name === order.name && unfinished.symbol === order.symbol;
+    if (!unfinished || !same) {
       // Saved before anything is sent, so a closed tab cannot lose the next record.
-      const next = newSecret();
+      const next = (spare ??= newSecret());
       saveKey(next);
       report(0, "now", "Waiting for the network");
-      unfinished = { order: same, token: await chain.createToken(creator, order.name, order.symbol), next };
+      const token = await chain.createToken(creator, order.name, order.symbol);
+      unfinished = { wallet: order.wallet, name: order.name, symbol: order.symbol, token, next: String(next) };
+      saveUnfinished(unfinished);
+      spare = undefined;
     }
-    const { token, next } = unfinished;
+    const { token } = unfinished;
+    const next = BigInt(unfinished.next);
     report(0, "done", short(token));
 
     if (record) {
@@ -111,41 +124,48 @@ export function live(deployment: Deployment, open: boolean): Backend {
       await chain.attachFresh(creator, token, innerOf(next));
       report(2, "done", "Buys are open");
     }
-    unfinished = undefined;
+    dropUnfinished();
     return {
       id: token as string,
+      key: next,
       closing: record
-        ? `${order.name} is open for buyers and shows tier ${record.tier}. Which record it was stays hidden.`
-        : `${order.name} is open for buyers. Sell out its curve to earn tier 1. You can buy it yourself under Check a token.`,
+        ? `${order.name} is open for buyers and shows tier ${record.tier}. Which record it was stays hidden`
+        : `${order.name} is open for buyers. Sell out its curve to earn tier 1. You can buy it yourself to try`,
     };
   }
 
   return {
-    name: "My wallet",
     source: local
       ? "Every launch on this local fork of BSC testnet, read from the chain"
-      : `The newest launches on BSC testnet, up to ${NEWEST}. We deployed the OpenFour contracts there ourselves, and the tokens have no value`,
+      : "The newest launches on BSC testnet. Tier 1 means one sold-out launch, tier 2 means two. The tokens have no value",
     mode: local
       ? "Live on a local fork of BSC testnet. The button sends real transactions to it"
-      : "This creates a token on BSC testnet from your own wallet. It has no value",
+      : open
+        ? "This creates a token on BSC testnet from your own wallet. It has no value, and your own share stays locked for 3 days"
+        : "Launches are not open yet, because the service that signs them is off. You can already connect a wallet and prepare one",
 
     async shelf() {
       const secrets = loadKeys();
-      const [launches, records, known] = await Promise.all([
-        chain.tokens(NEWEST),
+      const [launches, records, isUsed, known] = await Promise.all([
+        chain.tokens(),
         chain.held(secrets),
+        chain.isUsed(),
         chain.creators().catch(() => undefined),
       ]);
       held = records;
       creators = known;
+      const unfinished = loadUnfinished();
+      if (unfinished && launches.some(({ token }) => token === unfinished.token)) dropUnfinished();
+      const isYours = ({ token }: { token: Address }) => wallets.some(({ address }) => address === known?.get(token));
+      const shown = launches.filter((launch, i) => i < NEWEST || isYours(launch));
       return {
         wallets: wallets.map((w) => ({ value: w.address, label: w.label })),
         records: [
-          ...held.map((r, i) => ({ value: String(i), label: `Tier ${r.tier}`, note: "Key in this browser" })),
+          ...held.map((r, i) => ({ value: String(i), label: `Tier ${r.tier}`, note: `${r.tier} sold-out ${r.tier === 1 ? "launch" : "launches"}` })),
           { value: "none", label: "None", note: "Start a first record" },
         ],
-        launches: launches.map(({ token, name, symbol, tier }) => ({ id: token, name, symbol, tier, url: local ? undefined : tokenUrl(token) })),
-        keys: secrets.map((secret) => ({ secret, tier: held.find((r) => r.secret === secret)?.tier })),
+        launches: await Promise.all(shown.map(async (launch) => ({ ...(await card(launch)), yours: isYours(launch) }))),
+        keys: secrets.map((secret) => ({ secret, tier: held.find((r) => r.secret === secret)?.tier, used: isUsed(secret) })),
       };
     },
 
@@ -154,28 +174,42 @@ export function live(deployment: Deployment, open: boolean): Backend {
       return { ...rest, lock: lockText(lockedFor) };
     },
 
+    async find(address) {
+      if (!isAddress(address, { strict: false })) throw new Error("That is not a token address. It starts with 0x and has 42 characters");
+      const token = getAddress(address.toLowerCase());
+      const tier = await chain.tierOf(token);
+      if (tier !== undefined) return card({ token, tier });
+      const why = (await chain.hasCode(token))
+        ? "This address was not launched with Topeng, or its creator has not finished the launch. Its creator has proven nothing here"
+        : "There is no token at this address on BSC testnet. Check the address, and whether the token is on another network";
+      return { id: token, why, url: local ? undefined : addressUrl(token) };
+    },
+
+    pending(wallet) {
+      const unfinished = loadUnfinished();
+      return unfinished?.wallet === wallet ? unfinished : undefined;
+    },
+
     launch,
 
-    chain: {
-      ...(!local && {
-        browser: {
-          async standing() {
-            const { wallet, ...standing } = await checkWallet(chain);
-            wallets = wallet ? [wallet] : [];
-            return standing;
-          },
-          disconnect: leaveWallet,
-          watch: watchWallet,
+    ...(!local && {
+      browser: {
+        async standing() {
+          const { wallet, ...standing } = await checkWallet(chain, open);
+          wallets = wallet ? [wallet] : [];
+          return standing;
         },
-      }),
-      buyLabel: local ? "Buy the whole curve" : `Buy the whole curve, about ${formatEther(BigInt(deployment.minRaise))} tBNB`,
-      buy: (token, wallet) => chain.buy(walletAt(wallet), token as Address),
-      settle: (token, wallet) => chain.settle(walletAt(wallet), token as Address),
-      launchedBefore: (wallet) => creators?.has(wallet),
-      importKey(text) {
-        if (!/^\d{20,80}$/.test(text)) throw new Error("A record key is a long number.");
-        saveKey(BigInt(text));
+        disconnect: leaveWallet,
+        watch: watchWallet,
       },
+    }),
+    buyLabel: local ? "Buy the whole curve" : `Buy the whole curve, about ${formatEther(BigInt(deployment.minRaise))} tBNB`,
+    buy: (token, wallet) => chain.buy(walletAt(wallet), token as Address),
+    settle: (token, wallet) => chain.settle(walletAt(wallet), token as Address),
+    launchedBefore: (wallet) => (creators ? [...creators.values()].some((creator) => creator === wallet) : undefined),
+    importKey(text) {
+      if (!/^\d{20,80}$/.test(text)) throw new Error("A record key is a long number.");
+      saveKey(BigInt(text));
     },
   };
 }

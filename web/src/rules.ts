@@ -1,68 +1,21 @@
-/** What the contracts refuse, and what they cannot help with. */
+/** What a proof cannot hide. */
 import { animate } from "motion";
 import { calm } from "./env.ts";
 import bone from "./img/bone.webp";
-import { run, sent } from "./testnet-run.ts";
-import { $, arrive, choose, EASE, number, say, short, tick } from "./ui.ts";
-
-/** In the order of `run.refusals`. */
-const ATTEMPTS = [
-  {
-    title: "Buy before the creator shows a record",
-    aim: "Snipe the token in its first block",
-    call: "core.buyByBudget(arjuna, …)",
-    answer: "Nobody can buy yet. The trade module keeps the curve shut until the creator attaches a record or starts a first one",
-  },
-  {
-    title: "Show the same record twice",
-    aim: "One good launch, reused on many tokens",
-    call: "registry.attachProven(srikandi, …)",
-    answer: "The marker from the first use is already stored. One record backs one open launch at a time",
-  },
-  {
-    title: "Prove a tier that only you are in",
-    aim: "Tier 2 had a single record",
-    call: "registry.attachProven(srikandi, …)",
-    answer: "A crowd of one hides nobody, so the registry asks for at least 3 unused records at a tier",
-  },
-];
-
-export function startCheats() {
-  const tries = $("#tries");
-  const answer = $("#term");
-  tries.innerHTML = ATTEMPTS.map(
-    ({ title, aim }, i) => `<button type="button" aria-pressed="${!i}"><b>${title}</b><span>${aim}</span></button>`,
-  ).join("");
-  const buttons = [...tries.children];
-  const show = (i: number) => {
-    const { what, reason } = run.refusals[i]!;
-    const { gas, hash, url } = sent(what);
-    answer.innerHTML =
-      `<div class="c">$ send ${ATTEMPTS[i]!.call}</div><div class="c">BSC testnet, chain ${run.chainId}</div><div class="err">Refused</div>` +
-      `<p class="w">${ATTEMPTS[i]!.answer}</p>` +
-      `<div class="t"><span>${reason}</span><span>${number(gas)} gas</span><a href="${url}" target="_blank" rel="noopener">${short(hash)}</a></div>`;
-  };
-  buttons.forEach((button, i) =>
-    button.addEventListener("click", () => {
-      choose(buttons, button);
-      show(i);
-      arrive(answer.children, { x: -14 });
-    }),
-  );
-  show(0);
-}
+import { run } from "./testnet-run.ts";
+import { $, EASE, say, tick } from "./ui.ts";
 
 const HABITS = [
   {
-    habit: "I paid for the new wallet from my old one",
+    habit: "Paid for it from my old wallet",
     verdict: "Linked",
-    why: "A transfer between the two wallets is public. The proof cannot hide it",
+    why: "That transfer is public",
   },
-  { habit: "I reused a name, artwork or social account", verdict: "Linked", why: "Buyers can match those without reading the chain" },
+  { habit: "Reused a name or artwork", verdict: "Linked", why: "Buyers can match those" },
   {
-    habit: "I launched right after my last one sold out",
+    habit: "Launched right after a sell-out",
     verdict: "Narrower",
-    why: "The newest record at the tier becomes the likely one, so the others hide you less",
+    why: "The newest record is the likely one",
   },
 ];
 const MOST = 24;
@@ -73,7 +26,7 @@ function verdict(crowd: number, habit?: (typeof HABITS)[number]): [string, strin
   if (habit) return [habit.verdict, habit.why];
   return [
     `1 in ${crowd}`,
-    `A buyer's best guess at your record${crowd === 3 ? ". This is the size our testnet launch had" : ", if the others belong to other people"}`,
+    `A buyer's best guess, if the other records belong to other people`,
   ];
 }
 

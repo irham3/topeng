@@ -16,7 +16,7 @@ interface Step {
 const STEPS: Step[] = [
   {
     title: "Three launches sell out",
-    text: "Barong, Rangda and Gecul sold out. Topeng gave each creator a tier 1 record, and the three records look the same",
+    text: "Each creator gets a tier 1 record. All three look the same",
     rows: [
       ["Barong, tier 1 record", "Barong: settle"],
       ["Rangda, tier 1 record", "Rangda: settle"],
@@ -25,7 +25,7 @@ const STEPS: Step[] = [
   },
   {
     title: "You prove you hold one",
-    text: "Your browser makes a proof that one of the three is yours. It says the tier and does not say which. Until it is attached, nobody can buy",
+    text: "Your browser proves that one is yours, and does not say which",
     plate: ["One of these three is mine", `Proof of ${number(run.proof.bytes)} bytes`],
     rows: [
       ["Arjuna created", "Arjuna: create"],
@@ -34,13 +34,13 @@ const STEPS: Step[] = [
   },
   {
     title: "Buyers see the proof",
-    text: "The proof lands on Arjuna, launched from a new wallet. Buyers read tier 1, proven, and buying opens",
+    text: "Arjuna shows tier 1 from a new wallet, and buying opens",
     plate: ["Arjuna, tier 1 proven", "Buying is open"],
     rows: [["Tier 1 proof accepted", "Arjuna: attach the proof"]],
   },
   {
     title: "The record grows",
-    text: "Arjuna sold out too, so its creator gets a tier 2 record. The old one is used up and cannot be shown again",
+    text: "Arjuna sold out too, so the next record is tier 2. The old one is used up",
     plate: ["Next record, tier 2", "Ready for another launch"],
     rows: [
       ["Arjuna sold out", "Arjuna: buy the whole curve"],

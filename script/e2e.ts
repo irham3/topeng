@@ -2,7 +2,7 @@
  * The whole flow on the local fork, through the same code the page uses: launch, proof, buy, settle.
  * Run after `npm run chain` and `npm run demo`. Writes the recorded run to the path given as argument.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import { createPublicClient, decodeFunctionData, http, type Hex } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
@@ -13,8 +13,12 @@ import { coreAbi, createDigest, recordsAbi } from "../web/src/lib/openfour.ts";
 import { proveRecord } from "../web/src/lib/prove.ts";
 import { innerOf, newSecret } from "../web/src/lib/record.ts";
 
-const deployment = JSON.parse(readFileSync("web/public/deployment.json", "utf8")) as Deployment;
-if (!deployment.demoKey) throw new Error("Run `npm run demo` first.");
+const DEPLOYMENT = "web/public/deployment.json";
+const deployment = existsSync(DEPLOYMENT) ? (JSON.parse(readFileSync(DEPLOYMENT, "utf8")) as Deployment) : undefined;
+if (!deployment?.demoKey) {
+  console.error("Run `npm run demo` first.");
+  process.exit(1);
+}
 const client = createPublicClient({ transport: http(deployment.rpcUrl) });
 const signer = mnemonicToAccount("test test test test test test test test test test test junk", { addressIndex: 9 });
 

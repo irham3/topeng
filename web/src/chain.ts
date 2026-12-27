@@ -3,6 +3,7 @@ import {
   createPublicClient,
   createWalletClient,
   custom,
+  fallback,
   http,
   type Account,
   type Address,
@@ -62,7 +63,16 @@ export interface Source {
 }
 
 export function createChain(deployment: Deployment, { saved, complete = false }: Source = {}) {
-  const transport = http(deployment.rpcUrl, { timeout: 120_000 });
+  const publicRpcs = bscTestnet.rpcUrls.default.http;
+  // Visitors get the next public RPC instead of a long wait. A fork has only itself, and reads from a slow archive.
+  const transport =
+    deployment.rpcUrl === publicRpcs[0]
+      ? fallback(
+          publicRpcs.map((url) => http(url, { timeout: 5_000, retryCount: 0 })),
+          // An RPC that does not answer moves to the back. Speed alone changes nothing.
+          { rank: { interval: 60_000, sampleCount: 3, timeout: 3_000, weights: { latency: 0, stability: 1 } } },
+        )
+      : http(deployment.rpcUrl, { timeout: 120_000 });
   const client = createPublicClient({ chain: bscTestnet, transport });
   /** Twice the raise: the curve takes a little under one raise, and leaves the rest as WBNB. */
   const budget = BigInt(deployment.minRaise) * 2n;
@@ -108,26 +118,30 @@ export function createChain(deployment: Deployment, { saved, complete = false }:
     gasPrice: () => client.getGasPrice(),
     budget,
 
-    /** The newest launches first. */
-    async tokens(count: number): Promise<{ token: Address; name: string; symbol: string; tier: number }[]> {
-      const { tokens } = await history();
-      return Promise.all(
-        tokens
-          .slice(-count)
-          .reverse()
-          .map(async ({ token, tier }) => {
-            const read = { address: token, abi: tokenAbi } as const;
-            const [name, symbol] = await Promise.all([
-              client.readContract({ ...read, functionName: "name" }),
-              client.readContract({ ...read, functionName: "symbol" }),
-            ]);
-            return { token, name, symbol, tier };
-          }),
-      );
+    /** Every launch, the newest first. */
+    async tokens(): Promise<History["tokens"]> {
+      return [...(await history()).tokens].reverse();
     },
 
+    async nameOf(token: Address): Promise<{ name: string; symbol: string }> {
+      const read = { address: token, abi: tokenAbi } as const;
+      const [name, symbol] = await Promise.all([
+        client.readContract({ ...read, functionName: "name" }),
+        client.readContract({ ...read, functionName: "symbol" }),
+      ]);
+      return { name, symbol };
+    },
+
+    /** The tier shown on a token, or undefined when the registry does not know it. */
+    async tierOf(token: Address): Promise<number | undefined> {
+      const [, attachedAt, tier] = await client.readContract({ ...records, functionName: "launches", args: [token] });
+      return attachedAt ? tier : undefined;
+    },
+
+    hasCode: async (address: Address) => Boolean(await client.getCode({ address })),
+
     /** Everyone who launched here. All creators are read, so the RPC does not learn whose wallet is being checked. */
-    async creators(): Promise<Set<Address>> {
+    async creators(): Promise<ReadonlyMap<Address, Address>> {
       const { block, tokens } = await history();
       // A list that stops early would clear a wallet it never looked at.
       if (block < Number(await client.getBlockNumber({ cacheTime: 0 })) - UNSETTLED) throw new Error("The list of launches is behind the chain.");
@@ -139,7 +153,7 @@ export function createChain(deployment: Deployment, { saved, complete = false }:
           }),
         );
       }
-      return new Set(creatorOf.values());
+      return creatorOf;
     },
 
     async unused(tier: number): Promise<number> {
@@ -154,11 +168,9 @@ export function createChain(deployment: Deployment, { saved, complete = false }:
         client.getBlock(),
         client.readContract({ ...records, functionName: "SETTLE_DEADLINE" }),
       ]);
-      const unused = await client.readContract({ ...records, functionName: "unusedRecords", args: [BigInt(tier)] });
       return {
         tier,
         settled,
-        unused: Number(unused),
         graduated: phase === PHASE_MIGRATED,
         expired: phase !== PHASE_MIGRATED && block.timestamp >= attachedAt + deadline,
         lockedFor: Number(lockedUntil - block.timestamp),
@@ -179,6 +191,12 @@ export function createChain(deployment: Deployment, { saved, complete = false }:
         if (match && !spent.includes(nullifierOf(secret).toString())) found.push({ secret, tier: match.tier });
       }
       return found;
+    },
+
+    /** Matched in this browser, like the records above. */
+    async isUsed(): Promise<(secret: bigint) => boolean> {
+      const spent = new Set((await history()).spent);
+      return (secret) => spent.has(nullifierOf(secret).toString());
     },
 
     async createToken(wallet: Wallet, name: string, symbol: string): Promise<Address> {

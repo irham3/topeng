@@ -44,14 +44,14 @@ const VIEWS: Record<Origin, View> = {
   },
   topeng: {
     verdict: "One sold-out launch, proven",
-    because: "Which one stays hidden. It could be any of three",
+    because: "It could be any of three",
     facts: [
       ["Track record", '<span class="proof">Tier 1, proven</span>'],
       ["Earlier launches", `1 of ${NAMES.join(", ")}`],
       ["Creator", CREATOR],
     ],
     source: RUN,
-    keyTitle: "Which record is yours? Pick one",
+    keyTitle: "Pick yours. Buyers see no change",
     keyNote: "This stays in your browser",
   },
 };
@@ -92,7 +92,7 @@ export function startHero() {
     const buttons = [...pick.children];
     mine = buttons.indexOf(button);
     choose(buttons, button);
-    say(note, `You picked ${NAMES[mine]}. The buyer's page did not change`);
+    say(note, `You picked ${NAMES[mine]}. Buyers still cannot tell`);
     if (!calm) void animate($("#buyer"), { scale: [1, 1.018, 1] }, { duration: 0.45, ease: "easeInOut" });
   });
   for (const input of document.querySelectorAll<HTMLInputElement>("[name=from]")) {

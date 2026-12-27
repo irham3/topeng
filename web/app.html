@@ -53,13 +53,30 @@
 
     <main id="main">
       <h1 class="unseen">Topeng app</h1>
-      <p class="notice wrap" id="notice" role="alert" hidden></p>
+      <div class="notice wrap" id="notice" role="alert" hidden><p id="notice-text"></p><button type="button" id="notice-again">Try again</button></div>
       <section class="check" id="view-check">
         <div class="wrap">
           <div class="split">
-            <h2 tabindex="-1">Check a token before you buy</h2>
-            <p id="source">This table needs JavaScript, because the page reads it from BSC testnet</p>
+            <div>
+              <h2 tabindex="-1">Check a token before you buy</h2>
+              <p>Paste its address to see how many sold-out launches its creator has proven. No wallet needed</p>
+            </div>
+            <form id="token-form" class="ask" novalidate>
+              <label for="token">Token address on BSC testnet</label>
+              <div class="acts">
+                <input id="token" placeholder="0x…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="token-note" /><button
+                  type="submit"
+                  class="btn"
+                  id="token-go"
+                >
+                  Check token
+                </button>
+              </div>
+              <p id="token-note" role="status">No address at hand? Open one of the launches below</p>
+            </form>
           </div>
+          <div class="win missing" id="missing" hidden></div>
+          <div class="read"><p id="source">This table needs JavaScript, because the page reads it from BSC testnet</p><p id="fresh"></p></div>
           <div class="table" id="table">
             <div class="tr th" aria-hidden="true"><span>Token</span><span>Track record</span><span>Curve</span><span>Creator's tokens</span></div>
           </div>
@@ -83,6 +100,7 @@
               <dl id="gets"></dl>
               <p id="prove-text" aria-live="polite">This needs JavaScript</p>
               <button type="button" class="btn" id="prove-go" hidden></button>
+              <p class="next">These records are samples. <a href="#launch">Launch a token</a> to earn one of your own</p>
             </article>
             <div class="eight" id="eight" role="group" aria-label="Eight example records"></div>
           </div>
@@ -101,13 +119,13 @@
           />
           <form class="win order" id="order" novalidate>
             <h2 tabindex="-1">Launch a token</h2>
-            <div class="seg" id="ways" role="group" aria-label="How to try it" hidden></div>
             <p id="mode">This form needs JavaScript</p>
+            <div class="gate last" id="last" tabindex="-1" hidden></div>
             <div class="gate" id="gate" role="status" hidden></div>
             <div id="fields" hidden>
               <div class="two">
-                <label>Token name<input id="name" value="Arjuna" maxlength="32" autocomplete="off" spellcheck="false" /></label
-                ><label>Symbol<input id="symbol" value="ARJ" maxlength="10" autocomplete="off" spellcheck="false" /></label>
+                <label>Token name<input id="name" placeholder="Arjuna" maxlength="32" autocomplete="off" spellcheck="false" /></label
+                ><label>Symbol<input id="symbol" placeholder="ARJ" maxlength="10" autocomplete="off" spellcheck="false" /></label>
               </div>
               <fieldset class="pair">
                 <legend>Launch from</legend>
@@ -116,12 +134,25 @@
               <fieldset class="pair">
                 <legend>Record to show</legend>
                 <div class="choices" id="records"></div>
+                <p class="bring">Sold out a launch before? <a href="#keys">Add its record key</a> to show it here</p>
               </fieldset>
               <p class="advice" id="advice" aria-live="polite"></p>
-              <button type="submit" class="btn big" id="go" disabled>Replay the launch</button>
+              <button type="submit" class="btn big" id="go" disabled>Launch</button>
               <ol class="calls" id="calls"></ol>
             </div>
           </form>
+          <article class="win out" id="example">
+            <header><b>Example: a launch we ran on BSC testnet</b></header>
+            <div class="out-in">
+              <div class="face"><img src="./src/img/red.webp" alt="" width="400" height="547" loading="lazy" /></div>
+              <div>
+                <h3>Arjuna <i>ARJ</i></h3>
+                <p><span class="proof">Tier 1, proven</span></p>
+                <p><a id="example-open" href="#check">See what its buyers saw</a></p>
+              </div>
+            </div>
+            <ul id="example-steps"></ul>
+          </article>
           <article class="win out" id="out" hidden>
             <header><b>Your token, as buyers see it</b></header>
             <div class="out-in">
