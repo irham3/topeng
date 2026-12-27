@@ -14,5 +14,7 @@ test("old links open the same tool in /app, and landing sections stay", () => {
     assert.equal(path, "/app");
     assert.ok(app.includes(`id="view-${view}"`), `${old} has no view`);
   }
+  assert.equal(movedTo("#break"), "/docs#refused");
+  assert.ok(page("docs.html").includes('id="refused"'));
   for (const [, section] of landing.matchAll(/<a href="(#[a-z]+)"/g)) assert.equal(movedTo(section!), undefined);
 });

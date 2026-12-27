@@ -48,7 +48,7 @@ export function drawBar({ account, gate }: Standing, { done, disconnect, failed 
     const connect =
       gate && typeof gate.act !== "string"
         ? stepButton(gate.label, gate.act, done, failed)
-        : Object.assign(document.createElement("a"), { className: "btn", href: "#keys", textContent: "Connect wallet" });
+        : Object.assign(document.createElement("a"), { className: "btn", href: "#launch", textContent: "Connect wallet" });
     return bar.replaceChildren(connect);
   }
   const facts = document.createElement("p");

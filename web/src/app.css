@@ -76,6 +76,105 @@
   color: var(--white);
 }
 
+.notice {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.notice[hidden] {
+  display: none;
+}
+.notice button,
+.link {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.ask label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  font-size: 16px;
+}
+.ask input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 13px;
+  border: 1px solid #8b857b;
+  border-radius: 8px;
+  background: #fff;
+  font: 400 15px var(--mono);
+}
+.ask .acts {
+  flex-wrap: nowrap;
+}
+.ask .btn {
+  height: 48px;
+  flex: none;
+}
+.ask > p {
+  min-height: 1.5em;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.app .check .split {
+  align-items: start;
+}
+.app .check .split > div > p {
+  margin-top: 12px;
+}
+.read {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px 32px;
+  margin-top: 26px;
+  padding-top: 4px;
+  color: var(--mid);
+  font-size: 16px;
+}
+#fresh {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.row em {
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--white);
+  font: 500 14px/1.5 var(--sans);
+  letter-spacing: 0;
+}
+/* The example is not the visitor's token, so it stays out of the place where theirs appears */
+.launch #example {
+  position: static;
+  grid-column: 2;
+  width: auto;
+  margin-top: 10px;
+  align-self: start;
+}
+#example-steps {
+  padding: 0 16px 14px;
+}
+#example-steps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+  font-size: 16px;
+}
+#example-steps a {
+  color: var(--mid);
+  font: 400 13px/1.8 var(--mono);
+}
+.gets > .next {
+  min-height: 0;
+  padding-top: 0;
+  font-size: 16px;
+}
+
 /* The work starts right under the header */
 .app .check,
 .app .prove,
@@ -102,13 +201,6 @@
 }
 .app .out {
   bottom: 56px;
-}
-.order .gate {
-  min-height: 150px;
-  align-content: center;
-}
-.order[data-step="launch"] .gate {
-  min-height: 0;
 }
 .keybox .gate {
   margin-top: 0;
@@ -241,6 +333,13 @@
   .wallet:has(.btn) p {
     display: none;
   }
+  .read {
+    display: block;
+  }
+  .launch #example {
+    grid-column: 1;
+    width: 100%;
+  }
   .app .check,
   .app .prove,
   .app .keybox {
@@ -253,4 +352,23 @@
     width: 170px;
     margin: 20px auto -190px;
   }
+}
+
+.bring {
+  margin-top: 8px;
+  color: var(--mid);
+  font-size: 15px;
+}
+
+.missing {
+  margin-top: 26px;
+  padding: 24px 28px;
+}
+.missing h3 {
+  font-size: 26px;
+}
+.missing p {
+  margin: 8px 0 14px;
+  max-width: 62ch;
+  color: var(--mid);
 }

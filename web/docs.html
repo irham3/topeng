@@ -35,7 +35,7 @@
           >Topeng</a
         >
         <nav aria-label="On this page">
-          <a href="#launch">Launch</a><a href="#read">Read a tier</a><a href="#public">What stays public</a><a href="#limits">Limits</a>
+          <a href="#launch">Launch</a><a href="#read">Read a tier</a><a href="#public">What stays public</a><a href="#contracts">Contracts</a><a href="#limits">Limits</a>
         </nav>
         <a class="btn" href="/app">Open the app</a>
       </div>
@@ -57,7 +57,7 @@
           <ol>
             <li>
               <b>Connect a new wallet</b>
-              <p>Open <a href="/app#launch">Launch</a> in the app and press "Connect wallet". The app adds BSC testnet to your wallet for you. Disconnect is at the top of every view</p>
+              <p>Open <a href="/app#launch">Launch</a> in the app and press "Connect wallet". A second button switches your wallet to BSC testnet. Disconnect is at the top of every view</p>
             </li>
             <li>
               <b>Get test BNB</b>
@@ -73,7 +73,7 @@
             <li>
               <b>Sell out the curve, then settle</b>
               <p>
-                Open your token under <a href="/app#check">Check a token</a>. You can buy the whole curve yourself for practice, which says nothing about demand.
+                The curve is the first sale, where each buy raises the price. Open your token under <a href="/app#check">Check a token</a>. You can buy the whole curve yourself for practice, which says nothing about demand.
                 Settling turns it into a tier 1 record
               </p>
             </li>
@@ -125,6 +125,31 @@ console.log(tier); // 1</code></pre>
             <div><dt>Your record key</dt><dd>Only in your browser</dd></div>
             <div><dt>Your IP address next to your wallet</dt><dd>Seen by our host and the RPC, which could link two launches</dd></div>
           </dl>
+        </div>
+      </section>
+
+      <section id="refused">
+        <h2>What the contracts refuse</h2>
+        <div>
+          <p>We sent these three moves to BSC testnet. Each one was refused</p>
+          <dl>
+            <div><dt>Buy before the creator shows a record. The trade module keeps the sale shut until a record is attached</dt><dd><a href="https://testnet.bscscan.com/tx/0x93b8cb6876a6198ac4026f4db28a17526e5dc21a3200b07d30e3268f42880bbc">Refused, 0x93b8…0bbc</a></dd></div>
+            <div><dt>Show the same record twice. The one-time marker is already stored</dt><dd><a href="https://testnet.bscscan.com/tx/0x64cad572a0c73e573473902f95c91e99bc5f8077a897c27c0b7524ddb5461961">Refused, 0x64ca…1961</a></dd></div>
+            <div><dt>Prove a tier that has a single record. A crowd of one hides nobody, so the registry asks for 3</dt><dd><a href="https://testnet.bscscan.com/tx/0x35cc82018214d05c2c1de75b6455756dd296a1463ad5980bb1669de7f4058111">Refused, 0x35cc…8111</a></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="contracts">
+        <h2>Contracts on BSC testnet</h2>
+        <div>
+          <dl>
+            <div><dt>Records and proofs</dt><dd><a href="https://testnet.bscscan.com/address/0x460990aEDFA1d86C9caCecF152729573446e64Ce">0x4609…64Ce</a></dd></div>
+            <div><dt>Trade module</dt><dd><a href="https://testnet.bscscan.com/address/0x8c2A131295b0b8c2429fBBB8997bE02b42a04F63">0x8c2A…4F63</a></dd></div>
+            <div><dt>Token</dt><dd><a href="https://testnet.bscscan.com/address/0xf258bfFeAA3D5C099ae5180800Cc172896Ee2cF5">0xf258…2cF5</a></dd></div>
+            <div><dt>Proof verifier</dt><dd><a href="https://testnet.bscscan.com/address/0x08992ABEE439A9a850D0e32e20fE8b93578cc33f">0x0899…c33f</a></dd></div>
+          </dl>
+          <p>We deployed the OpenFour set there ourselves, from the implementations OpenFour published</p>
         </div>
       </section>
 
