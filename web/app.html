@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Check a token before you buy, Topeng</title>
+    <meta
+      name="description"
+      content="See what a token's creator proved, make a sample proof in your browser, or launch on BSC testnet from a new wallet and keep your record."
+    />
+    <meta name="theme-color" content="#e4e1db" />
+    <link rel="canonical" href="https://topeng-app.pages.dev/app" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://topeng-app.pages.dev/app" />
+    <meta property="og:title" content="The Topeng app: check a token, or launch with a record" />
+    <meta property="og:description" content="Check a token and make a sample proof without a wallet. Everything runs on BSC testnet." />
+    <meta property="og:image" content="https://topeng-app.pages.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A carved mask, half bare bone and half red lacquer, next to what buyers see: one sold-out launch, proven"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="app">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><svg viewBox="0 0 256 256" aria-hidden="true">
+            <path
+              fill="#a4160d"
+              fill-rule="evenodd"
+              d="M136 24C198 28 230 64 230 122C230 186 188 236 136 240ZM152 118C164 101 194 101 206 118C192 129 166 129 152 118Z"
+            />
+            <path
+              fill="#1c1a18"
+              fill-rule="evenodd"
+              d="M120 24C58 28 26 64 26 122C26 186 68 236 120 240ZM50 118C62 101 92 101 104 118C90 129 64 129 50 118Z"
+            /></svg
+          >Topeng</a
+        >
+        <nav aria-label="App" id="views">
+          <a href="#check"><span>Check a token</span><span>Check</span></a><a href="#prove"><span>Sample proof</span><span>Proof</span></a
+          ><a href="#launch"><span>Launch</span><span>Launch</span></a><a href="#keys"><span>Record keys</span><span>Keys</span></a>
+        </nav>
+        <div class="wallet" id="wallet" role="group" aria-label="Wallet" aria-busy="true"></div>
+      </div>
+    </header>
+
+    <main id="main">
+      <h1 class="unseen">Topeng app</h1>
+      <p class="notice wrap" id="notice" role="alert" hidden></p>
+      <section class="check" id="view-check">
+        <div class="wrap">
+          <div class="split">
+            <h2 tabindex="-1">Check a token before you buy</h2>
+            <p id="source">This table needs JavaScript, because the page reads it from BSC testnet</p>
+          </div>
+          <div class="table" id="table">
+            <div class="tr th" aria-hidden="true"><span>Token</span><span>Track record</span><span>Curve</span><span>Creator's tokens</span></div>
+          </div>
+          <p class="fine">
+            A tier counts launches that sold out. A creator can buy their own curve from other wallets, so a tier does not prove real demand
+          </p>
+        </div>
+      </section>
+
+      <section class="prove" id="view-prove" hidden>
+        <div class="wrap">
+          <div class="split">
+            <h2 tabindex="-1">Make a real proof with sample records</h2>
+            <p>
+              Pick the record that is yours, then prove you hold one of the eight without saying which. No wallet is needed and nothing is sent
+            </p>
+          </div>
+          <div class="prove-in">
+            <article class="win gets">
+              <header><b>What a buyer receives</b></header>
+              <dl id="gets"></dl>
+              <p id="prove-text" aria-live="polite">This needs JavaScript</p>
+              <button type="button" class="btn" id="prove-go" hidden></button>
+            </article>
+            <div class="eight" id="eight" role="group" aria-label="Eight example records"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="launch" id="view-launch" hidden>
+        <div class="wrap launch-in">
+          <img
+            class="bust"
+            src="./src/img/bust.webp"
+            alt="A mask, half bare bone and half red lacquer, worn by a dark stone head"
+            width="700"
+            height="1484"
+            loading="lazy"
+          />
+          <form class="win order" id="order" novalidate>
+            <h2 tabindex="-1">Launch a token</h2>
+            <div class="seg" id="ways" role="group" aria-label="How to try it" hidden></div>
+            <p id="mode">This form needs JavaScript</p>
+            <div class="gate" id="gate" role="status" hidden></div>
+            <div id="fields" hidden>
+              <div class="two">
+                <label>Token name<input id="name" value="Arjuna" maxlength="32" autocomplete="off" spellcheck="false" /></label
+                ><label>Symbol<input id="symbol" value="ARJ" maxlength="10" autocomplete="off" spellcheck="false" /></label>
+              </div>
+              <fieldset class="pair">
+                <legend>Launch from</legend>
+                <div class="choices" id="wallets"></div>
+              </fieldset>
+              <fieldset class="pair">
+                <legend>Record to show</legend>
+                <div class="choices" id="records"></div>
+              </fieldset>
+              <p class="advice" id="advice" aria-live="polite"></p>
+              <button type="submit" class="btn big" id="go" disabled>Replay the launch</button>
+              <ol class="calls" id="calls"></ol>
+            </div>
+          </form>
+          <article class="win out" id="out" hidden>
+            <header><b>Your token, as buyers see it</b></header>
+            <div class="out-in">
+              <div class="face">
+                <img src="./src/img/bone.webp" alt="" width="400" height="547" loading="lazy" /><img
+                  class="coat"
+                  src="./src/img/red.webp"
+                  alt=""
+                  width="400"
+                  height="547"
+                  loading="lazy"
+                />
+              </div>
+              <div>
+                <h3 id="out-name"></h3>
+                <p id="out-rec"></p>
+                <p id="out-buy"></p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="keybox" id="view-keys" hidden>
+        <div class="wrap">
+          <div>
+            <h2 tabindex="-1">Your record keys</h2>
+            <p>A key is the only way to use a record. It stays in this browser and belongs to no wallet, so keep a copy somewhere safe</p>
+          </div>
+          <div>
+            <div class="gate" id="keys-gate" role="status" hidden></div>
+            <ul id="keys"></ul>
+            <form id="import-form" novalidate hidden>
+              <label for="import-key">Add a saved key</label>
+              <div class="acts">
+                <input id="import-key" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="import-note" /><button
+                  type="submit"
+                  class="btn"
+                  id="import"
+                >
+                  Add key
+                </button>
+              </div>
+              <p id="import-note" role="status"></p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>A hackathon prototype on BSC testnet. It has tests and no outside audit</p>
+        <p class="links"><a href="/">What Topeng does</a><a href="/docs">Docs</a><a href="https://github.com/irham3/topeng">Source code</a></p>
+      </div>
+    </footer>
+    <script type="module" src="/src/app.ts"></script>
+  </body>
+</html>

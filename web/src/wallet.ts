@@ -1,7 +1,7 @@
 /** The visitor's own browser wallet: finding it, its network, and what it still needs before a launch. */
 import { formatEther, getAddress, numberToHex, type Address, type EIP1193Provider } from "viem";
 
-import type { Gate } from "./backend.ts";
+import type { Gate, Standing } from "./backend.ts";
 import type { Wallet } from "./chain.ts";
 import { bscTestnet } from "./lib/chain-config.ts";
 
@@ -16,6 +16,8 @@ const MORE_FAUCETS = "https://docs.bnbchain.org/bnb-smart-chain/developers/fauce
 /** Gas of a launch, buying its curve and settling, from our testnet run. */
 const LAUNCH_GAS = 7_500_000n;
 const UNKNOWN_CHAIN = 4902;
+/** Set by Disconnect. Not every wallet can take its permission back, so the page remembers to look away. */
+const LEFT = "topeng.disconnected";
 
 const codeOf = (error: unknown): unknown => {
   const { code, data } = (error ?? {}) as { code?: unknown; data?: { originalError?: { code?: unknown } } };
@@ -49,7 +51,7 @@ const walletLink = (): Gate =>
     ? {
         text: "This browser has no wallet. Open the page inside a wallet app",
         label: "Open in MetaMask",
-        act: `https://metamask.app.link/dapp/${location.host}`,
+        act: `https://metamask.app.link/dapp/${location.host}/app`,
       }
     : { text: "This browser has no wallet yet. Install one, then reload this page", label: "Get MetaMask", act: "https://metamask.io/download/" };
 
@@ -61,24 +63,40 @@ export interface Costs {
 }
 
 /** The account in use, and the one thing that stops it from launching, if any. */
-export async function checkWallet(costs: Costs): Promise<{ wallet?: Wallet; gate?: Gate }> {
+export async function checkWallet(costs: Costs): Promise<Standing & { wallet?: Wallet }> {
   const provider = window.ethereum;
   if (!provider) return { gate: walletLink() };
-  const [account] = await provider.request({ method: "eth_accounts" });
-  if (!account) {
-    const act = async () => void (await provider.request({ method: "eth_requestAccounts" }));
-    return { gate: { text: "Connect a wallet that has never launched a token", label: "Connect wallet", act } };
+  const [connected] = localStorage.getItem(LEFT) ? [] : await provider.request({ method: "eth_accounts" });
+  if (!connected) {
+    const act = async () => {
+      await provider.request({ method: "eth_requestAccounts" });
+      localStorage.removeItem(LEFT);
+    };
+    return {
+      gate: {
+        text: "Connect a wallet that has never launched a token",
+        textForKeys: "Connect a wallet to see which keys are ready, or to add a saved one",
+        label: "Connect wallet",
+        act,
+      },
+    };
   }
+  const address = getAddress(connected);
+  const label = `${address.slice(0, 6)}…${address.slice(-4)}`;
   if (Number(await provider.request({ method: "eth_chainId" })) !== bscTestnet.id) {
-    return { gate: { text: "Your wallet is on another network", label: "Switch to BSC testnet", act: () => useTestnet(provider) } };
+    return {
+      account: { label, network: "Another network" },
+      gate: { text: "Your wallet is on another network", label: "Switch to BSC testnet", act: () => useTestnet(provider) },
+    };
   }
-  const address = getAddress(account);
-  const wallet = { label: `${address.slice(0, 6)}…${address.slice(-4)}`, address, signer: address, provider };
+  const wallet = { label, address, signer: address, provider };
   const [balance, gasPrice] = await Promise.all([costs.balance(address), costs.gasPrice()]);
+  const account = { label, network: "BSC testnet", funds: `${Number(Number(formatEther(balance)).toFixed(4))} tBNB` };
   const needed = LAUNCH_GAS * gasPrice + costs.budget;
-  if (balance >= needed) return { wallet };
+  if (balance >= needed) return { account, wallet };
   const amount = Number(formatEther(needed)).toPrecision(1);
   return {
+    account,
     wallet,
     gate: {
       text: `This wallet needs about ${amount} tBNB for fees. The official faucet is free, but asks for 0.002 BNB on BSC mainnet`,
@@ -88,6 +106,11 @@ export async function checkWallet(costs: Costs): Promise<{ wallet?: Wallet; gate
       waiting: true,
     },
   };
+}
+
+export async function leaveWallet(): Promise<void> {
+  localStorage.setItem(LEFT, "1");
+  await window.ethereum?.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] }).catch(() => undefined);
 }
 
 /** Calls back when the visitor changes account or network in the wallet. */

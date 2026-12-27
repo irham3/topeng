@@ -73,5 +73,5 @@ export default defineConfig({
   root: "web",
   plugins: [createSigner(), emptyDeployment()],
   optimizeDeps: { exclude: ["@noir-lang/noirc_abi", "@noir-lang/acvm_js", "@aztec/bb.js"] },
-  build: { target: "esnext", outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 4200, rolldownOptions: { input: ["web/index.html", "web/docs.html", "web/404.html"] } },
+  build: { target: "esnext", outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 4200, rolldownOptions: { input: ["web/index.html", "web/app.html", "web/docs.html", "web/404.html"] } },
 });

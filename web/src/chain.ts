@@ -54,8 +54,14 @@ async function patiently<T>(ask: () => Promise<T>): Promise<T> {
   }
 }
 
-/** `saved` gives the events that were collected earlier. Without it they are read from the first block. */
-export function createChain(deployment: Deployment, saved?: () => Promise<History>) {
+export interface Source {
+  /** Events that were collected earlier. Without them they are read from the first block. */
+  saved?: () => Promise<History>;
+  /** Nobody can launch yet, so the saved events are all there are. */
+  complete?: boolean;
+}
+
+export function createChain(deployment: Deployment, { saved, complete = false }: Source = {}) {
   const transport = http(deployment.rpcUrl, { timeout: 120_000 });
   const client = createPublicClient({ chain: bscTestnet, transport });
   /** Twice the raise: the curve takes a little under one raise, and leaves the rest as WBNB. */
@@ -80,6 +86,7 @@ export function createChain(deployment: Deployment, saved?: () => Promise<Histor
 
   async function history(): Promise<History> {
     kept ??= saved ? await saved() : emptyHistory(deployment.startBlock);
+    if (complete) return kept;
     const latest = Number(await client.getBlockNumber({ cacheTime: 0 }));
     kept = await extendHistory(client, deployment.records, kept, latest - UNSETTLED, REACH);
     return extendHistory(client, deployment.records, kept, latest, REACH);
