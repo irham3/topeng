@@ -26,7 +26,7 @@ async function advance(env: HostEnv, from: History): Promise<History> {
   try {
     return await extendHistory(client, publicDeployment.records, from, to, REACH);
   } catch (error) {
-    console.warn("The default RPC has dropped these events, so the archive is asked", error);
+    console.warn("The default RPC has dropped these events, so the archive is asked:", error instanceof Error ? error.name : "unknown error");
     const archive = createPublicClient({ chain: bscTestnet, transport: http(ARCHIVE_RPC, { retryCount: 0 }) });
     return extendHistory(archive, publicDeployment.records, from, to, REACH);
   }
