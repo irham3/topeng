@@ -7,6 +7,7 @@ import { once } from "./once.ts";
 import { $, arrive, copies, escape, say } from "./ui.ts";
 
 type Tell = (text: string) => void;
+type Fact = "creator" | "curve" | "lock";
 
 const curveState = ({ graduated, settled, expired }: Reading) =>
   graduated ? (settled ? "Sold out" : "Sold out, not settled") : expired ? "Did not sell out in 7 days" : "Open";
@@ -29,7 +30,7 @@ const meaning = (tier: number): [string, string][] =>
   tier
     ? [
         ["What this proves", `The creator sold out ${tier} earlier ${tier === 1 ? "launch" : "launches"} made with Topeng. The contract checked that before anyone could buy`],
-        ["What it does not prove", "Who the creator is, which launches those were, or that the buyers were real people. It says nothing about this token's price"],
+        ["What it does not prove", "Who the creator is, or which launches those were. Creators can buy their own curves, so it does not prove real demand, and it says nothing about price"],
       ]
     : [["What this means", "This is a first launch, or the creator chose not to show a record. The page cannot tell which"]];
 
@@ -53,11 +54,11 @@ function drawRow(card: LaunchCard, id: string) {
     `<div class="more" id="${id}"><div><div class="more-in"><div class="pic"><img src="${mask}" alt="" width="400" height="547" loading="lazy"></div><div class="txt">` +
     `<h3>${proven ? `${card.tier} sold-out ${card.tier === 1 ? "launch" : "launches"} behind this creator` : "No record shown"}</h3>` +
     `<dl class="means">${meaning(card.tier).map(([title, text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join("")}</dl>` +
-    `<dl><div><dt>Curve, the first sale</dt><dd data-fact="curve">Reading</dd></div><div><dt>Creator's tokens</dt><dd data-fact="lock">Reading</dd></div>` +
+    `<dl><div><dt>Creator's wallet</dt><dd data-fact="creator">Reading</dd></div><div><dt>Curve, the first sale</dt><dd data-fact="curve">Reading</dd></div><div><dt>Creator's tokens</dt><dd data-fact="lock">Reading</dd></div>` +
     (card.url ? `<div><dt>Token</dt><dd><a href="${escape(card.url)}" target="_blank" rel="noopener">${short(card.id)} on BscScan</a></dd></div>` : "") +
     `</dl><div class="acts"></div><p class="note" role="status"></p></div></div></div></div>`;
-  const put = (facts: Partial<Record<"curve" | "lock", string>>) => {
-    for (const cell of row.querySelectorAll<HTMLElement>("[data-fact]")) cell.textContent = facts[cell.dataset.fact as "curve"] ?? "Not read";
+  const put = (facts: Partial<Record<Fact, string>>) => {
+    for (const cell of row.querySelectorAll<HTMLElement>("[data-fact]")) cell.textContent = facts[cell.dataset.fact as Fact] ?? "Not read";
   };
   const open = (on: boolean) => {
     $("button", row).setAttribute("aria-expanded", String(on));
@@ -132,7 +133,7 @@ export function startTable(backend: Backend, { reason, changed }: Hooks) {
             try {
               const facts = await backend.read(card.id);
               if (mine !== round) return;
-              put({ curve: curveState(facts), lock: facts.lock });
+              put({ curve: curveState(facts), lock: facts.lock, creator: short(facts.creator) });
               // Buttons stay as they are until something about the launch changes.
               const state = curveState(facts);
               if (seen.get(card.id) !== state) offer(row, card, facts, wallet);

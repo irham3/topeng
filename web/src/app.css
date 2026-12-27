@@ -402,3 +402,11 @@
   min-height: 50px;
   padding-block: 8px;
 }
+#keys button {
+  white-space: nowrap;
+}
+#keys small {
+  display: block;
+  font-size: 14px;
+  color: var(--mid);
+}

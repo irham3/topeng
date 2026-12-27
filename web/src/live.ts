@@ -226,8 +226,9 @@ export function live(deployment: Deployment, open: boolean): Backend {
 
   const walletNote = (address: Address) => {
     const before = launchedBefore(address);
-    if (before === undefined) return "Connected now. Its earlier launches could not be checked";
-    return before ? "Connected now. It launched here before, and buyers can see that" : "Connected now. It has no launches here yet";
+    const now = local ? "" : "Connected now. ";
+    if (before === undefined) return `${now}Its earlier launches could not be checked`;
+    return now + (before ? "It launched here before, and buyers can see that" : "It has no launches here yet");
   };
   const launchedBefore = (wallet: string) => (creators ? [...creators.values()].some((creator) => creator === wallet) : undefined);
 
@@ -257,6 +258,7 @@ export function live(deployment: Deployment, open: boolean): Backend {
       ]);
       held = records;
       creators = known;
+      const crowds = await Promise.all(held.map(({ tier }) => chain.unused(tier)));
       for (const { token } of loadUnfinished()) if (launches.some((launch) => launch.token === token)) dropUnfinished(token);
       await seen();
       const isYours = ({ token }: { token: Address }) => wallets.some(({ address }) => address === known?.get(token));
@@ -264,7 +266,7 @@ export function live(deployment: Deployment, open: boolean): Backend {
       return {
         wallets: wallets.map((w) => ({ value: w.address, label: w.label, note: walletNote(w.address) })),
         records: [
-          ...held.map((r, i) => ({ value: String(i), label: `Tier ${r.tier}`, note: `${r.tier} sold-out ${r.tier === 1 ? "launch" : "launches"}` })),
+          ...held.map((r, i) => ({ value: String(i), label: `Tier ${r.tier}`, note: `${r.tier} sold-out ${r.tier === 1 ? "launch" : "launches"}, one of ${crowds[i]} unused records at this tier` })),
           { value: "none", label: "None", note: "Start a first record" },
         ],
         launches: await Promise.all(shown.map(async (launch) => ({ ...(await card(launch)), yours: isYours(launch) }))),

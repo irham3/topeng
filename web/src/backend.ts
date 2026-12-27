@@ -27,6 +27,8 @@ export interface LaunchCard {
 }
 
 export interface Reading {
+  /** The wallet that launched it. */
+  creator: string;
   graduated: boolean;
   settled: boolean;
   /** Not sold out after the deadline, so its creator may give up on it. */

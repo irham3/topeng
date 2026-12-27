@@ -22,10 +22,13 @@ function stateOf({ tier, used }: KeyRow, ready: boolean) {
 function drawKey(key: KeyRow, ready: boolean) {
   const item = document.createElement("li");
   const { label, copy } = stateOf(key, ready);
+  const ending = `Key ending in ${String(key.secret).slice(-4)}`;
   const button = copyKey(key.secret, "Copy key");
   button.setAttribute("aria-label", copy);
   const mask = Object.assign(document.createElement("img"), { src: bone, alt: "", width: 34, height: 46 });
-  item.append(mask, Object.assign(document.createElement("span"), { textContent: label }), button);
+  const text = Object.assign(document.createElement("span"), { textContent: label });
+  text.append(Object.assign(document.createElement("small"), { textContent: ending }));
+  item.append(mask, text, button);
   return item;
 }
 

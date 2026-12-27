@@ -289,14 +289,16 @@ export function createChain(deployment: Deployment, { saved, savedWillDo = false
     },
 
     async launch(token: Address) {
-      const [[, attachedAt, tier, settled], lockedUntil, phase, block, deadline] = await Promise.all([
+      const [[, attachedAt, tier, settled], lockedUntil, phase, block, deadline, creator] = await Promise.all([
         client.readContract({ ...records, functionName: "launches", args: [token] }),
         client.readContract({ address: token, abi: tokenAbi, functionName: "lockedUntil" }),
         client.readContract({ address: token, abi: tokenAbi, functionName: "tokenPhase" }),
         client.getBlock(),
         client.readContract({ ...records, functionName: "SETTLE_DEADLINE" }),
+        client.readContract({ address: token, abi: tokenAbi, functionName: "creator" }),
       ]);
       return {
+        creator,
         tier,
         settled,
         graduated: phase === PHASE_MIGRATED,

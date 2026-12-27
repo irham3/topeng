@@ -8,6 +8,8 @@ const UNFINISHED = "topeng.unfinished";
 export interface Draft {
   name: string;
   symbol: string;
+  /** The launch button was pressed, and nothing has come of it yet. */
+  started?: boolean;
 }
 
 /** Saved before the wallet is asked. Its address is known by then, so the chain can say later whether it exists. */
@@ -27,7 +29,10 @@ export interface Unfinished extends Draft {
 }
 
 const isDraft = (value: unknown): value is Draft & Record<string, unknown> =>
-  isObject(value) && typeof value["name"] === "string" && typeof value["symbol"] === "string";
+  isObject(value) &&
+  typeof value["name"] === "string" &&
+  typeof value["symbol"] === "string" &&
+  (value["started"] === undefined || typeof value["started"] === "boolean");
 
 const isUnfinished = (value: unknown): value is Unfinished =>
   isDraft(value) &&

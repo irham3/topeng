@@ -74,6 +74,8 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
     const typed = [name.value.trim(), symbol.value.trim()] as const;
     go.textContent = `${backend.pending(picked(wallets), ...typed) ? "Finish launching" : "Launch"} ${typed[0] || "your token"}`;
   };
+  /** The page was closed after the button was pressed, and no token came of it. */
+  let halted = loadDraft()?.started ?? false;
   const refresh = () => {
     const gate = desk?.gate;
     const typed = { name: name.value.trim(), symbol: symbol.value.trim() };
@@ -84,7 +86,8 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
     else if (resumes) advise(`${typed.name} is started, but nobody can buy it before its last step is done. Nothing is paid twice`, true);
     else if (proven() && before) advise("This wallet launched here before, so buyers would link that launch to this one. Switch to a new account in your wallet, and the record comes with you", true);
     else if (proven() && before === undefined) advise("We could not check whether this wallet launched before. If it did, buyers can link the two", true);
-    else if (proven()) advise(`Buyers will see ${tier().toLowerCase()}. They will not see which launches earned it`);
+    else if (proven() && !halted) advise(`Buyers will see ${tier().toLowerCase()}. They will not see which launches earned it`);
+    else if (halted) advise("Your last try stopped before a token was created. Press the button to go on");
     else advise("Buyers will see a creator with no record. Sell out this launch to earn your first one");
     label();
     const fee = desk?.fee;
@@ -116,7 +119,7 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
       text.textContent = `Your last launch: ${last.name} ${last.symbol}. Once it sells out, open it and settle it to earn your next record`;
       return;
     }
-    text.textContent = `${last.name} is open for buyers. Send them the link, and save the new record key, because nobody can restore it`;
+    text.textContent = `${last.name} is open for buyers. Send them the link, and save the record key. It holds the record this launch can earn, and nobody can restore it`;
     const save = copyKey(opened, "Copy record key");
     save.className = "link";
     box.append(save);
@@ -155,6 +158,7 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
   for (const group of [wallets, records]) group.addEventListener("change", restart);
   for (const field of [name, symbol]) {
     field.addEventListener("input", () => {
+      halted = false;
       saveDraft({ name: name.value, symbol: symbol.value });
       restart();
     });
@@ -180,6 +184,8 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
     go.textContent = `Launching ${order.name}`;
     advise("Keep this page open. If it closes, come back with the same wallet and go on from the same step");
     let outcome = "";
+    saveDraft({ name: order.name, symbol: order.symbol, started: true });
+    halted = false;
     void once(
       go,
       async () => {
@@ -189,6 +195,7 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
         preview(true);
         outcome = closing;
         advise(closing);
+        cost.hidden = true;
         await reload(id);
         $("#last").focus({ preventScroll: true });
         $("#order").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
@@ -196,6 +203,7 @@ export function startOrder(backend: Backend, { reason, reload, finished }: Hooks
       (error) => {
         report(reached, "failed", "Stopped here");
         const exists = backend.pending(order.wallet, order.name, order.symbol);
+        saveDraft({ name: order.name, symbol: order.symbol });
         const why = reason(error);
         const untouched = reached || why.includes("Nothing was sent") ? "" : ", and nothing was sent";
         const next = exists
