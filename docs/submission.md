@@ -25,8 +25,8 @@ Four.meme / OpenFour track, BNB Chain Privacy Hackathon. Rubric lines are quoted
 | Codebase | https://github.com/irham3/topeng |
 | App or site | https://topeng-app.pages.dev explains, https://topeng-app.pages.dev/app is the tool. "Check a token" reads any Topeng token on BSC testnet and gives a link to the answer. "Sample proof" needs no wallet. "Launch" works from the visitor's wallet once the create signer is switched on, and says so until then. [Docs](https://topeng-app.pages.dev/docs) |
 | Deployment | [BSC testnet addresses and transactions](../README.md#addresses), on an OpenFour set we deployed ourselves |
-| X post | Not yet published |
-| Video pitch, 2 to 3 minutes | [Published, 2:07](https://youtu.be/Dp3fDfs0eoI) |
+| X post | https://x.com/irhamtria/status/2137082689991942401 |
+| Video pitch, 2 to 3 minutes | [Published, 2:12](https://youtu.be/H0ZKu0NiPHg) |
 | Licensed repository with attribution | [LICENSE](../LICENSE) (MIT), [prior work](../README.md#prior-work) |
 | Reproducible run | [Run it](../README.md#run-it): a local fork of BSC testnet, or `npm run testnet` with a funded key |
 | Architecture and privacy model | [How it works](../README.md#how-it-works), [THREAT-MODEL.md](../THREAT-MODEL.md) |
