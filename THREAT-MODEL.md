@@ -68,4 +68,4 @@ A hidden launch history can help a bad creator. This is the main objection to To
 - **Registry owner.** The owner of the OpenFour set can replace modules and the token implementation behind the preset.
 - **Failed launches.** After 7 days the creator can give up on a launch that did not sell out. The record comes back one tier lower, and tier 1 does not come back. The old token keeps showing the tier it was launched with.
 - **Unsettled launches.** Anyone can settle a sold-out launch, so a creator cannot be stopped from earning. Only the creator can give up on a failed one, and until then the record stays locked away.
-- **Unaudited.** The circuit, contracts and generated verifier have tests but no external review. The proof system relies on the BN254 universal setup used by Barretenberg.
+- **Proof system.** [SECURITY.md](SECURITY.md) has the audit status. The proof system relies on the BN254 universal setup used by Barretenberg.
