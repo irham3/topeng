@@ -10,7 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createPublicClient, http } from "viem";
 
 import run from "../testnet/run.json" with { type: "json" };
-import { ARCHIVE_RPC, ARCHIVE_SPAN, bscTestnet } from "../web/src/lib/chain-config.ts";
+import { ARCHIVE_RPC, bscTestnet } from "../web/src/lib/chain-config.ts";
 import { emptyHistory, extendHistory, UNSETTLED, type History } from "../web/src/lib/history.ts";
 import { recordsAbi } from "../web/src/lib/openfour.ts";
 import { rootOf } from "../web/src/lib/record.ts";
@@ -27,7 +27,7 @@ const save = () => writeFileSync(FILE, `${JSON.stringify(history, null, 2)}\n`);
 
 const to = Number(await client.getBlockNumber()) - UNSETTLED;
 while (history.block < to) {
-  history = await extendHistory(archive, registry, history, to, { span: ARCHIVE_SPAN, requests: 1 });
+  history = await extendHistory(archive, registry, history, to, { span: 5_000, requests: 1 });
   save();
   await new Promise((done) => setTimeout(done, PAUSE));
 }
