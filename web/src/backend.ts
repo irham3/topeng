@@ -55,6 +55,8 @@ export type Report = (step: 0 | 1 | 2, state: StepState, detail: string) => void
 /** One thing to do before a launch, and the button that does it. */
 export interface Gate {
   text: string;
+  /** What it says beside the record keys, when that differs. */
+  textForKeys?: string;
   label: string;
   /** A link, or what the button runs. */
   act: string | (() => Promise<void>);
@@ -63,11 +65,33 @@ export interface Gate {
   waiting?: boolean;
 }
 
+/** The connected account, as the header shows it. */
+export interface Account {
+  label: string;
+  network: string;
+  /** Read only on the right network. */
+  funds?: string;
+}
+
+/** Where the visitor's wallet stands: who is connected, and the one thing that stops a launch. */
+export interface Standing {
+  account?: Account;
+  gate?: Gate;
+}
+
+/** Turns an error into a sentence for the person reading it. */
+export type Reason = (error: unknown) => string;
+
+export interface BrowserWallet {
+  standing: () => Promise<Standing>;
+  disconnect: () => Promise<void>;
+  watch: (changed: () => void) => void;
+}
+
 /** The parts that send transactions. Absent when the page replays the recorded run. */
 export interface ChainActions {
-  /** Present when wallets come from the browser. */
-  gate?: () => Promise<Gate | undefined>;
-  watch?: (changed: () => void) => void;
+  /** Absent on a local fork, which brings its own demo wallets. */
+  browser?: BrowserWallet;
   /** The button that buys a whole curve, with its price. */
   buyLabel: string;
   buy: (launch: string, wallet: string) => Promise<void>;

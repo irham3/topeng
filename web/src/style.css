@@ -1363,6 +1363,93 @@ footer :focus-visible {
   outline-color: #fff;
 }
 
+/* The way into the app */
+.enter {
+  background: radial-gradient(70% 90% at 30% 24%, #f6f4f1, #dcd8d0 58%, #c5c0b6);
+  overflow: clip;
+}
+.enter-in {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: 720px;
+}
+.enter-pic {
+  position: relative;
+  align-self: stretch;
+}
+.enter-r {
+  padding: 88px 0;
+}
+.enter-r > p {
+  margin-top: 16px;
+  color: var(--mid);
+  max-width: 46ch;
+}
+.doors {
+  display: grid;
+  gap: 6px;
+  margin-top: 30px;
+}
+.doors a {
+  display: grid;
+  gap: 2px;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: var(--white);
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.doors b {
+  font-weight: 600;
+  font-size: 23px;
+  letter-spacing: -0.025em;
+}
+.doors span {
+  color: var(--mid);
+  font-size: 16px;
+  transition: color 0.25s;
+}
+.doors a:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+.doors a:hover span {
+  color: #d9d4ca;
+}
+@media (min-width: 761px) and (max-height: 560px) {
+  .enter-in {
+    min-height: calc(100svh - var(--nav));
+  }
+  .enter-r {
+    padding: 20px 0;
+  }
+  .doors {
+    margin-top: 16px;
+  }
+  .doors a {
+    padding: 10px 16px;
+  }
+}
+@media (max-width: 760px) {
+  .enter-in {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .enter-pic {
+    height: 260px;
+    order: 1;
+  }
+  .enter-pic .bust {
+    margin: 0 auto;
+  }
+  .enter-r {
+    padding: 72px 0 36px;
+  }
+}
+
 /* A real proof, made on the visitor's machine */
 .prove {
   background: var(--pale);
@@ -1521,11 +1608,24 @@ footer :focus-visible {
   color: var(--mid);
   margin-top: 12px;
 }
+.keybox ul {
+  display: grid;
+  gap: 6px;
+}
 .keybox li {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 16px;
-  padding: 9px 0;
+  padding: 12px 18px 12px 14px;
+  border-radius: 10px;
+  background: var(--white);
+}
+.keybox li img {
+  width: 34px;
+  height: 46px;
+}
+.keybox li span {
+  margin-right: auto;
 }
 .keybox li button {
   font-weight: 500;

@@ -9,10 +9,13 @@ import { savedHistory } from "./lib/public.ts";
 import { innerOf, newSecret } from "./lib/record.ts";
 import { tokenUrl } from "./testnet-run.ts";
 import { lockText, short } from "./ui.ts";
-import { checkWallet, watchWallet } from "./wallet.ts";
+import { checkWallet, leaveWallet, watchWallet } from "./wallet.ts";
 
 /** Rows in the token table. */
 const NEWEST = 8;
+
+/** EIP-1193: the person refused the request. */
+const REFUSED = 4001;
 
 const MEANING: Record<string, string> = {
   CoreErrBudgetNotExecutable: "The curve cannot take this buy. It may be sold out, or its creator has not attached a record.",
@@ -35,7 +38,10 @@ export function reason(error: unknown): string {
     if (error.walk((cause) => cause instanceof InsufficientFundsError)) return "This wallet has too little test BNB for that.";
     return error.shortMessage.split("\n")[0]!.replace(/\.$/, "");
   }
-  return error instanceof Error ? error.message : String(error);
+  // Wallets answer with plain objects, not always with errors.
+  const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
+  if (code === REFUSED) return "You said no in the wallet. Nothing was sent.";
+  return typeof message === "string" ? message : String(error);
 }
 
 /** The host's list is newer than the one in this build. Both are checked against the contract before a proof. */
@@ -44,9 +50,10 @@ async function collected(): Promise<History> {
   return answer?.ok ? ((await answer.json()) as History) : savedHistory;
 }
 
-export function live(deployment: Deployment): Backend {
+/** `open` says whether the host signs launches. */
+export function live(deployment: Deployment, open: boolean): Backend {
   const local = isLocal(deployment);
-  const chain = createChain(deployment, local ? undefined : collected);
+  const chain = createChain(deployment, local ? {} : { saved: collected, complete: !open });
   let wallets: Wallet[] = local ? localWallets() : [];
   let held: HeldRecord[] = [];
   let creators: Set<string> | undefined;
@@ -151,12 +158,15 @@ export function live(deployment: Deployment): Backend {
 
     chain: {
       ...(!local && {
-        async gate() {
-          const { wallet, gate } = await checkWallet(chain);
-          wallets = wallet ? [wallet] : [];
-          return gate;
+        browser: {
+          async standing() {
+            const { wallet, ...standing } = await checkWallet(chain);
+            wallets = wallet ? [wallet] : [];
+            return standing;
+          },
+          disconnect: leaveWallet,
+          watch: watchWallet,
         },
-        watch: watchWallet,
       }),
       buyLabel: local ? "Buy the whole curve" : `Buy the whole curve, about ${formatEther(BigInt(deployment.minRaise))} tBNB`,
       buy: (token, wallet) => chain.buy(walletAt(wallet), token as Address),

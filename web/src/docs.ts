@@ -9,7 +9,7 @@ loadDeployment()
   .then((deployment) => {
     $("#open").textContent = deployment
       ? "Launches are open now"
-      : "Launches from your own wallet are not open yet. Until then the page replays our testnet run, and the steps below are how it will work";
+      : "Launches from your own wallet are not open yet. Until then the app replays our testnet run, and the steps below are how it will work";
   });
 
 for (const button of document.querySelectorAll<HTMLElement>("[data-copy]")) {

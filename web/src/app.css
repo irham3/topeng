@@ -1,0 +1,256 @@
+/* /app only: the header with the wallet, and one job on the screen at a time */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.app {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.app main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.app main > section:not([hidden]) {
+  flex: 1 0 auto;
+}
+.app h2 {
+  font-size: clamp(30px, 3.4vw, 44px);
+}
+.app .nav {
+  background: var(--white);
+}
+.app .nav nav {
+  gap: 4px;
+}
+.app .nav nav a {
+  padding: 6px 12px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.app .nav nav a[aria-current] {
+  background: var(--bone);
+  color: var(--ink);
+  font-weight: 500;
+}
+.app .nav nav span + span {
+  display: none;
+}
+.wallet {
+  min-width: 142px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.wallet p {
+  display: flex;
+  gap: 14px;
+  color: var(--mid);
+}
+.wallet b {
+  font: 400 14px/1.6 var(--mono);
+  color: var(--ink);
+}
+.leave {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.leave[aria-disabled="true"] {
+  color: var(--mid);
+  cursor: default;
+}
+.notice {
+  margin-block: 14px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* The work starts right under the header */
+.app .check,
+.app .prove,
+.app .keybox {
+  padding: 40px 0 64px;
+}
+.app .table,
+.app .prove-in {
+  margin-top: 24px;
+}
+.app .table {
+  min-height: 0;
+}
+/* The bust stands on the bottom edge, however tall the screen is */
+.app .launch:not([hidden]) {
+  display: grid;
+}
+.app .launch-in {
+  padding: 48px 0 64px;
+  min-height: 760px;
+}
+.app .order > p {
+  margin-bottom: 18px;
+}
+.app .out {
+  bottom: 56px;
+}
+.order .gate {
+  min-height: 150px;
+  align-content: center;
+}
+.order[data-step="launch"] .gate {
+  min-height: 0;
+}
+.keybox .gate {
+  margin-top: 0;
+}
+.keybox .gate p {
+  margin: 0;
+  color: var(--ink);
+}
+.app .win header {
+  padding: 14px 18px 0;
+}
+
+.app footer {
+  padding: 22px 0;
+}
+.app footer .wrap {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px 32px;
+  flex-wrap: wrap;
+}
+.app footer .links {
+  margin: 0;
+}
+
+/* Views and wallet do not fit in one line here */
+@media (max-width: 1100px) {
+  .app .eight i {
+    display: none;
+  }
+  .app {
+    --nav: 98px;
+  }
+  .app .nav .wrap {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 4px 20px;
+  }
+  .app .wallet {
+    margin-left: auto;
+    height: 40px;
+  }
+  .app .nav nav {
+    display: flex;
+    order: 3;
+    width: calc(100% + 24px);
+    margin: 0 -12px;
+  }
+}
+@media (max-width: 1100px) and (max-height: 560px) {
+  .app {
+    --nav: 80px;
+  }
+  .app .wallet {
+    height: 34px;
+  }
+  .app .check,
+  .app .prove,
+  .app .keybox {
+    padding-top: 18px;
+  }
+  .app .table,
+  .app .prove-in {
+    margin-top: 14px;
+  }
+  .app .prove .split p {
+    display: none;
+  }
+  .app .prove .split {
+    grid-template-columns: 1fr;
+  }
+  .app .eight {
+    min-height: 0;
+    padding: 14px 14px 8px;
+    gap: 6px;
+  }
+  .app .eight button {
+    gap: 2px;
+  }
+  .app .eight .face {
+    width: 62px;
+  }
+  .app .gets dl > div {
+    padding-block: 2px;
+  }
+  .app .gets > p {
+    min-height: 74px;
+    padding-block: 6px;
+    font-size: 15px;
+  }
+  .app .gets .btn {
+    height: 38px;
+    margin-bottom: 12px;
+  }
+  .app .launch-in {
+    padding-top: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .app .nav nav {
+    justify-content: space-between;
+  }
+  .app .nav nav span {
+    display: none;
+  }
+  .app .nav nav span + span {
+    display: inline;
+  }
+  .wallet {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .wallet p {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 8px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .wallet b {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .app .nav:has(.leave) .brand {
+    font-size: 0;
+  }
+  /* The button already says that the network is wrong */
+  .wallet:has(.btn) p {
+    display: none;
+  }
+  .app .check,
+  .app .prove,
+  .app .keybox {
+    padding: 28px 0 48px;
+  }
+  .app .launch-in {
+    padding: 0 0 48px;
+  }
+  .app .bust {
+    width: 170px;
+    margin: 20px auto -190px;
+  }
+}

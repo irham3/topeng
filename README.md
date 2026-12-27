@@ -12,17 +12,17 @@ Topeng lets a meme creator launch from a fresh wallet on OpenFour and still prov
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c1a18)](LICENSE)
 
-Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-app.pages.dev) · [Docs](https://topeng-app.pages.dev/docs) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · [Demo film, 2:07](https://youtu.be/Dp3fDfs0eoI)
+Four.meme / OpenFour track, BNB Chain Privacy Hackathon. [Live page](https://topeng-app.pages.dev) · [App](https://topeng-app.pages.dev/app) · [Docs](https://topeng-app.pages.dev/docs) · [Judging map](docs/submission.md) · [Threat model](THREAT-MODEL.md) · [Demo film, 2:07](https://youtu.be/Dp3fDfs0eoI)
 
 ## Use it
 
-Open [topeng-app.pages.dev](https://topeng-app.pages.dev). There is nothing to clone or install.
+Open [topeng-app.pages.dev/app](https://topeng-app.pages.dev/app). There is nothing to clone or install, and the first two steps need no wallet. The [front page](https://topeng-app.pages.dev) explains the idea.
 
-1. **Make a real proof, no wallet.** Under "Make a real proof here", pick a mask and press "Prove it". Your browser makes the zero-knowledge proof and checks it.
-2. **Check a token.** The testnet tokens are read from the chain. Open Arjuna to see a proven tier 1.
-3. **Launch from your own wallet.** Under "Try a launch", choose "My wallet". The page adds BSC testnet to your wallet, says how much test BNB is missing and links to a faucet. Then you launch, buy your curve, settle it into a record, and show that record from a second wallet.
+1. **Make a real proof.** Under "Sample proof", pick a mask and press "Prove it". Your browser makes the zero-knowledge proof and checks it.
+2. **Check a token.** Under "Check a token", the testnet tokens are read from the chain. Open Arjuna to see a proven tier 1.
+3. **Launch from your own wallet.** Under "Launch", press "Connect wallet". The app adds BSC testnet to your wallet, says how much test BNB is missing and links to a faucet. Then you launch, buy your curve, settle it into a record, and show that record from a second wallet.
 
-Step 3 needs our create signer. Until it is switched on, the page says that launches are not open and replays the launch from our testnet run. The [docs page](https://topeng-app.pages.dev/docs) says which one applies today and has every step.
+Step 3 needs our create signer. Until it is switched on, the app says that launches are not open and replays the launch from our testnet run. The [docs page](https://topeng-app.pages.dev/docs) says which one applies today and has every step.
 
 To read a creator's tier in your own app, one contract call is enough: [copy it from the docs](https://topeng-app.pages.dev/docs#read).
 
@@ -108,13 +108,13 @@ What OpenFour would have to review is in [docs/openfour-submission.md](docs/open
 | Piece | State |
 |---|---|
 | Contracts, circuit, verifier, browser proof | Real |
-| The eight records under "Make a real proof here" | Example data, proved and verified in your browser, never on chain |
+| The eight records under "Sample proof" | Example data, proved and verified in your browser, never on chain |
 | The run on public BSC testnet | Real transactions, on an OpenFour set we deployed ourselves. One key funds every wallet in it |
 | OpenFour Core and Registry on the local fork | Real BSC testnet bytecode and state. The fork impersonates the OpenFour owner to register the preset |
 | OpenFour create signature | Signed by our own endpoint, standing in for OpenFour's API. It signs up to 6 launches an hour for a wallet and 20 for a network |
 | The list of records | Kept in [`testnet/records.json`](testnet/records.json) and by our host, because public RPCs drop old events. Before a proof the page checks the list against the registry's root |
-| "Try a launch" without a wallet | Replay of the launch from the testnet run |
-| "Try a launch" from your own wallet | Real transactions on BSC testnet. Tested on a fork of it, not yet on the public chain, and closed until our signer is switched on |
+| "Launch" without a wallet | Replay of the launch from the testnet run |
+| "Launch" from your own wallet | Real transactions on BSC testnet. Tested on a fork of it, not yet on the public chain, and closed until our signer is switched on |
 | "Check a token" on the hosted page | Read from BSC testnet |
 | "My old wallet" on the first screen | An example: three testnet tokens shown as if one wallet had made them |
 | Demo wallets and demo record key | Public anvil test accounts, local only |
@@ -184,7 +184,7 @@ npm run demo
 npm run dev
 ```
 
-Open http://localhost:5173. The demo seeds three graduated launches and gives the browser the key of one of them. Go to "Try a launch", keep the new wallet and the tier 1 record, and launch. Then buy out the curve and settle under "Check a token". The next key is tier 2.
+Open http://localhost:5173/app. The demo seeds three graduated launches and gives the browser the key of one of them. Go to "Launch", keep the new wallet and the tier 1 record, and launch. Then buy out the curve and settle under "Check a token". The next key is tier 2.
 
 If calls start failing with "Archive requests require a personal token", the fork is too old for the public RPC. Restart `npm run chain` and run `npm run demo` again.
 
@@ -236,7 +236,7 @@ Three things this run does not show:
 
 ### Hosting
 
-The page and its two functions (`/api/sign` and `/api/records`) run on Cloudflare Pages. `npm run signer:setup` prepares a deployment once: it creates the store for the rate limit, makes a signer key that holds no funds, hands it to Cloudflare as a secret, and has the contracts accept it. `npm run signer:setup -- --check` looks and changes nothing. Without the key the page says that launches are not open and replays our run.
+The pages and their two functions (`/api/sign` and `/api/records`) run on Cloudflare Pages. `npm run signer:setup` prepares a deployment once: it creates the store for the rate limit, makes a signer key that holds no funds, hands it to Cloudflare as a secret, and has the contracts accept it. `npm run signer:setup -- --check` looks and changes nothing. Run `npm run records` before the build that opens launches, so the page starts from a current list. Without the key the app says that launches are not open and replays our run.
 
 `npm run records` moves `testnet/records.json` forward and checks it against the registry's root.
 

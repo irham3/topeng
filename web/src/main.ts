@@ -6,17 +6,15 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { inView } from "motion";
-import { isLocal, loadDeployment } from "./deployment.ts";
-import { calm, near } from "./env.ts";
+import { calm } from "./env.ts";
 import { startFollow } from "./follow.ts";
 import { startHero } from "./hero.ts";
+import { movedTo } from "./old-links.ts";
 import { startCheats, startHiding } from "./rules.ts";
 import { addressUrl, run } from "./testnet-run.ts";
 import { $, arrive, choose, say, short } from "./ui.ts";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Lenis' own anchors run alongside the browser's jump and land beside the target, so links are handled here. */
 function followLinks(lenis: Lenis) {
@@ -73,26 +71,14 @@ function listContracts() {
     .join("");
 }
 
-/** The parts that talk to a chain. They bring viem with them, so they load late. */
-async function openApp() {
-  const { startApp } = await import("./app.ts");
-  try {
-    const deployment = await loadDeployment();
-    const { recorded } = await import("./recorded.ts");
-    if (!deployment) return await startApp([{ ...recorded, mode: `${recorded.mode}. Launching from your own wallet is not open yet` }], message);
-    const { live, reason } = await import("./live.ts");
-    const mine = live(deployment);
-    const backends = isLocal(deployment) ? [mine] : window.ethereum ? [mine, recorded] : [recorded, mine];
-    await startApp(backends, reason).catch((error: unknown) => {
-      throw new Error(reason(error));
-    });
-  } catch (error) {
-    $("#source").textContent = `The chain could not be read: ${message(error)}. Reload the page to try again`;
-  } finally {
-    ScrollTrigger.refresh();
-  }
+/** Links to the tools that used to be sections here. */
+function followOldLinks() {
+  const target = movedTo(location.hash);
+  if (target) location.replace(target);
 }
 
+followOldLinks();
+addEventListener("hashchange", followOldLinks);
 const lenis = calm ? undefined : startScroll();
 startHero();
 startRail();
@@ -100,11 +86,5 @@ startFollow(lenis);
 startCheats();
 startHiding();
 listContracts();
-if (!calm) gsap.from(".bust", { y: 90, ease: "none", scrollTrigger: { trigger: ".launch", start: "top bottom", end: "top top", scrub: true } });
-near([$("#prove")], () => {
-  import("./prove-demo.ts")
-    .then(({ startProof }) => startProof())
-    .catch((error: unknown) => ($("#prove-text").textContent = `The proof could not be set up: ${message(error)}. Reload the page to try again`));
-});
-near(document.querySelectorAll("#check, #check ~ section"), () => void openApp());
+if (!calm) gsap.from(".bust", { y: 90, ease: "none", scrollTrigger: { trigger: ".enter", start: "top bottom", end: "top top", scrub: true } });
 void document.fonts.ready.then(() => ScrollTrigger.refresh());
