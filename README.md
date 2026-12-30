@@ -22,7 +22,7 @@ Open [topeng-app.pages.dev/app](https://topeng-app.pages.dev/app). There is noth
 2. **Launch from your own wallet.** Under "Launch", press "Connect wallet". The app switches your wallet to BSC testnet, says how much test BNB is missing and links to a faucet. Then you launch, send buyers the link, buy your curve, settle it into a record, and show that record from a second wallet.
 3. **Make a sample proof.** Under "Sample proof", pick a mask and press "Prove it". The records are examples, and the zero-knowledge proof is a real one, made and checked in your browser.
 
-Step 2 needs our create signer. Until it is switched on, the app says that launches are not open. You can connect a wallet and prepare one, and "Check again" opens the form as soon as the signer is on. A launch that is interrupted goes on from the same step, and nothing is sent twice. The [docs page](https://topeng-app.pages.dev/docs) says which one applies today and has every step.
+Step 2 is open since 30 December 2026. We ran it end to end on a fork of BSC testnet, and no visitor has launched on the public chain yet. Our create signer signs up to 6 launches an hour for a wallet. If it does not answer, the app says that launches are not open and you can still prepare one. A launch that is interrupted goes on from the same step, and nothing is sent twice. The [docs page](https://topeng-app.pages.dev/docs) has every step.
 
 To read a creator's tier in your own app, one contract call is enough: [copy it from the docs](https://topeng-app.pages.dev/docs#read).
 
@@ -113,7 +113,7 @@ What OpenFour would have to review is in [docs/openfour-submission.md](docs/open
 | OpenFour create signature | Signed by our own endpoint, standing in for OpenFour's API. It signs up to 6 launches an hour for a wallet and 20 for a network |
 | The list of records | Kept in [`testnet/records.json`](testnet/records.json) and by our host, because public RPCs drop old events. Before a proof the page checks the list against the registry's root |
 | The example beside "Launch" | One launch from our testnet run, with links to its transactions |
-| "Launch" from your own wallet | Real transactions on BSC testnet. Tested on a fork of it, not yet on the public chain, and closed until our signer is switched on |
+| "Launch" from your own wallet | Real transactions on BSC testnet, open to anyone. Tested on a fork of it. No visitor launch on the public chain yet |
 | "Check a token" on the hosted page | Read from BSC testnet |
 | "Your old wallet" on the first screen | An example: three testnet tokens shown as if one wallet had made them |
 | Demo wallets and demo record key | Public anvil test accounts, local only |

@@ -61,8 +61,8 @@ function startRail() {
 }
 
 async function noteLaunches() {
-  if (!(await loadDeployment().catch((error: unknown) => void console.warn("The host did not answer", error)))) return;
-  $("#open-note").textContent = "On BSC testnet, from your own wallet";
+  if (await loadDeployment().catch((error: unknown) => void console.warn("The host did not answer", error))) return;
+  $("#open-note").textContent = "Launching is not open right now. You can prepare one today";
 }
 
 /** Links to the tools that used to be sections here. */
