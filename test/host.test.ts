@@ -5,11 +5,12 @@ import { test } from "node:test";
 import { encodeAbiParameters, encodeEventTopics, numberToHex, recoverMessageAddress, type Hex, type PublicClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 
+import { answerRecords } from "../script/history.ts";
 import type { HostEnv, Store } from "../script/host.ts";
 import { answerSign } from "../script/signer.ts";
-import { emptyHistory, extendHistory } from "../web/src/lib/history.ts";
+import { emptyHistory, extendHistory, type History } from "../web/src/lib/history.ts";
 import { createDigest, encodeCreateArgs, recordsAbi } from "../web/src/lib/openfour.ts";
-import { publicDeployment } from "../web/src/lib/public.ts";
+import { publicDeployment, savedHistory } from "../web/src/lib/public.ts";
 
 const KEY: Hex = `0x${"11".repeat(32)}`;
 const signer = privateKeyToAccount(KEY).address;
@@ -98,4 +99,23 @@ test("reads events in steps, stops at its reach, and refuses a list with a gap",
   const second = await extendHistory(whole, registry, first, 130, { span: 10, requests: 2 });
   assert.deepEqual([second.block, second.records.map(({ leaf }) => leaf)], [130, ["7", "8"]]);
   await assert.rejects(extendHistory(node([added(1n, 125)]), registry, emptyHistory(100), 130, { span: 50, requests: 1 }), /gap/);
+});
+
+test("keeps what the archive gave before it refused", async () => {
+  const signerFetch = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async (url, init) => {
+    const { id, method } = JSON.parse(String(init?.body)) as { id: number; method: string };
+    if (method === "eth_blockNumber") return Response.json({ jsonrpc: "2.0", id, result: numberToHex(savedHistory.block + 1_000_000) });
+    const refused = String(url).includes("publicnode") || ++asked > 8;
+    return Response.json({ jsonrpc: "2.0", id, ...(refused ? { error: { code: -32005, message: "limit exceeded" } } : { result: [] }) });
+  };
+  try {
+    const store = memory();
+    const { block } = (await (await answerRecords({ TOPENG: store })).json()) as History;
+    assert.equal(block, savedHistory.block + 40_000);
+    assert.equal((JSON.parse((await store.get("history")) ?? "{}") as History).block, block);
+  } finally {
+    globalThis.fetch = signerFetch;
+  }
 });

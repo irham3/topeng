@@ -2,3 +2,7 @@
 name = "topeng-app"
 pages_build_output_dir = "web/dist"
 compatibility_date = "2026-06-01"
+
+[[kv_namespaces]]
+binding = "TOPENG"
+id = "7f52cc8ccb3b4287b55d446aaa60d8c8"
